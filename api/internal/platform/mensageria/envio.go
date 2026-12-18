@@ -1,0 +1,297 @@
+package mensageria
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"strconv"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/platform/audit"
+	"nitrous/api/internal/platform/authctx"
+	"nitrous/api/internal/platform/db"
+	"nitrous/api/internal/platform/espera"
+	"nitrous/api/internal/platform/jobs"
+	"nitrous/api/internal/platform/observ"
+)
+
+const (
+	reservaEnvio  = 2 * time.Minute // se o processo cair no meio, outra rodada retoma depois disto
+	limiteEnvio   = 30 * time.Second
+	intervaloRoda = 5 * time.Second
+)
+
+// Lote é quantas mensagens uma rodada reserva (os testes baixam para provar rodadas concorrentes).
+var Lote = 20
+
+// EsperaLimite é o tempo que uma mensagem espera quando o canal já usou o limite por minuto.
+var EsperaLimite = 15 * time.Second
+
+// Iniciar roda o envio em segundo plano até ctx terminar. Devolve um canal que fecha quando a rotina parou.
+func (s *Service) Iniciar(ctx context.Context) <-chan struct{} {
+	pronto := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	jobs.Go(ctx, "mensageria: envio", func() {
+		defer wg.Done()
+		for ctx.Err() == nil {
+			var n int
+			err := jobs.Rodada(ctx, "mensageria: pânico na rodada", func(ctx context.Context) (e error) { n, e = s.Rodada(ctx); return e })
+			if err != nil && ctx.Err() == nil {
+				observ.Falha(ctx, "mensageria.rodada", err)
+				slog.Error("mensageria: rodada", "err", err)
+			}
+			if n > 0 && err == nil {
+				continue
+			}
+			_ = espera.Dormir(ctx, intervaloRoda) // cancelado: o laço confere o contexto e sai
+		}
+	})
+	s.iniciarLimpeza(ctx, &wg)
+	jobs.Go(ctx, "mensageria: fechamento", func() { wg.Wait(); close(pronto) })
+	return pronto
+}
+
+type reserva struct{ id, tenant, token uuid.UUID }
+
+// Rodada reserva um lote de mensagens vencidas (entre empresas, como nitrous_sys) e envia cada uma dentro da própria
+// empresa. Cada reserva leva um token: só quem o tem grava o resultado. Devolve quantas tratou.
+func (s *Service) Rodada(ctx context.Context) (int, error) {
+	var lote []reserva
+	err := s.db.SysTx(ctx, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `
+			WITH escolhidas AS (
+				SELECT id FROM msg_outbox
+				WHERE (estado = 'pendente' AND proxima_em <= now()) OR (estado = 'em_andamento' AND reservado_ate < now())
+				ORDER BY proxima_em LIMIT $1 FOR UPDATE SKIP LOCKED
+			)
+			UPDATE msg_outbox o SET estado = 'em_andamento', tentativas = o.tentativas + 1, reservado_ate = now() + $2::interval,
+				reserva_token = gen_random_uuid(), atualizado_em = now()
+			FROM escolhidas e WHERE o.id = e.id RETURNING o.id, o.tenant_id, o.reserva_token`, Lote, fmt.Sprintf("%d milliseconds", reservaEnvio.Milliseconds()))
+		if err != nil {
+			return err
+		}
+		lote, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (reserva, error) {
+			var x reserva
+			return x, r.Scan(&x.id, &x.tenant, &x.token)
+		})
+		return err
+	})
+	if err != nil {
+		return 0, err
+	}
+	for _, r := range lote {
+		s.enviar(ctx, r)
+	}
+	return len(lote), nil
+}
+
+type paraEnviar struct {
+	canal      *canalInterno
+	m          Mensagem
+	finalidade string
+	tentativas int
+	max        int
+}
+
+func (r reserva) contexto(ctx context.Context) context.Context {
+	return authctx.With(ctx, authctx.Principal{TenantID: r.tenant, Tipo: "sistema", Nome: "Mensageria", Canal: "sistema"})
+}
+
+// enviar trata uma mensagem reservada. Primeiro confere a reserva (token), o canal, o consentimento e o limite, e
+// ocupa um lugar no limite e grava a marca «enviando» na mesma transação (sob trava do canal). Só depois chama o
+// provedor, fora de qualquer transação, e por fim grava o resultado se a reserva ainda for dele.
+func (s *Service) enviar(ctx context.Context, r reserva) {
+	ctx = r.contexto(ctx)
+	var pe paraEnviar
+	var conta Conta
+	var decisao string // vazio: pode enviar; senão, motivo do bloqueio
+	var adiar, perdida bool
+	espera := EsperaLimite
+	err := s.db.Tx(ctx, func(tx pgx.Tx) error {
+		var destino, canalTipo string
+		var marca *time.Time
+		var botoes []byte
+		if err := tx.QueryRow(ctx, `SELECT tipo_mensagem, destino, texto, arquivo_ref, arquivo_nome, arquivo_tipo, chave_idempotencia, finalidade, tentativas, max_tentativas, canal_tipo, enviando_desde, botoes
+			FROM msg_outbox WHERE id = $1 AND estado = 'em_andamento' AND reserva_token = $2 FOR UPDATE`, r.id, r.token).
+			Scan(&pe.m.Tipo, &destino, &pe.m.Texto, &pe.m.ArquivoRef, &pe.m.ArquivoNome, &pe.m.ArquivoTipo, &pe.m.Chave, &pe.finalidade, &pe.tentativas, &pe.max, &canalTipo, &marca, &botoes); err != nil {
+			if err == pgx.ErrNoRows {
+				perdida = true // outra rodada já tratou ou a reserva venceu e passou a outro
+				return nil
+			}
+			return err
+		}
+		pe.m.Destino = destino
+		if err := db.DecodificarJSON(botoes, &pe.m.Botoes, "msg_outbox.botoes"); err != nil {
+			return err
+		}
+		pe.m.PossivelDuplicata = marca != nil
+		if marca != nil {
+			// a tentativa anterior morreu depois de marcar «enviando»: pode ter saído, e o console nunca reprocessa esta mensagem
+			if _, err := tx.Exec(ctx, `UPDATE msg_outbox SET pode_ter_enviado = true WHERE id = $1`, r.id); err != nil {
+				return err
+			}
+		}
+		c, err := canalDoTipo(ctx, tx, canalTipo)
+		if err != nil {
+			return err
+		}
+		pe.canal = c
+		switch {
+		case c == nil || !c.ativo:
+			decisao = MotivoCanalInativo
+			return nil
+		case pe.finalidade == FinalidadeCliente:
+			ok, err := ConsentimentoVigente(ctx, tx, canalTipo, destino)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				decisao = MotivoSemConsent
+				return nil
+			}
+		case pe.finalidade == FinalidadeResposta:
+			// Resposta a quem escreveu primeiro: sem opt-in, mas nunca a quem pediu para sair, e só dentro da janela de 24 h.
+			rev, err := consentimentoRevogado(ctx, tx, canalTipo, destino)
+			if err != nil {
+				return err
+			}
+			if rev {
+				decisao = MotivoRevogado
+				return nil
+			}
+			var janela bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM msg_conversas WHERE canal_id = $1 AND contato = $2 AND ultima_entrada_em > now() - interval '24 hours')`,
+				c.id, destino).Scan(&janela); err != nil {
+				return err
+			}
+			if !janela {
+				decisao = MotivoSemJanela
+				return nil
+			}
+		}
+		// Horário de silêncio (só para o que parte de nós, a cliente): a mensagem espera o fim do silêncio, sem gastar tentativa.
+		if pe.finalidade == FinalidadeCliente {
+			if em, fim := c.reg.emSilencio(s.agora()); em {
+				adiar, espera = true, max(fim.Sub(s.agora()), time.Minute)
+				return nil
+			}
+		}
+		// Limite por minuto do canal: a trava do canal faz a conferência e a ocupação do lugar serem uma coisa só, mesmo
+		// com várias rodadas ao mesmo tempo. Passou do limite, a mensagem espera sem gastar tentativa.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, "msgcanal:"+c.id.String()); err != nil {
+			return err
+		}
+		var usados int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FROM msg_outbox WHERE canal_id = $1 AND id <> $2 AND slot_em > now() - interval '1 minute'`, c.id, r.id).Scan(&usados); err != nil {
+			return err
+		}
+		if usados >= c.limite {
+			adiar = true
+			return nil
+		}
+		// Tetos por dia (canal) e por contato (a clientes): passou, espera uma hora sem gastar tentativa.
+		var noDia, doContato int
+		if err := tx.QueryRow(ctx, `SELECT count(*) FILTER (WHERE true), count(*) FILTER (WHERE destino = $3 AND finalidade = 'cliente')
+			FROM msg_outbox WHERE canal_id = $1 AND id <> $2 AND slot_em > now() - interval '24 hours'`, c.id, r.id, destino).Scan(&noDia, &doContato); err != nil {
+			return err
+		}
+		if noDia >= c.reg.dia || (pe.finalidade == FinalidadeCliente && doContato >= c.reg.contato) {
+			adiar, espera = true, time.Hour
+			return nil
+		}
+		if _, err := tx.Exec(ctx, `UPDATE msg_outbox SET slot_em = now(), enviando_desde = now() WHERE id = $1`, r.id); err != nil {
+			return err
+		}
+		conta, err = s.abrirConta(c, r.tenant)
+		return err
+	})
+	gravar, cancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+	defer cancel()
+	switch {
+	case perdida:
+		return
+	case err != nil:
+		s.falhar(gravar, r, pe.tentativas, pe.max, err, pe.m.PossivelDuplicata) // a transação desfez a marca: nada foi ao provedor agora; só conta o que já vinha de antes
+		return
+	case decisao != "":
+		s.concluir(gravar, r, `estado = 'bloqueada', erro = $3`, decisao)
+		return
+	case adiar:
+		s.concluir(gravar, r, `estado = 'pendente', tentativas = greatest(tentativas - 1, 0), proxima_em = now() + $3::interval`, fmt.Sprintf("%d milliseconds", espera.Milliseconds()))
+		return
+	}
+	p := s.provedor(pe.canal.provedor)
+	if p == nil || !p.Disponivel() {
+		s.falhar(gravar, r, pe.tentativas, pe.max, Permanente(Falha("provedor_indisponivel", "o provedor do canal não está disponível", fmt.Errorf("provedor %q indisponível", pe.canal.provedor))), pe.m.PossivelDuplicata) // o provedor nem foi chamado
+		return
+	}
+	envioCtx, cancelEnvio := context.WithTimeout(ctx, limiteEnvio)
+	defer cancelEnvio()
+	res, err := p.Enviar(envioCtx, conta, pe.m)
+	if err != nil {
+		s.falhar(gravar, r, pe.tentativas, pe.max, err, true) // erro depois da chamada: pode ter saído (timeout, conexão caída)
+		return
+	}
+	if !s.concluir(gravar, r, `estado = 'enviada', id_externo = $3, enviado_em = now(), erro = ''`, res.IDExterno) {
+		// A reserva venceu durante o envio e outra rodada assumiu: a mensagem pode sair duas vezes se o adaptador não
+		// deduplicar por Mensagem.Chave. Nada a gravar aqui (o resultado é da nova reserva).
+		slog.Warn("mensageria: reserva perdida depois de enviar; o adaptador precisa deduplicar por Chave", "mensagem", r.id)
+	}
+}
+
+// concluir grava o resultado só se a reserva ainda for desta rodada (token e estado). Devolve false quando não era.
+// `atribuicoes` usa $3 como argumento; a marca «enviando», a reserva e o token são limpos.
+func (s *Service) concluir(ctx context.Context, r reserva, atribuicoes string, arg any) bool {
+	ctx = r.contexto(ctx)
+	var ok bool
+	if err := s.db.Tx(ctx, func(tx pgx.Tx) error {
+		// x:ok sql: atribuicoes são os quatro literais de concluir (valor em $3) e strconv.FormatBool
+		n, err := tx.Exec(ctx, `UPDATE msg_outbox SET `+atribuicoes+`, reservado_ate = NULL, reserva_token = NULL, enviando_desde = NULL, atualizado_em = now()
+			WHERE id = $1 AND reserva_token = $2 AND estado = 'em_andamento'`, r.id, r.token, arg)
+		ok = err == nil && n.RowsAffected() == 1
+		return err
+	}); err != nil {
+		observ.Falha(ctx, "mensageria.gravar", err)
+		slog.Error("mensageria: gravar resultado", "mensagem", r.id, "err", Mascarar(err.Error()))
+		return false
+	}
+	return ok
+}
+
+// falhar decide entre nova tentativa (espera crescente) e caixa dos mortos. Na coluna erro vai só código e frase
+// segura (ErroSeguro); o detalhe completo vai para o log com números e tokens mascarados.
+func (s *Service) falhar(ctx context.Context, r reserva, tentativa, max int, cause error, podeTerEnviado bool) {
+	var perm ErroPermanente
+	definitivo := errors.As(cause, &perm)
+	morta := definitivo || tentativa >= max
+	seguro := ErroSeguro(cause)
+	slog.Warn("mensageria: falha no envio", "mensagem", r.id, "tentativa", tentativa, "definitivo", definitivo, "erro", Mascarar(cause.Error()))
+	if morta {
+		if s.concluir(ctx, r, `estado = 'morta', erro = $3, pode_ter_enviado = pode_ter_enviado OR `+strconv.FormatBool(podeTerEnviado), seguro) {
+			ctx = r.contexto(ctx)
+			_ = s.db.Tx(ctx, func(tx pgx.Tx) error {
+				return audit.Log(ctx, tx, "mensagem", r.id, "morta", map[string]any{"tentativas": tentativa, "definitivo": definitivo, "erro": seguro})
+			})
+		}
+		return
+	}
+	s.concluirEspera(ctx, r, seguro, Espera(tentativa), podeTerEnviado)
+}
+
+func (s *Service) concluirEspera(ctx context.Context, r reserva, erro string, espera time.Duration, podeTerEnviado bool) {
+	ctx = r.contexto(ctx)
+	if err := s.db.Tx(ctx, func(tx pgx.Tx) error {
+		_, err := tx.Exec(ctx, `UPDATE msg_outbox SET estado = 'pendente', erro = $3, pode_ter_enviado = pode_ter_enviado OR $5, proxima_em = now() + $4::interval, reservado_ate = NULL, reserva_token = NULL, enviando_desde = NULL, atualizado_em = now()
+			WHERE id = $1 AND reserva_token = $2 AND estado = 'em_andamento'`, r.id, r.token, erro, fmt.Sprintf("%d milliseconds", espera.Milliseconds()), podeTerEnviado)
+		return err
+	}); err != nil {
+		observ.Falha(ctx, "mensageria.falhar", err)
+		slog.Error("mensageria: gravar falha", "mensagem", r.id, "err", Mascarar(err.Error()))
+	}
+}
