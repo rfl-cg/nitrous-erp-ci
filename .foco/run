@@ -1,0 +1,1 @@
+^(TestIsolamentoEscopoRegistro|TestLogSemDadosPessoaisNemSegredos|TestFiscal.*|TestNFe.*|TestNFCe.*|TestNFSe.*|TestReforma.*|TestIBS.*)$

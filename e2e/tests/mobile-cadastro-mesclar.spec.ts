@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+import { apiLogada, cadastrarEmpresa, emailUnico } from "./helpers/empresa";
+import { aplicarTema, verificaLayout } from "./helpers/layout";
+import { TEMPO } from "./helpers/tempos";
+import { perfil } from "./helpers/perfil";
+
+// CAD-01: «Possíveis duplicados» no computador, no tablet e no celular: lista, comparativo campo a campo, mesclagem e ficha «mesclado em …».
+test("cadastros: possíveis duplicados, comparativo e mesclagem em todos os perfis", async ({ page }, info) => {
+  test.setTimeout(TEMPO.fluxoMuitoLongo);
+  const touch = perfil(info).toque;
+  const email = emailUnico("cad01", info);
+  await cadastrarEmpresa(page, "Mesclar CAD01", email, { nome: "Admin CAD01" });
+  const api = await apiLogada(page.request, email);
+  await api.put("/configuracoes/gerais", { registros_por_pagina: 20, bloquear_documento_repetido: false });
+  const fica = await api.post("/clientes", { tipo_pessoa: "PJ", nome: "Mercado Serra Azul", documento: "11222333000181", telefone: "(75) 3221-6181", email: "fica@serra.nitrous.test" });
+  const absorvido = await api.post("/clientes", {
+    tipo_pessoa: "PJ",
+    nome: "Mercado Serra Azul Ltda",
+    documento: "11.222.333/0001-81",
+    celular: "(75) 99999-0000",
+    contatos: [{ nome: "Financeiro", valor: "financeiro@serra.nitrous.test" }],
+  });
+  await api.put("/configuracoes/gerais", { registros_por_pagina: 20, bloquear_documento_repetido: true });
+
+  await page.goto("/cadastros/clientes");
+  await page.getByRole("button", { name: "Mais", exact: true }).click();
+  await page.getByTestId("possiveis-duplicados").click();
+  const lista = page.getByTestId("mescla-lista");
+  await expect(lista).toBeVisible();
+  await expect(lista.getByTestId("mescla-grupo")).toHaveCount(1);
+  await expect(lista).toContainText("Mesmo CPF/CNPJ");
+  await expect(lista).toContainText("Mercado Serra Azul Ltda");
+  if (touch) await verificaLayout(page, { minimo: 44, navegacao: ".mescla-pessoa .btn, .mescla-pessoa .rb" });
+  for (const tema of ["light", "dark"]) {
+    await aplicarTema(page, tema);
+    await page.screenshot({ path: info.outputPath(`mesclar-lista-${tema}.png`) });
+  }
+
+  // o mais antigo fica; mesclar o outro abre o comparativo
+  await lista.getByRole("button", { name: /Mesclar com o escolhido/ }).click();
+  const cmp = page.getByTestId("mescla-comparar");
+  await expect(cmp).toBeVisible();
+  const nome = cmp.locator('[data-campo="nome"]');
+  await expect(nome).toContainText("Mercado Serra Azul Ltda");
+  await expect(cmp).toContainText("Orçamentos e vendas");
+  await expect(nome.locator('input[type="radio"]').first()).toBeChecked(); // o nome fica com o do cadastro que fica
+  await expect(cmp.locator('[data-campo="celular"] input[type="radio"]').nth(1)).toBeChecked(); // o vazio é preenchido pelo absorvido
+  await nome.locator('input[type="radio"]').nth(1).check({ force: touch });
+  if (touch) await verificaLayout(page, { minimo: 44, navegacao: ".mescla-linha label, .modal footer .btn" });
+  for (const tema of ["light", "dark"]) {
+    await aplicarTema(page, tema);
+    await page.screenshot({ path: info.outputPath(`mesclar-comparar-${tema}.png`) });
+  }
+
+  await page.getByTestId("mesclar-confirmar").click();
+  await page.getByRole("button", { name: "Mesclar", exact: true }).last().click();
+  await expect(page.getByTestId("mescla-lista")).toBeVisible();
+  await expect(page.getByText("Nenhum possível duplicado")).toBeVisible();
+
+  const dest = await api.get(`/clientes/${fica.id}`);
+  expect(dest.nome).toBe("Mercado Serra Azul Ltda");
+  expect(dest.celular).toBe("(75) 99999-0000");
+  expect(dest.contatos?.length).toBe(1);
+  const abs = await api.get(`/clientes/${absorvido.id}`);
+  expect(abs.ativo).toBe(false);
+  expect(abs.mesclado_em.destino_id).toBe(fica.id);
+
+  await page.keyboard.press("Escape");
+  await page.goto(`/cadastros/clientes/${absorvido.id}`);
+  await expect(page.getByTestId("mesclado-em")).toContainText("Mercado Serra Azul Ltda");
+  if (touch) await verificaLayout(page, { minimo: 44 });
+  await page.screenshot({ path: info.outputPath("mesclar-ficha.png"), fullPage: true });
+});

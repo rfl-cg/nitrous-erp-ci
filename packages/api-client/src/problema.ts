@@ -1,0 +1,57 @@
+// Erro da API (RFC 9457): o corpo Problem, o ApiError e a leitura da resposta. Sem dependências além do `Retry-After` (não puxa
+// openapi-fetch): o ERP usa pelo índice do pacote; o console do dono importa pelo caminho do arquivo, e o teste de unidade carrega sozinho.
+import { lerRetryAfter } from "./retry-after.ts";
+
+export type Problem = {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  errors?: { location?: string; message?: string }[];
+};
+
+export class ApiError extends Error {
+  status: number;
+  problem: Problem;
+  /** Espera pedida pelo servidor (`Retry-After`), em segundos e sem teto; ausente se a resposta não trouxe o cabeçalho. */
+  retryAfterS?: number;
+  constructor(status: number, problem: Problem, retryAfter?: string | null) {
+    super(problem.detail || problem.title || "Erro");
+    this.status = status;
+    this.problem = problem;
+    const espera = lerRetryAfter(retryAfter, { padrao: -1 });
+    if (espera >= 0) this.retryAfterS = espera;
+  }
+  /** Erro de uma resposta HTTP que não deu certo: lê o `Retry-After` e o corpo Problem (`corpo` já lido pelo chamador evita ler de novo). Ninguém monta `ApiError` à mão. */
+  static async daResposta(res: Response, corpo?: Problem): Promise<ApiError> {
+    return new ApiError(res.status, corpo ?? (await lerProblema(res)), res.headers.get("Retry-After"));
+  }
+  /** Código da regra de domínio: o que vem depois de `/problemas/` no `type` do Problem, ou "" quando não há. */
+  get codigo(): string {
+    const t = this.problem.type ?? "";
+    return t.startsWith("/problemas/") ? t.slice("/problemas/".length) : "";
+  }
+  /** O erro é da regra de domínio `codigo` (o que vem depois de `/problemas/`). Código vazio nunca casa. */
+  ehProblema(codigo: string): boolean {
+    return codigo !== "" && this.codigo === codigo;
+  }
+  /** Erros por campo: "documento" -> "CNPJ inválido." */
+  get fields(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const e of this.problem.errors ?? []) {
+      if (e.location && e.message) out[e.location.replace(/^body\./, "")] = e.message;
+    }
+    return out;
+  }
+}
+
+/** DUP-145: `e` é um ApiError da regra de domínio `codigo`; aceita `unknown` (o `catch` e o `onError` das telas). Único jeito de ler o tipo do erro fora do api-client. */
+export function ehProblema(e: unknown, codigo: string): e is ApiError {
+  return e instanceof ApiError && e.ehProblema(codigo);
+}
+
+/** Corpo de erro da API (RFC 9457) de uma resposta que não deu certo; `{}` quando o corpo não é JSON ou não é um objeto. */
+export async function lerProblema(res: Response): Promise<Problem> {
+  const corpo: unknown = await res.json().catch(() => null);
+  return corpo !== null && typeof corpo === "object" ? (corpo as Problem) : {};
+}
