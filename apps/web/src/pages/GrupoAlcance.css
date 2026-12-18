@@ -1,0 +1,23 @@
+/* Coluna «Alcance» do editor de grupos (PERM-06). Segmentado do design/permissoes-v2-preview.html; só tokens, sem animação de layout. */
+.perm-alcance { margin-block: 16px; display: grid; gap: 8px; }
+.perm-alcance h3, .perm-alcance h4, .perm-alcance p { margin: 0; }
+.perm-alcance h4 { margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.alc-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.alc-nome { display: grid; gap: 2px; min-width: 0; }
+.alc-nome small { overflow-wrap: anywhere; }
+.alc-ops { display: grid; gap: 6px; justify-items: end; }
+.alc-op { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.alc-rot { font-size: 12px; color: var(--text-2); }
+.alc { display: inline-flex; flex-wrap: wrap; padding: 2px; border-radius: 8px; background: var(--surface-2); gap: 1px; border: 1px solid var(--border); }
+.alc button { border: 0; background: transparent; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; cursor: pointer; transition: background-color var(--fast), color var(--fast); }
+.alc button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.alc button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--border-strong); }
+.alc button.alc-padrao[aria-pressed="false"] { color: var(--text-3); }
+@media (pointer: coarse) {
+  .alc button { min-height: 44px; min-width: 44px; padding-inline: 12px; font-size: 14px; }
+}
+@media (max-width: 700px) {
+  .alc-linha { grid-template-columns: minmax(0, 1fr); }
+  .alc-ops { justify-items: start; }
+  .alc-op { justify-content: flex-start; }
+}
