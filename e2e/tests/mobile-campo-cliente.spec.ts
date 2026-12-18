@@ -1,0 +1,136 @@
+import { expect, test, type Page } from "@playwright/test";
+import { passoDoAssistente } from "./helpers/campos";
+import { folhaCliente as folha } from "./helpers/pedido-passos";
+import { medirLayout, aplicarTema } from "./helpers/layout";
+import { perfil } from "./helpers/perfil";
+import { cadastrarEmpresa, emailUnico, apiLogada } from "./helpers/empresa";
+import { hoje as hojeBR } from "./datas";
+import { TEMPO } from "./helpers/tempos";
+
+// VC-05: escolher o cliente do pedido em campo, agora dentro do pedido por passos (/campo/pedido, VC-04): provar que escolher
+// e cadastrar cliente não perde o carrinho.
+
+
+/** Sem rolagem lateral, alvos ≥ 44 px e campos ≥ 16 px (no toque) dentro da folha, no tema atual. */
+async function confereLayout(p: Page, toque: boolean) {
+  const geral = await medirLayout(p, { navegacao: ".sheet, .modal", minimo: toque ? 44 : 0 });
+  expect(geral, geral.join(" | ")).toEqual([]);
+  if (!toque) return;
+  const ruins = await p.evaluate(() => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(".sheet input, .sheet button")) {
+      const b = el.getBoundingClientRect();
+      if (!b.width || !b.height) continue;
+      if (el.tagName === "INPUT" && parseFloat(getComputedStyle(el).fontSize) < 16) out.push(`fonte < 16px: ${el.getAttribute("aria-label")}`);
+      if (b.height < 43.5 && !el.classList.contains("sheet-grab")) out.push(`alvo ${Math.round(b.height)}px: ${el.textContent?.trim().slice(0, 30)}`);
+    }
+    return out;
+  });
+  expect(ruins, ruins.join("\n")).toEqual([]);
+}
+
+test("escolher cliente em campo: busca, carteira, crédito antes, pedido hoje e cadastro rápido sem perder o carrinho", async ({ page }, info) => {
+  test.setTimeout(TEMPO.fluxoLongo);
+  const toque = perfil(info).toque;
+  const email = emailUnico("vc05", info);
+  await cadastrarEmpresa(page, "Campo VC05", email, { nome: "Admin VC05" });
+
+  const { cabecalho: headers, post } = await apiLogada(page.request, email);
+  const me = await (await page.request.get("/v1/auth/me", { headers })).json();
+  // um cliente na carteira do vendedor (com limite de crédito e telefone) e outro fora dela
+  const bom = await post("/clientes", { tipo_pessoa: "PF", nome: "Bom Preco Campo", documento: "52998224725", celular: "11999991234", vendedor_id: me.funcionario_id, limite_credito: "1000.00" });
+  await post("/clientes", { tipo_pessoa: "PF", nome: "Padaria Sol Campo", documento: "12345678909" });
+  const produto = await post("/produtos", { nome: "Produto VC05", custo: "4", valor_venda: "10", lojas: [{ loja_id: me.loja_atual.id, atual: "20" }] });
+  const hoje = hojeBR();
+  await post("/orcamentos", { cliente_id: bom.id, data: hoje, itens: [{ item_id: produto.id, quantidade: "2" }] });
+
+  // monta o carrinho de verdade no catálogo (1 produto, 2 un) e segue ao pedido
+  await page.goto("/campo");
+  await page.getByRole("searchbox", { name: "Buscar produto" }).fill("Produto VC05");
+  const linha = page.getByTestId("campo-produto").filter({ hasText: "Produto VC05" });
+  await linha.getByRole("button", { name: "Adicionar Produto VC05" }).click();
+  await linha.getByRole("button", { name: "Mais Produto VC05" }).click();
+  await expect(page.getByTestId("campo-barra-itens")).toHaveText("1 item · 2 un");
+  await page.getByTestId("campo-barra-pedido").click();
+  await expect(page).toHaveURL(/\/campo\/pedido$/);
+  await page.getByRole("button", { name: "Mais Produto VC05" }).click();
+  const carrinho = page.getByTestId("campo-barra-itens");
+  await expect(carrinho).toHaveText("1 item · 3 un");
+  const cartao = page.getByTestId("campo-cliente-card");
+  await expect(cartao).toContainText("Toque para escolher");
+  await cartao.click();
+  await expect(folha(page)).toBeVisible();
+
+  // a carteira vem primeiro; «Todos» a um toque
+  await expect(folha(page).getByRole("button", { name: /^Minha carteira · 1$/ })).toBeVisible();
+  await expect(folha(page).getByRole("button", { name: /^Todos · 2$/ })).toBeVisible();
+  const opcao = (nome: RegExp) => folha(page).getByRole("option", { name: nome });
+  await expect(opcao(/Bom Preco Campo/)).toBeVisible();
+  await expect(opcao(/Padaria Sol Campo/)).toHaveCount(0);
+  // «pedido hoje» aparece na linha, antes de escolher
+  await expect(opcao(/Bom Preco Campo/)).toContainText("1 pedido hoje");
+
+  for (const tema of ["light", "dark"]) {
+    await aplicarTema(page, tema);
+    await confereLayout(page, toque);
+  }
+  await aplicarTema(page, "light");
+
+  await folha(page).getByRole("button", { name: /^Todos · 2$/ }).click();
+  await expect(opcao(/Padaria Sol Campo/)).toBeVisible();
+  await expect(opcao(/Bom Preco Campo/)).toBeVisible();
+
+  // busca por telefone (com máscara), por CPF e por nome
+  const busca = folha(page).getByRole("textbox", { name: "Buscar cliente por nome, CNPJ ou telefone" });
+  await busca.fill("(11) 99999-1234");
+  await expect(opcao(/Bom Preco Campo/)).toBeVisible();
+  await expect(opcao(/Padaria Sol Campo/)).toHaveCount(0);
+  await busca.fill("123.456.789-09");
+  await expect(opcao(/Padaria Sol Campo/)).toBeVisible();
+  await expect(opcao(/Bom Preco Campo/)).toHaveCount(0);
+  await busca.fill("bom preco");
+  await expect(opcao(/Bom Preco Campo/)).toBeVisible();
+  await expect(opcao(/Padaria Sol Campo/)).toHaveCount(0);
+
+  // o crédito aparece ANTES de confirmar
+  await opcao(/Bom Preco Campo/).click();
+  const ficha = page.getByTestId("campo-cliente-ficha");
+  await expect(ficha).toContainText("Bom Preco Campo");
+  await expect(ficha).toContainText(/Limite R\$\s*1\.000,00 · em uso R\$\s*0,00 · disponível R\$\s*1\.000,00/);
+  await expect(ficha).toContainText("1 pedido hoje");
+  await expect(cartao).toContainText("Toque para escolher"); // só escolhe ao confirmar
+  await confereLayout(page, toque);
+  await page.getByTestId("campo-cliente-usar").click();
+  await expect(folha(page)).toHaveCount(0);
+  await expect(cartao).toContainText("Bom Preco Campo");
+  await expect(carrinho).toHaveText("1 item · 3 un");
+
+  // recentes no topo, sem digitar
+  await cartao.click();
+  await expect(folha(page).getByRole("region", { name: "Recentes" }).getByRole("button", { name: /Bom Preco Campo/ })).toBeVisible();
+  await expect(opcao(/Bom Preco Campo/)).toHaveAttribute("aria-selected", "true");
+
+  // cadastro rápido pelo passo a passo do E-01; volta ao pedido com o cliente novo e o carrinho intacto
+  const url = page.url();
+  await page.getByTestId("campo-cliente-novo").click();
+  const doc = page.getByTestId("etapa-documento");
+  await doc.fill("11144477735");
+  await expect(page.getByTestId("etapa-documento-status")).toHaveText("CPF válido.");
+  await doc.press("Enter");
+  await expect(passoDoAssistente(page)).toHaveText(/^Etapa 2 de [0-9]+: Dados$/);
+  await expect(page.getByRole("button", { name: "Ver formulário completo" })).toHaveCount(0);
+  await page.getByTestId("nome").fill("Cliente Novo Campo");
+  for (let i = 0; i < 7 && !(await page.getByTestId("revisao").isVisible()); i++) await page.getByTestId("assistente-proximo").click();
+  await expect(page.getByTestId("revisao")).toContainText("Cliente Novo Campo");
+  await page.getByTestId("salvar").click();
+  await expect(cartao).toContainText("Cliente Novo Campo");
+  await expect(carrinho).toHaveText("1 item · 3 un");
+  expect(page.url()).toBe(url);
+  await expect(page.locator(".asst")).toHaveCount(0);
+
+  // o cliente novo existe de verdade e já é o primeiro dos recentes
+  const lista = await (await page.request.get("/v1/clientes?q=Cliente%20Novo%20Campo", { headers })).json();
+  expect(lista.items).toHaveLength(1);
+  await cartao.click();
+  await expect(folha(page).getByRole("region", { name: "Recentes" }).getByRole("button").first()).toContainText("Cliente Novo Campo");
+});
