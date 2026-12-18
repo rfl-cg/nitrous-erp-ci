@@ -1,0 +1,1 @@
+^(TestNinguem.*|TestGuarda.*|TestArquitetura.*|TestLacoDeRowsConfereErr|TestSemScanQueryRowIgnorandoErro|TestSemLeitorDeCSVForaDePlanilha|TestBuscaDocumentoComLetras)$
