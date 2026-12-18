@@ -1,0 +1,1 @@
+^(Test(MCP|Isolamento)?MDFe.*|Test(Isolamento)?ExportacaoEmpresa.*|Test(Isolamento)?Plataforma.*|TestConferenciaNota.*|TestXML.*|TestLerXML.*|TestLerNFeCompra.*|TestSomaTagsTextoDividido)$
