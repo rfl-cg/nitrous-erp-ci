@@ -1,0 +1,1 @@
+./internal/platform/db ./internal/platform/audit ./internal/rotas ./internal/relatorios/agendados ./internal/seguranca ./internal/entregas ./internal/concorrentes ./internal/cadastros ./internal/itens
