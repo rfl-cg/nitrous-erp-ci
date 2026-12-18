@@ -1,0 +1,27 @@
+/* Camadas com geometria desktop preservada. */
+
+:is(.sheet-overlay, .sheet-fora) { padding: 0; align-items: end; grid-template-columns: minmax(0, 1fr); inset: auto 0 auto 0; top: var(--vv-top, 0px); height: var(--vv-h, 100dvh); }
+:is(.sheet-overlay, .sheet-fora) .sheet { width: 100%; max-width: 100%; max-height: min(90dvh, var(--vv-h, 100dvh)); border-radius: 18px 18px 0 0; padding-bottom: var(--safe-b, 0px); animation: sheet-in var(--slow) var(--ease-drawer) both; }
+/* Saída mais curta que a entrada (RV-03): a folha desce e o fundo clareia; a cópia é inerte (ui/Sheet.tsx). */
+.modal-overlay.sheet-fora.saindo .sheet { animation: sheet-out 200ms var(--ease-drawer) both; }
+.sheet-grab { display: grid; place-items: center; width: 100%; min-height: 44px; border: 0; background: transparent; touch-action: none; cursor: grab; flex-shrink: 0; }
+.sheet:focus { outline: none; }
+.sheet-grab:focus-visible { outline-offset: -2px; }
+.sheet-grab span { width: 40px; height: 4px; border-radius: 4px; background: var(--border-strong); }
+.sheet header, .sheet footer { flex-shrink: 0; }
+.sheet .modal-body { min-height: 0; overscroll-behavior: contain; }
+/* botões do rodapé com a mesma largura; quando três não cabem lado a lado (rótulos longos no celular), quebram de linha em vez de vazar */
+.sheet footer { flex-wrap: wrap; }
+.sheet footer .btn { flex: 1 1 0; justify-content: center; }
+/* `min-width: fit-content` precisa vencer o alvo de toque genérico (mobile.css, `:is(.btn…):not(…) { min-width: var(--tap) }`), de mesma especificidade */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .modal.sheet :is(footer, .drawer-foot) .btn { min-width: fit-content; }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.sheet-overlay, .sheet-fora) .sheet { animation: none !important; }
+  .modal-overlay.sheet-fora.saindo .sheet { animation: fadeOut2 var(--fast) both !important; }
+}
+
+/* Drawer no toque: o conteúdo traz cabeçalho, corpo e rodapé próprios; só o corpo rola. */
+.sheet .drawer-head, .sheet .drawer-foot { flex-shrink: 0; }
+.sheet .drawer-body { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; }
