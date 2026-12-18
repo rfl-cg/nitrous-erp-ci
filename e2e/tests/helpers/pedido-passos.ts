@@ -1,0 +1,93 @@
+// Pedido em passos (LX-20): Cliente → Produtos → Pagamento → Salvar. Ajudantes do E2E para andar pelos passos.
+import { expect, type Page } from "@playwright/test";
+
+/** «Continuar» do passo atual (a barra de baixo). */
+export async function continuar(page: Page) {
+  await page.getByTestId("passo-continuar").click();
+}
+
+/** Vai ao passo 1 a 4 pela trilha (livre quando os passos de antes estão completos, ou ao editar). */
+export async function irAoPasso(page: Page, n: 1 | 2 | 3 | 4) {
+  await page.getByTestId(`passo-${n}`).click();
+  await expect(page.getByTestId(`passo-${n}`)).toHaveAttribute("aria-current", "step");
+}
+
+/** No passo 3: confirma o pagamento de propósito (a condição sugerida não vale sozinha). */
+export async function confirmarPagamento(page: Page) {
+  await page.getByTestId("confirmar-pagamento").click();
+  await expect(page.getByTestId("pagamento-confirmado")).toBeVisible();
+}
+
+/** Abre «Dados da venda» (recolhido no celular e no tablet) para chegar aos campos de cabeçalho. */
+export async function abrirDados(page: Page) {
+  const d = page.locator("details.mais-dados");
+  if (!(await d.evaluate((el) => (el as HTMLDetailsElement).open))) await d.locator("summary").click();
+}
+
+/** Do passo em que está até o passo 4: confirma o pagamento no passo 3 (se ainda não) e continua. Exige o que cada passo pede (cliente e itens). */
+export async function ateRevisar(page: Page) {
+  for (let i = 0; i < 4; i++) {
+    if (await page.getByTestId("salvar-pedido").isVisible()) return;
+    if (await page.getByTestId("confirmar-pagamento").isVisible()) await confirmarPagamento(page);
+    await continuar(page);
+  }
+  await expect(page.getByTestId("salvar-pedido")).toBeVisible();
+}
+
+/** Passo 1: escolhe o cliente na busca (caixa no computador, folha no toque) e espera o cartão do cliente. */
+export async function escolherCliente(page: Page, termo: string, opcao: string | RegExp = termo) {
+  await page.getByLabel("Cliente", { exact: true }).last().waitFor();
+  const abrir = page.getByRole("button", { name: "Cliente", exact: true });
+  if (await abrir.count()) {
+    await abrir.click();
+    await page.getByRole("dialog", { name: "Cliente", exact: true }).getByRole("textbox").fill(termo);
+  } else {
+    const campo = page.getByRole("textbox", { name: "Cliente", exact: true });
+    await campo.click();
+    await campo.fill(termo);
+  }
+  await page.getByRole("option", { name: opcao }).click();
+  await expect(page.getByTestId("cliente-escolhido")).toBeVisible();
+}
+
+/** Folha «Para quem é o pedido?» (escolha do cliente no Modo vendedor). */
+export const folhaCliente = (p: Page) => p.getByRole("dialog", { name: "Para quem é o pedido?" });
+
+/** Folha «Como e quando vai pagar?» (pagamento no Modo vendedor). */
+export const folhaPag = (p: Page) => p.getByRole("dialog", { name: "Como e quando vai pagar?" });
+
+/** Linha do catálogo do Modo vendedor, filtrada pelo nome do produto. */
+export const linhaCat = (p: Page, nome: string) => p.getByTestId("campo-produto").filter({ hasText: nome });
+
+/** Cartão do rascunho na lista de rascunhos do Modo vendedor, filtrado pelo nome do cliente. */
+export const cartaoRascunho = (p: Page, cliente: string) => p.getByTestId("campo-rascunho").filter({ hasText: cliente });
+
+/** Botão único do passo atual do pedido no Modo vendedor («Passo 4 de 4: revisar o pedido» etc.). */
+export const ctaDoPasso = (p: Page) => p.getByTestId("campo-passo-cta");
+
+/** O vendedor nunca vê custo nem margem: confere o texto da tela inteira. */
+export const semCusto = async (p: Page) => expect(await p.locator("body").innerText()).not.toMatch(/Margem|custo/i);
+
+/** Soma 1 un do produto no catálogo do Modo vendedor (o «+» rápido). */
+export async function adicionarAoPedido(p: Page, nome: string) {
+  await p.goto("/campo");
+  await p.getByRole("searchbox", { name: "Buscar produto" }).fill(nome);
+  await linhaCat(p, nome).getByRole("button", { name: `Adicionar ${nome}` }).click();
+  // o «+» vira o contador da linha quando o pedido registra a unidade; sem esperar, um goto logo depois (montarPedido) abria o pedido vazio no toque
+  await expect(p.getByRole("group", { name: `Quantidade de ${nome}` }).first()).toBeVisible();
+  await expect(p.getByRole("link", { name: "Pedido em andamento" })).not.toContainText("Novo pedido");
+}
+
+/** Monta um pedido completo no Modo vendedor (cliente, produto e pagamento confirmado) e abre a revisão. */
+export async function montarPedido(p: Page, cliente: string, produto: string) {
+  await adicionarAoPedido(p, produto);
+  await p.goto("/campo/pedido");
+  await p.getByTestId("campo-cliente-card").click();
+  await folhaCliente(p).getByRole("option", { name: new RegExp(cliente) }).click();
+  await p.getByTestId("campo-cliente-usar").click();
+  await p.getByTestId("campo-pagamento-card").click();
+  await folhaPag(p).getByTestId("campo-pag-confirmar").click();
+  await expect(ctaDoPasso(p)).toHaveText("Passo 4 de 4: revisar o pedido");
+  await ctaDoPasso(p).click();
+  await expect(p).toHaveURL(/\/campo\/revisar$/);
+}
