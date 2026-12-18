@@ -1,0 +1,223 @@
+// Rascunhos do Modo vendedor (VC-06): vários pedidos guardados no aparelho (IndexedDB, plano §5), a validade, o resumo da lista
+// e o envio ao sistema. O pedido em andamento continua sendo o carrinho (`carrinho.ts`); «Salvar rascunho» o move para cá e
+// «Continuar» o traz de volta. Um rascunho por chave `rasc:<pessoa>:<loja>:<id>`: o `id` é a chave de idempotência do envio.
+import { ApiError } from "@nitrous/api-client";
+import type { Schemas } from "@nitrous/api-client";
+import { useEffect } from "react";
+import { criarArmazem, useArmazem } from "../../lib/store-externo";
+import { api, useMe } from "../../lib/session";
+import { apagarLocal, exigirGravado, gravarLocal, listarLocal } from "../../lib/offline/armazem";
+import { passageiro } from "../../lib/offline/envio";
+import { useRede } from "../../lib/offline/rede";
+import type { AssinaturaCampo, EstadoRascunho, RascunhoCampo } from "./carrinho";
+import { assinaturaValida, enviarAssinatura, type ResultadoAssinatura } from "./assinatura";
+import { hojeISO, type ClienteCampo } from "./cliente";
+import { religar } from "./religar";
+import { religarTodos, voltarAPronto } from "./guardados-gravacao";
+import { montarPedidoInput } from "./passos";
+import { destinoNoCarregar, ehPronto, pontosDe } from "./guardados-regras";
+
+// TEST-94: as regras puras (validade, resumo da lista, rótulos, o que o aparelho apaga ao abrir) moram em `guardados-regras.ts`, que carrega no Node
+// (sem React, IndexedDB nem `session`); daqui saem as mesmas exportações de sempre.
+export { AVISO_DIAS, ehPronto, HISTORICO_DIAS, pontosDe, precisaAssinarDeNovo, resumirLista, rotuloEstado, textoDias, totalDe, validade, type ResumoLista, type Validade } from "./guardados-regras";
+
+// ---------- Armazém de rascunhos ----------
+
+type Dono = { user_id: string; loja_id: string };
+type Estado = { chave: string | null; carregado: boolean; itens: RascunhoCampo[] };
+
+const prefixo = (d: Dono) => `rasc:${d.user_id}:${d.loja_id}:`;
+const chaveItem = (r: RascunhoCampo) => `${prefixo(r)}${r.id}`;
+const chaveDono = (d: Dono) => `${d.user_id}:${d.loja_id}`;
+
+const armazem = criarArmazem<Estado>({ chave: null, carregado: false, itens: [] });
+const publicar = armazem.definir;
+const recente = (a: RascunhoCampo, b: RascunhoCampo) => b.mexido_em.localeCompare(a.mexido_em);
+
+let geracao = 0;
+async function carregar(dono: Dono) {
+  const chave = chaveDono(dono);
+  if (armazem.obter().chave === chave && armazem.obter().carregado) return;
+  const minha = ++geracao;
+  publicar({ chave, carregado: false, itens: [] });
+  const todos = await listarLocal<RascunhoCampo>(prefixo(dono));
+  if (minha !== geracao) return; // trocou de loja enquanto lia
+  const agora = Date.now();
+  const itens: RascunhoCampo[] = [];
+  for (const r of todos) {
+    if (!r || r.user_id !== dono.user_id || r.loja_id !== dono.loja_id || !Array.isArray(r.linhas)) continue;
+    const destino = destinoNoCarregar(r, agora, emVoo.has(r.id));
+    if (destino === "apagar") {
+      void apagarLocal(chaveItem(r));
+      continue;
+    }
+    // «enviando» sem envio em curso: o app fechou no meio. Voltar a «pronto» é seguro, porque o reenvio repete a mesma chave.
+    if (destino === "voltar_a_pronto") {
+      // ROB-109: se o aparelho não gravar, o disco segue «enviando» e a próxima abertura repete a volta (veja `voltarAPronto`)
+      itens.push(voltarAPronto(r, chaveItem(r)).volta);
+    } else itens.push(r);
+  }
+  publicar({ chave, carregado: true, itens: itens.sort(recente) });
+}
+
+/**
+ * Guarda (ou atualiza) um rascunho no aparelho. Sem `estado`, vale «pronto» se der para enviar e «rascunho» se não.
+ * `exigir` (ROB-90): quem diz à pessoa «guardado» ou «na fila» passa `true` e recebe `ArmazemIndisponivel` se o aparelho não gravou (a lista em
+ * memória não muda). Sem ele (envios em segundo plano, que já aconteceram no sistema) a falha de gravação segue calada, como sempre.
+ */
+export async function guardar(r: RascunhoCampo, estado?: EstadoRascunho, exigir = false): Promise<RascunhoCampo> {
+  const novo: RascunhoCampo = { ...r, estado: estado ?? (ehPronto(r) ? "pronto" : "rascunho") };
+  const gravou = await gravarLocal(chaveItem(novo), novo);
+  if (exigir) exigirGravado(gravou, "o pedido");
+  if (armazem.obter().chave === chaveDono(novo)) publicar({ ...armazem.obter(), itens: [novo, ...armazem.obter().itens.filter((x) => x.id !== novo.id)].sort(recente) });
+  return novo;
+}
+
+export async function remover(r: RascunhoCampo) {
+  await apagarLocal(chaveItem(r));
+  if (armazem.obter().chave === chaveDono(r)) publicar({ ...armazem.obter(), itens: armazem.obter().itens.filter((x) => x.id !== r.id) });
+}
+
+export function useRascunhos() {
+  const { data: me } = useMe();
+  const dono = me ? { user_id: me.user_id, loja_id: me.loja_atual.id } : null;
+  const chave = dono ? chaveDono(dono) : null;
+  const e = useArmazem(armazem);
+  useEffect(() => {
+    if (dono) void carregar(dono);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chave resume o dono; o objeto dono muda a cada render
+  }, [chave]);
+  const meu = !!chave && e.chave === chave;
+  const itens = meu ? e.itens : [];
+  return {
+    carregado: meu && e.carregado,
+    rascunhos: itens.filter((r) => r.estado !== "enviado"),
+    enviados: itens.filter((r) => r.estado === "enviado"),
+  };
+}
+
+/** Há sinal? Sem ele «Enviar ao sistema» põe o pedido na fila (VC-08); o estado é o mesmo do ícone do topo (`lib/offline/rede`). */
+export const useOnline = () => useRede().online;
+
+/** Aba que a lista abre da próxima vez (depois de enviar, «No sistema»). */
+let abaPedida: "rascunhos" | "sistema" | null = null;
+export const pedirAba = (a: "rascunhos" | "sistema") => void (abaPedida = a);
+/** Lê a aba pedida sem consumi-la: a renderização pode se repetir (Suspense, StrictMode) e a segunda não pode perder o pedido. */
+export const abaInicial = () => abaPedida ?? "rascunhos";
+/** Chamada depois de a tela montar: a aba pedida vale para uma abertura só. */
+export const abaConsumida = () => void (abaPedida = null);
+
+// ---------- Envio ----------
+
+export type Resultado =
+  | { tipo: "ok"; pedido: Schemas["Pedido"]; assinatura?: ResultadoAssinatura }
+  /** O sistema recusou (422 e afins): nada foi criado; os pontos voltam para a revisão. */
+  | { tipo: "revisar"; campos: Record<string, string>; mensagem: string }
+  /** Sem rede ou falha do servidor: nada se perde, tenta de novo depois. */
+  | { tipo: "rede"; mensagem: string };
+
+export type OpcoesEnvio = { vendedorId?: string; codigoGerente?: string };
+
+/** Envios em curso por rascunho: um segundo toque (ou o lote junto com o botão do cartão) espera o mesmo envio em vez de começar outro. */
+const emVoo = new Map<string, Promise<Resultado>>();
+
+const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
+async function executar(r: RascunhoCampo, o: OpcoesEnvio): Promise<Resultado> {
+  const corpo = { ...montarPedidoInput(r, r.data_envio ?? hojeISO(), o.codigoGerente), vendedor_id: o.vendedorId };
+  for (let tentativa = 0; ; tentativa++) {
+    try {
+      // `Idempotency-Key` = id do rascunho (W-04): repetir nunca duplica o orçamento
+      const pedido = await api.call(api.client.POST("/orcamentos", { body: corpo, params: { header: { "Idempotency-Key": r.id } } }));
+      // a assinatura (VC-07) sobe ao orçamento criado; se falhar, o pedido já está no sistema e ela fica guardada para tentar de novo
+      const sobe = !!r.assinatura && !r.assinatura.enviada && assinaturaValida(r);
+      return { tipo: "ok", pedido, assinatura: sobe ? await enviarAssinatura(pedido.id, r.cliente?.nome ?? "Cliente", r.assinatura!, pedido.assinatura.hash_atual) : undefined };
+    } catch (e) {
+      if (!(e instanceof ApiError)) return { tipo: "rede", mensagem: "Sem conexão com o sistema." };
+      // 409: o mesmo envio ainda está rodando; não é erro, é esperar e perguntar de novo (a resposta guardada volta)
+      if (e.status === 409 && tentativa < 3) {
+        await espera(1200 * (tentativa + 1));
+        continue;
+      }
+      if (passageiro(e.status, { emAndamento: true })) return { tipo: "rede", mensagem: "O sistema não respondeu agora. Tente de novo em instantes." };
+      return { tipo: "revisar", campos: e.fields, mensagem: e.message };
+    }
+  }
+}
+
+/** `POST /v1/orcamentos` com a chave de idempotência. Não grava nada no aparelho: quem chama decide o que fazer com o resultado. */
+export function enviarPedido(r: RascunhoCampo, o: OpcoesEnvio): Promise<Resultado> {
+  const atual = emVoo.get(r.id);
+  if (atual) return atual;
+  const p = executar(r, o).finally(() => emVoo.delete(r.id));
+  emVoo.set(r.id, p);
+  return p;
+}
+
+/** Grava o resultado de um envio no rascunho: «No sistema» com o número, «Para conferir» com os pontos, ou de volta a «Pronto». */
+export function aplicarResultado(r: RascunhoCampo, res: Resultado): Promise<RascunhoCampo> {
+  if (res.tipo === "ok") {
+    // `hash_servidor`: o documento como o sistema o criou (o que o cliente assinou); as tentativas seguintes de subir o traço o usam como `hash_esperado`
+    const assinatura = r.assinatura && { ...r.assinatura, hash_servidor: res.pedido.assinatura.hash_atual, enviada: res.assinatura === "ok" || undefined, conflito: res.assinatura === "alterado" || undefined };
+    return guardar({ ...r, assinatura, numero: res.pedido.numero_orcamento ?? undefined, pedido_id: res.pedido.id, enviado_em: new Date().toISOString(), erros: undefined }, "enviado");
+  }
+  if (res.tipo === "revisar") return guardar({ ...r, erros: pontosDe(res) }, "precisa_revisao");
+  return guardar({ ...r, erros: [res.mensagem] }, ehPronto(r) ? "pronto" : "rascunho");
+}
+
+/** Envia um rascunho guardado: marca «Enviando», manda e grava o resultado. */
+export async function enviarGuardado(r: RascunhoCampo, o: OpcoesEnvio): Promise<Resultado> {
+  const base = await guardar({ ...r, data_envio: r.data_envio ?? hojeISO(), erros: undefined }, "enviando");
+  const res = await enviarPedido(base, o);
+  await aplicarResultado(base, res);
+  return res;
+}
+
+export type ResumoLote = { ok: number; revisar: number; parou: boolean };
+
+/** Envia os prontos, um por vez e na ordem; para na primeira falha de rede (os que faltam seguem «Pronto»). */
+export async function enviarProntos(prontos: RascunhoCampo[], o: OpcoesEnvio): Promise<ResumoLote> {
+  const out: ResumoLote = { ok: 0, revisar: 0, parou: false };
+  for (const r of [...prontos].sort((a, b) => a.mexido_em.localeCompare(b.mexido_em))) {
+    const res = await enviarGuardado(r, o);
+    if (res.tipo === "ok") out.ok++;
+    else if (res.tipo === "revisar") out.revisar++;
+    else {
+      out.parou = true;
+      break;
+    }
+  }
+  return out;
+}
+
+/**
+ * Troca o cliente provisório pelo do sistema nos rascunhos guardados do dono (VC-08), no armazém e na lista em memória. Lança `ArmazemIndisponivel`
+ * se o aparelho não gravou alguma troca (ROB-109): o cadastro do cliente fica na fila e a troca se repete na próxima rodada.
+ */
+export async function religarNosGuardados(dono: Dono, deId: string, para: ClienteCampo, aviso?: string) {
+  const todos = await listarLocal<RascunhoCampo>(prefixo(dono));
+  await religarTodos(todos, (r) => religar(r, deId, para, aviso), chaveItem, (novo) => {
+    if (armazem.obter().chave === chaveDono(novo)) publicar({ ...armazem.obter(), itens: [novo, ...armazem.obter().itens.filter((x) => x.id !== novo.id)].sort(recente) });
+  });
+}
+
+/** Orçamentos que já subiram mas cuja assinatura ainda não (sem rede na hora): tenta de novo. Devolve quantas subiram agora. */
+export async function reenviarAssinaturas(): Promise<number> {
+  let n = 0;
+  for (const r of armazem.obter().itens.filter((x) => x.estado === "enviado" && x.pedido_id && x.assinatura && !x.assinatura.enviada && !x.assinatura.conflito && assinaturaValida(x))) {
+    const a = r.assinatura!;
+    // sem o hash que o cliente viu (rascunho enviado por uma versão antiga) não dá para provar o que ele assinou: pede assinar de novo
+    const res = a.hash_servidor ? await enviarAssinatura(r.pedido_id!, r.cliente?.nome ?? "Cliente", a, a.hash_servidor) : "alterado";
+    if (res === "depois") continue;
+    await guardar({ ...r, assinatura: { ...a, enviada: res === "ok" || undefined, conflito: res === "alterado" || undefined } }, "enviado");
+    if (res === "ok") n++;
+  }
+  return n;
+}
+
+/** Colhe de novo: o traço sobe com o hash do documento que acabou de ser mostrado ao cliente. */
+export async function assinarDeNovo(r: RascunhoCampo, a: AssinaturaCampo, hashDoDocumento: string): Promise<ResultadoAssinatura> {
+  const res = await enviarAssinatura(r.pedido_id!, r.cliente?.nome ?? "Cliente", a, hashDoDocumento);
+  if (res === "ok") await guardar({ ...r, assinatura: { ...a, enviada: true, hash_servidor: hashDoDocumento } }, "enviado");
+  return res;
+}
