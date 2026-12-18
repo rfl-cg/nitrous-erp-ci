@@ -1,0 +1,910 @@
+import { CidadeInput } from "../../ui/CidadeInput";
+import { msgCampos } from "../../lib/erro";
+import { acaoConflitoDeEdicao } from "../../lib/versao-edicao";
+import { useIrParaErro } from "../../lib/ir-para-erro";
+import { ApiError } from "@nitrous/api-client";
+import { ArrowLeft, PaperPlaneTilt, PencilSimple, Plus, Trash } from "@phosphor-icons/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { brl, digits, docAlfa, formatDoc, iniciais, contagem } from "../../lib/format";
+import { novoId } from "../../lib/id";
+import { dadosDaParte, enderecoPrincipal } from "../../lib/pessoa";
+import { api, useCan, useMe } from "../../lib/session";
+import { decimalApi } from "../../lib/numeros";
+import { Empty, Field, Input, Modal, Select, Spinner, Switch, useToast, ThAcoes } from "../../ui/ui";
+import { ErroApoio, ErroCarregar, ErroOpcoes, erroDoDetalhe } from "../../ui/ErroCarregar";
+import { OQUE } from "../../lib/nomes-apoio";
+import { BuscaItem } from "../estoque/comum";
+import { BuscaSelect, ORIGENS } from "../itens/comum";
+import { useEmissao } from "./emissao";
+import { LocaisNota, localVazio } from "./LocaisNota";
+import { ATENDIMENTOS, ATIVIDADES_SN, DESTINOS, FINALIDADES, FRETES, INDICADORES_IE, MODELO, num, paraInputDataHora, useConfigFiscal, atendimentoComIntermediador, useGruposTrib, useIntermediadores, useNaturezas, type Destinatario, type LocalNota, type Modelo, type Nota, type NotaInput, type Transporte } from "./comum";
+import { UFS } from "../../lib/uf";
+import { buscarClientesCadastro, buscarFornecedores, buscarTransportadoras, useFormas } from "../../lib/listas-apoio";
+import { radiosTeclado } from "../../ui/useAbasTeclado";
+
+type Linha = { dfe_referenciado?: NotaInput["itens"][number]["dfe_referenciado"]; key: string; item_id: string | null; grupo_id: string | null; descricao: string; codigo: string; ncm: string; cest: string; cfop: string; unidade: string; origem: string; quantidade: string; valor_unit: string; desconto: string; frete: string; seguro: string; outras: string; atividade_sn: string };
+type Pagamento = { vencimento?: string; forma_id: string; valor: string; troco: string; autorizacao: string; transacao_id?: string };
+
+const novaLinha = (p: Partial<Linha> = {}): Linha => ({ key: novoId(), item_id: null, grupo_id: null, descricao: "", codigo: "", ncm: "", cest: "", cfop: "", unidade: "UN", origem: "", quantidade: "1", valor_unit: "", desconto: "", frete: "", seguro: "", outras: "", atividade_sn: "", ...p });
+const destVazio = (): Destinatario => ({ documento: "", nome: "", indicador_ie: 9, ie: "", suframa: "", im: "", cep: "", logradouro: "", numero: "", complemento: "", bairro: "", cidade: "", codigo_municipio: "", uf: "", pais: "Brasil", telefone: "", email: "" });
+const transpVazio = (modelo: Modelo): Transporte => ({ modalidade: modelo === 65 ? 9 : 0, volume: {} });
+const dec = decimalApi;
+
+export function NotaForm({ modelo, id }: { modelo: Modelo; id?: string }) {
+  const M = MODELO[modelo];
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const me = useMe();
+  const can = useCan();
+  const envio = useEmissao(modelo);
+  const lojaId = me.data?.loja_atual.id;
+  const naturezas = useNaturezas(lojaId);
+  const gruposTrib = useGruposTrib();
+  const config = useConfigFiscal(lojaId);
+  const formas = useFormas();
+  // Vínculo da transação de pagamento (grupo YC): só aparece com a chave ligada na loja (X-36)
+  const vincula = !!config.data?.vincular_pagamento;
+  const transacoes = useQuery({
+    queryKey: ["fiscal-transacoes-pagamento", lojaId, "nota"],
+    enabled: vincula && !!lojaId,
+    queryFn: () => api.call(api.client.GET("/fiscal/transacoes-pagamento", { params: { query: { per_page: 200 } } })),
+  });
+  const existente = useQuery({ queryKey: ["fiscal-nota", modelo, id], enabled: !!id, queryFn: () => api.call(api.client.GET(`${M.api}/{id}` as "/fiscal/nfe/{id}", { params: { path: { id: id! } } })) });
+
+  const devolucaoVinculada = Boolean(existente.data?.devolucao_venda_id || existente.data?.devolucao_compra_id);
+
+  const [naturezaId, setNaturezaId] = useState("");
+  const [numero, setNumero] = useState("");
+  const [emissao, setEmissao] = useState(paraInputDataHora());
+  const [tipoOp, setTipoOp] = useState("1");
+  const [finalidade, setFinalidade] = useState("1");
+  const [consFinal, setConsFinal] = useState(modelo === 65);
+  const [presenca, setPresenca] = useState("1");
+  const [destino, setDestino] = useState("");
+  const [intermediador, setIntermediador] = useState("0"); // "0" = sem intermediador; senão, o id do cadastro (indIntermed 1)
+  const [idCadInt, setIdCadInt] = useState("");
+  const [refOn, setRefOn] = useState(false);
+  const [refs, setRefs] = useState("");
+  const [dest, setDest] = useState<Destinatario>(destVazio());
+  const [editDest, setEditDest] = useState(true);
+  const [retirada, setRetirada] = useState<LocalNota | null>(null);
+  const [entrega, setEntrega] = useState<LocalNota | null>(null);
+  const [locaisSujos, setLocaisSujos] = useState(false);
+  const [linhas, setLinhas] = useState<Linha[]>([]);
+  const [transp, setTransp] = useState<Transporte>(transpVazio(modelo));
+  const [transpNome, setTranspNome] = useState("");
+  const [pagOn, setPagOn] = useState(modelo === 65);
+  const [pags, setPags] = useState<Pagamento[]>([]);
+  const [info, setInfo] = useState<string | null>(null);
+  const [infoFisco, setInfoFisco] = useState("");
+  const [editando, setEditando] = useState<string | null>(null);
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const irParaErro = useIrParaErro();
+  // FIS-01: vindo do painel «Conferir antes de emitir» (?conferir=1), destaca nos campos o que a conferência apontou.
+  const veioDaConferencia = !!id && new URLSearchParams(window.location.search).get("conferir") === "1";
+  useEffect(() => {
+    if (!veioDaConferencia || !existente.data) return;
+    let vivo = true;
+    api.call(api.client.GET(`${M.api}/{id}/conferir` as "/fiscal/nfe/{id}/conferir", { params: { path: { id: id! } } })).then((c) => {
+      if (!vivo) return;
+      const campos: Record<string, string> = {};
+      for (const p of c.problemas) if (p.campo && !campos[p.campo]) campos[p.campo] = `${p.mensagem} ${p.correcao}`;
+      setErros(campos);
+      window.setTimeout(() => document.querySelector(".has-error")?.scrollIntoView({ block: "center" }), 150);
+    }).catch(() => undefined); // melhor-esforço: só destaca os campos; a conferência completa continua no painel da nota
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir a nota vinda do painel
+  }, [veioDaConferencia, existente.data?.id]);
+  const [salvando, setSalvando] = useState(false);
+  const [calc, setCalc] = useState<Nota | null>(null);
+  const [versao, setVersao] = useState<string>();
+  const [carregado, setCarregado] = useState(!id);
+
+  // Nota existente: preenche a tela uma vez.
+  useEffect(() => {
+    const n = existente.data;
+    if (!n || carregado) return;
+    setNaturezaId(n.natureza_id ?? "");
+    setNumero(String(n.numero));
+    setEmissao(paraInputDataHora(n.emissao));
+    setTipoOp(String(n.tipo_operacao));
+    setFinalidade(String(n.finalidade));
+    setConsFinal(n.consumidor_final);
+    setPresenca(String(n.presenca));
+    setIntermediador(n.ind_intermed === 1 && n.intermediador_id ? n.intermediador_id : "0");
+    setIdCadInt(n.ind_intermed === 1 ? n.id_cad_int_tran ?? "" : "");
+    setDestino(n.devolucao_venda_id && !n.destinatario ? "" : String(n.destino));
+    setRefOn(n.nfe_referenciadas.length > 0);
+    setRefs(n.nfe_referenciadas.join("\n"));
+    if (n.destinatario) (setDest({ ...destVazio(), ...n.destinatario }), setEditDest(!n.destinatario.pessoa_id && !n.destinatario.nome));
+    setRetirada(n.retirada ? { ...localVazio(), ...n.retirada } : null);
+    setEntrega(n.entrega ? { ...localVazio(), ...n.entrega } : null);
+    setLocaisSujos(false);
+    setLinhas(n.itens.map((i) => novaLinha({ dfe_referenciado: i.dfe_referenciado, item_id: i.item_id, grupo_id: i.grupo_id, cfop: i.cfop, descricao: i.descricao, codigo: i.codigo, ncm: i.ncm, cest: i.cest, unidade: i.unidade, origem: String(i.origem), quantidade: i.quantidade, valor_unit: i.valor_unit, desconto: Number(i.desconto) ? i.desconto : "", frete: Number(i.frete) ? i.frete : "", seguro: Number(i.seguro) ? i.seguro : "", outras: Number(i.outras) ? i.outras : "", atividade_sn: i.atividade_sn ?? "" })));
+    setTransp({ ...n.transporte });
+    setTranspNome(n.transporte.nome ?? "");
+    setPagOn(n.pagamentos.length > 0 || modelo === 65);
+    setPags(n.pagamentos.map((p) => ({ vencimento: p.vencimento ?? "", forma_id: p.forma_id ?? "", valor: p.valor, troco: Number(p.troco) ? (p.troco ?? "") : "", autorizacao: p.autorizacao ?? "", transacao_id: p.transacao_id ?? undefined })));
+    setInfo(n.info_complementar);
+    setInfoFisco(n.info_fisco);
+    setVersao(n.atualizado_em);
+    setCarregado(true);
+  }, [existente.data, carregado, modelo]);
+
+  // Natureza padrão na nota nova.
+  const nat = (naturezas.data ?? []).find((x) => x.id === naturezaId);
+  useEffect(() => {
+    if (id || naturezaId || !lojaId || !naturezas.data) return;
+    const disponiveis = naturezas.data;
+    const tipos = modelo === 65 ? ["cupom_fiscal", "venda"] : ["venda", "venda_contribuinte"];
+    const padrao = tipos.map((tipo) =>
+      disponiveis.find((x) => x.padroes_por_loja?.some((p) => p.loja_id === lojaId && p.padrao === tipo))
+      ?? disponiveis.find((x) => x.padrao === tipo),
+    ).find(Boolean) ?? disponiveis[0];
+    if (padrao) aplicarNatureza(padrao.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- natureza padrão só quando as naturezas chegam; a escolha da pessoa não é trocada
+  }, [naturezas.data]);
+  function aplicarNatureza(nid: string) {
+    setNaturezaId(nid);
+    const x = (naturezas.data ?? []).find((n) => n.id === nid);
+    if (!x) return;
+    setTipoOp(x.tipo === "entrada" ? "0" : "1");
+    setFinalidade(String(x.finalidade));
+    setConsFinal(modelo === 65 ? true : x.consumidor_final);
+    setPresenca(String(x.atendimento || (modelo === 65 ? 1 : 0)));
+    setDestino("");
+    setInfo(null);
+  }
+
+  // CV-02: o indicador de intermediador existe nos atendimentos 1, 2, 3, 4 e 9 de nota de saída (NT 2020.006; B25c-10 e B25c-20).
+  const comIntermediador = atendimentoComIntermediador(presenca) && tipoOp === "1";
+  const intermediadores = useIntermediadores(comIntermediador);
+  const intermediadorEscolhido = intermediador !== "0" ? (intermediadores.data ?? []).find((i) => i.id === intermediador) : undefined;
+
+  const entrada: NotaInput = useMemo(() => {
+    const d: Destinatario | undefined = dest.documento || dest.nome || dest.logradouro || dest.pessoa_id || dest.orgao_publico ? { ...dest, documento: docAlfa(dest.documento), cep: digits(dest.cep), codigo_municipio: digits(dest.codigo_municipio) } : undefined;
+    return {
+      natureza_id: naturezaId,
+      numero: !id && numero ? Number(numero) : id ? Number(numero) || undefined : undefined,
+      emissao,
+      tipo_operacao: Number(tipoOp) as 0,
+      finalidade: Number(finalidade) as 1,
+      consumidor_final: consFinal,
+      presenca: Number(presenca),
+      ind_intermed: comIntermediador ? (intermediador === "0" ? 0 : 1) : undefined,
+      intermediador_id: comIntermediador && intermediador !== "0" ? intermediador : undefined,
+      id_cad_int_tran: comIntermediador && intermediador !== "0" && idCadInt.trim() ? idCadInt.trim() : undefined,
+      destino: destino ? (Number(destino) as 1) : undefined,
+      destinatario: d,
+      retirada: modelo === 55 && retirada ? { ...retirada, documento: docAlfa(retirada.documento), cep: digits(retirada.cep ?? ""), codigo_municipio: digits(retirada.codigo_municipio ?? "") } : undefined,
+      entrega: modelo === 55 && entrega ? { ...entrega, documento: docAlfa(entrega.documento), cep: digits(entrega.cep ?? ""), codigo_municipio: digits(entrega.codigo_municipio ?? "") } : undefined,
+      itens: linhas.map((l) => ({
+        dfe_referenciado: l.dfe_referenciado,
+        item_id: l.item_id ?? undefined,
+        grupo_id: l.grupo_id ?? undefined,
+        descricao: l.descricao,
+        codigo: l.codigo,
+        ncm: digits(l.ncm),
+        cest: digits(l.cest),
+        cfop: l.cfop,
+        unidade: l.unidade,
+        origem: l.origem === "" ? undefined : Number(l.origem),
+        quantidade: dec(l.quantidade || "0"),
+        valor_unit: l.valor_unit === "" ? undefined : dec(l.valor_unit),
+        desconto: dec(l.desconto),
+        frete: dec(l.frete),
+        seguro: dec(l.seguro),
+        outras: dec(l.outras),
+        atividade_sn: (l.atividade_sn || undefined) as NotaInput["itens"][number]["atividade_sn"],
+      })),
+      transporte: transp,
+      pagamentos: pagOn ? pags.map((p) => ({ vencimento: p.vencimento || undefined, forma_id: p.forma_id || undefined, valor: dec(p.valor || "0"), troco: dec(p.troco), autorizacao: p.autorizacao, transacao_id: p.transacao_id || undefined })) : [],
+      nfe_referenciadas: refOn ? refs.split(/[\s,;]+/).map(digits).filter(Boolean) : [],
+      info_complementar: info ?? undefined,
+      info_fisco: infoFisco,
+    };
+  }, [naturezaId, numero, emissao, tipoOp, finalidade, consFinal, presenca, comIntermediador, intermediador, idCadInt, destino, dest, retirada, entrega, modelo, linhas, transp, pagOn, pags, refOn, refs, info, infoFisco, id]);
+
+  // Impostos e totais calculados no servidor (fonte da verdade), com pequeno atraso.
+  const seq = useRef(0);
+  useEffect(() => {
+    if (devolucaoVinculada) {
+      setCalc(existente.data ?? null);
+      return;
+    }
+    if (!naturezaId || linhas.length === 0 || !carregado) {
+      setCalc(null);
+      return;
+    }
+    const n = ++seq.current;
+    const t = setTimeout(() => {
+      api
+        .call(api.client.POST(`${M.api}/calcular` as "/fiscal/nfe/calcular", { body: { ...entrada, retirada: undefined, entrega: undefined } })) // os locais não mudam impostos nem totais
+        .then((r) => n === seq.current && setCalc(r))
+        .catch(() => n === seq.current && setCalc(null));
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- recalcula só quando muda a entrada (que já reúne natureza e linhas)
+  }, [entrada, carregado, devolucaoVinculada, existente.data]);
+
+  const setL = (key: string, p: Partial<Linha>) => setLinhas((ls) => ls.map((l) => (l.key === key ? { ...l, ...p } : l)));
+  const escolherPessoa = async (p: { id: string; papel: string }) => {
+    try {
+      const x = await api.call(api.client.GET(`/${p.papel}s/{id}` as "/clientes/{id}", { params: { path: { id: p.id } } }));
+      setDest({
+        ...destVazio(),
+        ...dadosDaParte(x, enderecoPrincipal(x.enderecos)),
+        pessoa_id: x.id,
+        orgao_publico: x.orgao_publico,
+        indicador_ie: (x.tipo_contribuinte ?? 9) as 9,
+        ie: x.ie ?? "",
+        suframa: x.suframa ?? "",
+      });
+      setEditDest(false);
+    } catch {
+      toast("Não foi possível carregar o cadastro.", "erro");
+    }
+  };
+  const d = (k: keyof Destinatario, v: string | number) => setDest({ ...dest, [k]: v });
+
+  const salvar = async (emitir = false) => {
+    setSalvando(true);
+    setErros({});
+    try {
+      const n = id
+        ? await api.call(api.client.PUT(`${M.api}/{id}` as "/fiscal/nfe/{id}", { params: { path: { id } }, body: { ...entrada, versao } }))
+        : await api.call(api.client.POST(M.api as "/fiscal/nfe", { body: entrada }));
+      qc.invalidateQueries({ queryKey: ["fiscal-notas"] });
+      qc.invalidateQueries({ queryKey: ["fiscal-nota", modelo, n.id] });
+      qc.invalidateQueries({ queryKey: ["fiscal-config"] });
+      toast(id ? `${M.nome} nº ${n.numero} atualizada` : `Rascunho da ${M.nome} nº ${n.numero} criado`);
+      // "Cadastrar e emitir": o rascunho já está salvo; o resultado da SEFAZ (ou a validação que impediu o envio) aparece na própria nota
+      if (emitir) await envio.emitir(n.id);
+      nav({ to: `${M.rota}/$id`, params: { id: n.id } });
+    } catch (e) {
+      if (e instanceof ApiError) {
+        setErros(e.fields);
+        toast(msgCampos(e), "erro", acaoConflitoDeEdicao(e));
+        irParaErro();
+      } else toast("Não foi possível salvar agora.", "erro");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  if (id && existente.isLoading) return <Spinner />;
+  if (id && erroDoDetalhe(existente)) return <ErroCarregar q={existente} oque="a nota" />;
+  if (id && existente.data && !existente.data.editavel)
+    return <Empty title="Essa nota já foi emitida e não pode ser editada!" text="Para mudar, use a carta de correção, cancele ou duplique a nota." action={<Link to={`${M.rota}/$id`} params={{ id }} className="btn">Ver a nota</Link>} />;
+
+  const t = calc?.totais;
+  const itemEdit = linhas.findIndex((l) => l.key === editando);
+  const linhaEdit = itemEdit >= 0 ? linhas[itemEdit] : null;
+  const calcEdit = itemEdit >= 0 ? calc?.itens[itemEdit] : undefined;
+  const proximo = (modelo === 65 ? (config.data?.nfce.ultimo ?? 0) : (config.data?.nfe.ultimo ?? 0)) + 1;
+  const serie = modelo === 65 ? config.data?.nfce.serie : config.data?.nfe.serie;
+  const somaPag = pags.reduce((s, p) => s + num(dec(p.valor)) - num(dec(p.troco)), 0);
+  const e = (k: string) => erros[k];
+
+  return (
+    <section className="view-form">
+      <div className="page-head reveal">
+        <div>
+          <div className="eyebrow">
+            <Link to={M.rota} className="back">
+              <ArrowLeft className="ic sm" /> {M.titulo}
+            </Link>
+          </div>
+          <h1>{id ? `Editar ${M.nome}` : `Nova ${M.nome}`}</h1>
+        </div>
+      </div>
+      {/* UX-51: naturezas, numeração da loja e formas de pagamento alimentam campos da nota: uma faixa só, antes dos botões de emitir (que não mudam) */}
+      <ErroApoio consultas={[[naturezas, OQUE.naturezasOperacao], [config, OQUE.configFiscal], [formas, OQUE.formas]]} />
+      <div className="form-body" style={{ marginTop: 20, maxWidth: 1100 }}>
+        <section className="fsec reveal">
+          <header>
+            <h2>Dados gerais</h2>
+            <p>{devolucaoVinculada ? "A natureza, os produtos e as referências vêm da devolução registrada." : "A natureza da operação preenche o resto; o que ela preencheu aparece logo abaixo e dá para trocar."}</p>
+          </header>
+          <div className="fgrid g4">
+            <Field label="Natureza da operação" req span={2} error={e("natureza_id")}>
+              <Select disabled={devolucaoVinculada} value={naturezaId} onChange={(ev) => aplicarNatureza(ev.target.value)} placeholder="Escolha a natureza" options={(naturezas.data ?? []).map((n) => ({ value: n.id, label: `${n.cfop_interno} - ${n.nome}` }))} aria-label="Natureza da operação" data-testid="natureza" />
+            </Field>
+            <Field label="Data e hora de emissão" req error={e("emissao")}>
+              <Input type="datetime-local" value={emissao} onChange={(ev) => setEmissao(ev.target.value)} aria-label="Data e hora de emissão" />
+            </Field>
+            <Field label={`Número · série ${serie ?? ""}`} hint={id ? undefined : `Vazio = próximo (${proximo})`} error={e("numero")}>
+              <Input className="num" value={numero} placeholder={String(proximo)} onChange={(ev) => setNumero(digits(ev.target.value))} aria-label="Número da nota" />
+            </Field>
+          </div>
+          <div className="fis-chips">
+            <Field label="Tipo">
+              <Select value={tipoOp} onChange={(ev) => setTipoOp(ev.target.value)} options={[{ value: "1", label: "Saída" }, { value: "0", label: "Entrada" }]} aria-label="Tipo" disabled={modelo === 65 || devolucaoVinculada} />
+            </Field>
+            <Field label="Consumidor final">
+              <Select value={consFinal ? "1" : "0"} onChange={(ev) => setConsFinal(ev.target.value === "1")} options={[{ value: "1", label: "Sim" }, { value: "0", label: "Não" }]} aria-label="Consumidor final" disabled={modelo === 65} />
+            </Field>
+            <Field label="Finalidade">
+              <Select value={finalidade} onChange={(ev) => setFinalidade(ev.target.value)} options={FINALIDADES} aria-label="Finalidade" disabled={modelo === 65 || devolucaoVinculada} />
+            </Field>
+            <Field label="Atendimento">
+              <Select value={presenca} onChange={(ev) => (setPresenca(ev.target.value), ev.target.value === "1" && (setIntermediador("0"), setIdCadInt("")))} options={ATENDIMENTOS} aria-label="Atendimento" />
+            </Field>
+            {comIntermediador && (
+              <>
+                <Field label="Intermediador" hint={intermediador === "0" ? (presenca === "1" ? "Venda sem marketplace" : "Site ou plataforma própria") : "Marketplace ou plataforma de terceiros"} error={erros.intermediador_id ?? erros.ind_intermed}>
+                  <Select value={intermediador} onChange={(ev) => (setIntermediador(ev.target.value), setIdCadInt(""))} options={[{ value: "0", label: "Sem intermediador" }, ...(intermediadores.data ?? []).map((i) => ({ value: i.id, label: i.nome }))]} aria-label="Intermediador" />
+                  <ErroApoio consultas={[[intermediadores, OQUE.intermediadores]]} />
+                </Field>
+                {intermediadorEscolhido && (
+                  <Field label="Identificador no intermediador" hint="Vazio = o do cadastro" error={erros.id_cad_int_tran}>
+                    <Input value={idCadInt} placeholder={intermediadorEscolhido.id_cad_int_tran} maxLength={60} onChange={(ev) => setIdCadInt(ev.target.value)} aria-label="Identificador no intermediador" />
+                  </Field>
+                )}
+              </>
+            )}
+            <Field label="Destino" hint={destino ? undefined : "Pelo estado do destinatário"}>
+              <Select value={destino} onChange={(ev) => setDestino(ev.target.value)} placeholder="Automático" options={DESTINOS} aria-label="Destino" disabled={modelo === 65 || devolucaoVinculada} />
+            </Field>
+            <Field label="Forma de emissão">
+              <Select value="1" onChange={() => {}} options={[{ value: "1", label: "Emissão normal" }]} aria-label="Forma de emissão" disabled />
+            </Field>
+          </div>
+          {modelo === 55 && !devolucaoVinculada && (
+            <div className="cfg-row" style={{ marginTop: 8 }}>
+              <div>
+                <b>Possui NF referenciada</b>
+                <small>Informe as chaves de acesso (44 caracteres), uma por linha.</small>
+              </div>
+              <Switch checked={refOn} onChange={setRefOn} label="Possui NF referenciada" />
+            </div>
+          )}
+          {refOn && <textarea readOnly={devolucaoVinculada} rows={2} style={{ width: "100%", marginTop: 8 }} value={refs} onChange={(ev) => setRefs(ev.target.value)} aria-label="Chaves referenciadas" />}
+        </section>
+
+        <section className="fsec reveal">
+          <header>
+            <h2>Destinatário</h2>
+            <p>{modelo === 65 ? "Opcional: o consumidor pode não ser identificado." : "Busque um cliente ou fornecedor, ou preencha os dados à mão."}</p>
+          </header>
+          <div className="addrow" style={{ marginTop: 0 }}>
+            <BuscaSelect<{ id: string; nome: string; papel: string; documento?: string }>
+              label="Buscar cliente ou fornecedor"
+              placeholder="Cliente ou fornecedor: digite para buscar"
+              buscar={async (q) => {
+                const [c, f] = await Promise.all([
+                  buscarClientesCadastro(q, 6).then((r) => r.map((p) => ({ id: p.id, nome: p.nome, papel: "cliente", documento: p.documento }))),
+                  buscarFornecedores(q, 6).then((r) => r.map((p) => ({ id: p.id, nome: p.nome, papel: "fornecedor", documento: p.documento }))),
+                ]);
+                return [...c, ...f];
+              }}
+              render={(p) => (
+                <>
+                  {p.nome}
+                  <small>
+                    {p.papel} · {formatDoc(p.documento)}
+                  </small>
+                </>
+              )}
+              onPick={escolherPessoa}
+            />
+          </div>
+          {modelo === 65 && (
+            <div className="toggle-row">
+              <b>Destinatário da administração pública</b>
+              <Switch checked={!!dest.orgao_publico} onChange={(v) => setDest((anterior) => ({ ...anterior, orgao_publico: v }))} label="Destinatário da administração pública" />
+            </div>
+          )}
+          {dest.pessoa_id && !editDest ? (
+            <div className="fis-dest-resumo" style={{ marginTop: 12 }}>
+              <span className="av">{iniciais(dest.nome ?? "")}</span>
+              <div style={{ flex: 1 }}>
+                <b>{dest.nome}</b>
+                <small>
+                  {formatDoc(dest.documento)} · IE {dest.ie || "—"} · {INDICADORES_IE.find((x) => x.value === String(dest.indicador_ie))?.label}
+                </small>
+                <small>{[dest.logradouro, dest.numero, dest.bairro, dest.cidade, dest.uf].filter(Boolean).join(", ")}</small>
+              </div>
+              <button className="btn" onClick={() => setEditDest(true)}>
+                <PencilSimple className="ic" />
+                Editar
+              </button>
+              <button className="icon-btn" onClick={() => (setDest(destVazio()), setEditDest(true))} aria-label="Limpar destinatário">
+                <Trash className="ic" />
+              </button>
+            </div>
+          ) : (
+            <div className="fgrid g4" style={{ marginTop: 12 }}>
+              <Field label="CPF ou CNPJ" req={modelo === 55} error={e("destinatario.documento")}>
+                <Input kind="cpfcnpj" value={dest.documento} onChange={(ev) => d("documento", ev.target.value)} aria-label="CPF ou CNPJ do destinatário" />
+              </Field>
+              <Field label="Razão social ou nome" req={modelo === 55} span={2} error={e("destinatario.nome")}>
+                <Input value={dest.nome} onChange={(ev) => d("nome", ev.target.value)} aria-label="Razão social do destinatário" />
+              </Field>
+              <Field label="Tipo de contribuinte">
+                <Select value={String(dest.indicador_ie)} onChange={(ev) => d("indicador_ie", Number(ev.target.value))} options={INDICADORES_IE} aria-label="Tipo de contribuinte" />
+              </Field>
+              <Field label="Inscrição estadual">
+                <Input value={dest.ie} onChange={(ev) => d("ie", ev.target.value)} aria-label="Inscrição estadual" />
+              </Field>
+              <Field label="Inscrição SUFRAMA">
+                <Input value={dest.suframa} onChange={(ev) => d("suframa", ev.target.value)} aria-label="Inscrição SUFRAMA" />
+              </Field>
+              <Field label="Inscrição municipal">
+                <Input value={dest.im} onChange={(ev) => d("im", ev.target.value)} aria-label="Inscrição municipal" />
+              </Field>
+              <Field label="CEP">
+                <Input kind="cep" value={dest.cep} onChange={(ev) => d("cep", ev.target.value)} aria-label="CEP" />
+              </Field>
+              <Field label="Logradouro" span={2}>
+                <Input value={dest.logradouro} onChange={(ev) => d("logradouro", ev.target.value)} aria-label="Logradouro" />
+              </Field>
+              <Field label="Número">
+                <Input value={dest.numero} onChange={(ev) => d("numero", ev.target.value)} aria-label="Número do endereço" />
+              </Field>
+              <Field label="Complemento">
+                <Input value={dest.complemento} onChange={(ev) => d("complemento", ev.target.value)} aria-label="Complemento" />
+              </Field>
+              <Field label="Bairro">
+                <Input value={dest.bairro} onChange={(ev) => d("bairro", ev.target.value)} aria-label="Bairro" />
+              </Field>
+              <Field label="Cidade">
+                <CidadeInput value={dest.cidade ?? ""} uf={dest.uf} aria-label="Cidade" aoTexto={(v) => setDest({ ...dest, cidade: v, codigo_municipio: "" })} aoEscolher={(m) => setDest({ ...dest, cidade: m.nome, uf: m.uf, codigo_municipio: m.codigo })} />
+              </Field>
+              <Field label="Código IBGE do município" hint="7 números" error={e("destinatario.codigo_municipio")}>
+                <Input value={dest.codigo_municipio} onChange={(ev) => d("codigo_municipio", ev.target.value)} aria-label="Código IBGE do município" />
+              </Field>
+              <Field label="Estado" error={e("destinatario.uf")}>
+                <Select value={dest.uf} onChange={(ev) => d("uf", ev.target.value)} placeholder="UF" options={UFS.map((u) => ({ value: u, label: u }))} aria-label="Estado" />
+              </Field>
+              <Field label="País">
+                <Input value={dest.pais} onChange={(ev) => d("pais", ev.target.value)} aria-label="País" />
+              </Field>
+              <Field label="Telefone">
+                <Input kind="telefone" value={dest.telefone} onChange={(ev) => d("telefone", ev.target.value)} aria-label="Telefone" />
+              </Field>
+              <Field label="E-mail" span={2}>
+                <Input kind="email" value={dest.email} onChange={(ev) => d("email", ev.target.value)} aria-label="E-mail do destinatário" />
+              </Field>
+            </div>
+          )}
+        </section>
+
+        {modelo === 55 && !devolucaoVinculada && (
+          <LocaisNota
+            retirada={retirada}
+            entrega={entrega}
+            onRetirada={(v) => (setRetirada(v), setLocaisSujos(true))}
+            onEntrega={(v) => (setEntrega(v), setLocaisSujos(true))}
+            erro={e}
+            notaId={id}
+            salva={!locaisSujos}
+          />
+        )}
+
+        <section className="fsec reveal">
+          <header>
+            <h2>Produtos</h2>
+            <p>{devolucaoVinculada ? "Quantidades e tributos proporcionais aos itens devolvidos." : "Produtos da nota; o lápis abre a tributação de cada item."}</p>
+          </header>
+          {linhas.length > 0 && (
+            <div className="table-wrap">
+              <table aria-label="Produtos" className="itab">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Descrição</th>
+                    <th className="r">Quantidade</th>
+                    <th className="r">Valor</th>
+                    <th className="r">Subtotal</th>
+                    <th>CFOP</th>
+                    <ThAcoes />
+                  </tr>
+                </thead>
+                <tbody>
+                  {linhas.map((l, i) => {
+                    const c = calc?.itens[i];
+                    return (
+                      <tr key={l.key} data-testid="linha-produto-nota">
+                        <td>{i + 1}</td>
+                        <td className="nome">
+                          {l.item_id ? (
+                            <>
+                              <b>{l.descricao}</b>
+                              <small>
+                                {l.codigo} · NCM {l.ncm || "—"}
+                              </small>
+                            </>
+                          ) : (
+                            <input className="cell txt" value={l.descricao} onChange={(ev) => setL(l.key, { descricao: ev.target.value })} aria-label={`Descrição do item ${i + 1}`} placeholder="Descrição do produto" />
+                          )}
+                          {e(`itens[${i}].descricao`) && <small className="err">{e(`itens[${i}].descricao`)}</small>}
+                        </td>
+                        <td className="r">
+                          <input className="cell num" inputMode="decimal" readOnly={devolucaoVinculada} value={l.quantidade} onChange={(ev) => setL(l.key, { quantidade: ev.target.value })} aria-label={`Quantidade do item ${i + 1}`} />
+                          {e(`itens[${i}].quantidade`) && <small className="err">{e(`itens[${i}].quantidade`)}</small>}
+                        </td>
+                        <td className="r">
+                          <input className="cell num" inputMode="decimal" readOnly={devolucaoVinculada} value={l.valor_unit} onChange={(ev) => setL(l.key, { valor_unit: ev.target.value })} aria-label={`Valor do item ${i + 1}`} />
+                        </td>
+                        <td className="r num">{brl(c?.subtotal ?? num(dec(l.quantidade)) * num(dec(l.valor_unit)))}</td>
+                        <td className="mono">{l.cfop || c?.cfop || "—"}</td>
+                        <td>
+                          {!devolucaoVinculada && <div className="row-act">
+                            <button className="icon-btn" onClick={() => setEditando(l.key)} aria-label={`Tributação do item ${i + 1}`}>
+                              <PencilSimple className="ic" />
+                            </button>
+                            <button className="icon-btn" onClick={() => setLinhas(linhas.filter((x) => x.key !== l.key))} aria-label={`Remover item ${i + 1}`}>
+                              <Trash className="ic" />
+                            </button>
+                          </div>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!devolucaoVinculada && <div className="addrow">
+            <BuscaItem tipo="produto" onPick={(s) => setLinhas((ls) => [...ls, novaLinha({ item_id: s.id, descricao: s.nome, codigo: s.codigo, unidade: s.unidade_sigla || "UN", valor_unit: s.valor })])} />
+            <button className="btn ghost" onClick={() => setLinhas([...linhas, novaLinha()])} data-testid="item-manual">
+              <Plus className="ic" />
+              Item sem cadastro
+            </button>
+          </div>}
+          {e("itens") && <small className="err">{e("itens")}</small>}
+          {t && (
+            <div className="tot-line">
+              <span>{contagem(linhas.length, "produto", "produtos")}</span>
+              <span>
+                Total dos produtos <b>{brl(t.produtos)}</b>
+              </span>
+            </div>
+          )}
+        </section>
+
+        <section className="fsec reveal">
+          <header>
+            <h2>Transporte</h2>
+            <p>Quem paga o frete decide o resto do card; volumes e pesos vêm dos itens.</p>
+          </header>
+          <div className="type-pick" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))" }} role="radiogroup" aria-label="Quem paga o frete" {...radiosTeclado()}>
+            {FRETES.map((fr) => (
+              <button key={fr.v} type="button" role="radio" aria-checked={transp.modalidade === fr.v} onClick={() => setTransp({ ...transp, modalidade: fr.v as 0 })}>
+                <b>{fr.t}</b>
+                <small>{fr.s}</small>
+              </button>
+            ))}
+          </div>
+          {transp.modalidade !== 9 && (
+            <>
+              <div className="addrow">
+                <BuscaSelect<{ id: string; nome: string; documento?: string }>
+                  label="Buscar transportadora"
+                  placeholder="Transportadora: digite para buscar"
+                  buscar={(q) => buscarTransportadoras(q).then((r) => r.map((p) => ({ id: p.id, nome: p.nome, documento: p.documento })))}
+                  render={(p) => (
+                    <>
+                      {p.nome}
+                      <small>{formatDoc(p.documento)}</small>
+                    </>
+                  )}
+                  onPick={(p) => (setTransp({ ...transp, transportadora_id: p.id, nome: p.nome, documento: p.documento ?? "" }), setTranspNome(p.nome))}
+                />
+                {transp.transportadora_id && (
+                  <span className="muted">
+                    {transpNome}{" "}
+                    <button className="icon-btn" onClick={() => (setTransp({ ...transp, transportadora_id: undefined, nome: "", documento: "" }), setTranspNome(""))} aria-label="Limpar transportadora">
+                      <Trash className="ic sm" />
+                    </button>
+                  </span>
+                )}
+              </div>
+              <div className="fgrid g4" style={{ marginTop: 10 }}>
+                <Field label="CNPJ">
+                  <Input kind="cpfcnpj" value={transp.documento} onChange={(ev) => setTransp({ ...transp, documento: ev.target.value })} aria-label="CNPJ da transportadora" />
+                </Field>
+                <Field label="Razão social" span={2}>
+                  <Input value={transp.nome} onChange={(ev) => setTransp({ ...transp, nome: ev.target.value })} aria-label="Razão social da transportadora" />
+                </Field>
+                <Field label="Inscrição estadual">
+                  <Input value={transp.ie} onChange={(ev) => setTransp({ ...transp, ie: ev.target.value })} aria-label="IE da transportadora" />
+                </Field>
+                <Field label="Endereço" span={2}>
+                  <Input value={transp.endereco} onChange={(ev) => setTransp({ ...transp, endereco: ev.target.value })} aria-label="Endereço da transportadora" />
+                </Field>
+                <Field label="Cidade">
+                  <Input value={transp.cidade} onChange={(ev) => setTransp({ ...transp, cidade: ev.target.value })} aria-label="Cidade da transportadora" />
+                </Field>
+                <Field label="UF">
+                  <Select value={transp.uf ?? ""} onChange={(ev) => setTransp({ ...transp, uf: ev.target.value })} placeholder="UF" options={UFS.map((u) => ({ value: u, label: u }))} aria-label="UF da transportadora" />
+                </Field>
+              </div>
+              <h4 style={{ margin: "14px 0 0" }}>Volumes transportados</h4>
+              <div className="fgrid g4">
+                {(
+                  [
+                    ["quantidade", "Volumes"],
+                    ["especie", "Espécie"],
+                    ["marca", "Marca"],
+                    ["numeracao", "Numeração"],
+                    ["peso_liquido", "Peso líquido (kg)"],
+                    ["peso_bruto", "Peso bruto (kg)"],
+                  ] as const
+                ).map(([k, rot]) => (
+                  <Field key={k} label={rot}>
+                    <Input value={transp.volume[k] ?? ""} onChange={(ev) => setTransp({ ...transp, volume: { ...transp.volume, [k]: ev.target.value } })} aria-label={rot} />
+                  </Field>
+                ))}
+              </div>
+            </>
+          )}
+          {modelo === 55 && !devolucaoVinculada && (
+            <div className="cfg-row" style={{ marginTop: 8 }}>
+              <div>
+                <b>Informar forma de pagamento</b>
+                <small>Pagamentos da NF-e (obrigatório só na NFC-e).</small>
+              </div>
+              <Switch checked={pagOn} onChange={setPagOn} label="Informar forma de pagamento" />
+            </div>
+          )}
+        </section>
+
+        {pagOn && (
+          <section className="fsec reveal">
+            <header>
+              <h2>Pagamento da nota</h2>
+              <p>Forma, valor e troco de cada pagamento da nota.</p>
+            </header>
+            {pags.map((p, i) => (
+              <div className="fis-pag" key={i}>
+                <Field label="Forma de pagamento" req error={e(`pagamentos[${i}].meio`)}>
+                  <Select value={p.forma_id} onChange={(ev) => setPags(pags.map((x, k) => (k === i ? { ...x, forma_id: ev.target.value } : x)))} placeholder="Selecione" options={(formas.data ?? []).map((f) => ({ value: f.id, label: f.nome }))} aria-label={`Forma do pagamento ${i + 1}`} />
+                </Field>
+                <Field label="Valor (R$)" req error={e(`pagamentos[${i}].valor`)}>
+                  <Input kind="decimal" className="num" inputMode="decimal" value={p.valor} onChange={(ev) => setPags(pags.map((x, k) => (k === i ? { ...x, valor: ev.target.value } : x)))} aria-label={`Valor do pagamento ${i + 1}`} />
+                </Field>
+                <Field label="Vencimento" error={e(`pagamentos[${i}].vencimento`)}>
+                  <Input type="date" value={p.vencimento ?? ""} onChange={(ev) => setPags(pags.map((x, k) => k === i ? { ...x, vencimento: ev.target.value } : x))} aria-label={`Vencimento do pagamento ${i + 1}`} />
+                </Field>
+                <Field label="Troco (R$)">
+                  <Input kind="decimal" className="num" inputMode="decimal" value={p.troco} onChange={(ev) => setPags(pags.map((x, k) => (k === i ? { ...x, troco: ev.target.value } : x)))} aria-label={`Troco do pagamento ${i + 1}`} />
+                </Field>
+                <Field label="Código de autorização">
+                  <Input value={p.autorizacao} onChange={(ev) => setPags(pags.map((x, k) => (k === i ? { ...x, autorizacao: ev.target.value } : x)))} aria-label={`Autorização do pagamento ${i + 1}`} />
+                </Field>
+                {vincula && (
+                  <Field label="Transação vinculada" hint="Opcional: Pix, boleto ou TED iniciado antes da nota" error={e(`pagamentos[${i}].transacao_id`)}>
+                    <Select
+                      value={p.transacao_id ?? ""}
+                      onChange={(ev) => setPags(pags.map((x, k) => (k === i ? { ...x, transacao_id: ev.target.value || undefined } : x)))}
+                      placeholder="Sem vínculo"
+                      options={(transacoes.data?.items ?? [])
+                        .filter((x) => x.em_notas === 0 || x.id === p.transacao_id)
+                        .map((x) => ({ value: x.id, label: `${x.id_transacao} · ${x.meio_nome}${x.valor ? ` · ${brl(x.valor)}` : ""}` }))}
+                      aria-label={`Transação vinculada do pagamento ${i + 1}`}
+                      aria-invalid={!!e(`pagamentos[${i}].transacao_id`)}
+                    />
+                    <ErroOpcoes q={transacoes} oque="as transações de pagamento" />
+                  </Field>
+                )}
+                <button className="icon-btn" onClick={() => setPags(pags.filter((_, k) => k !== i))} aria-label={`Remover pagamento ${i + 1}`}>
+                  <Trash className="ic" />
+                </button>
+              </div>
+            ))}
+            <div className="addrow">
+              <button className="btn ghost" onClick={() => setPags([...pags, { forma_id: formas.data?.[0]?.id ?? "", valor: t ? t.total : "", troco: "", autorizacao: "" }])} data-testid="add-pagamento">
+                <Plus className="ic" />
+                Adicionar pagamento
+              </button>
+              {t && pags.length > 0 && Math.abs(somaPag - num(t.total)) > 0.005 && <span className="muted">A soma dos pagamentos ({brl(somaPag)}) difere do total ({brl(t.total)}).</span>}
+            </div>
+          </section>
+        )}
+
+        <section className="fsec reveal">
+          <header>
+            <h2>Confira os totais da nota</h2>
+            <p>Calculados pelos itens, no servidor.</p>
+          </header>
+          <div className="fis-total">
+            <div>
+              <small>Total da {M.nome}</small>
+              <b data-testid="total-nota">{brl(t?.total ?? 0)}</b>
+            </div>
+            <small>Tributos aproximados: {brl(t?.tributos ?? 0)}</small>
+          </div>
+          <div className="fis-resumo">
+            {(
+              [
+                ["Total bruto dos produtos", t?.produtos],
+                ["Base de cálculo do ICMS", t?.base_icms],
+                ["Total do ICMS", t?.icms],
+                ["Total de IPI", t?.ipi],
+                ["Total de PIS", t?.pis],
+                ["Total de COFINS", t?.cofins],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k}>
+                <small>{k}</small>
+                <b>{brl(v ?? 0)}</b>
+              </div>
+            ))}
+          </div>
+          {calc && calc.avisos.length > 0 && (
+            <div className="note warn fis-aviso" style={{ marginTop: 12 }}>
+              <b>Atenção antes de emitir</b>
+              <ul>
+                {calc.avisos.slice(0, 8).map((a, i) => (
+                  <li key={i}>{a}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <section className="fsec reveal">
+          <header>
+            <h2>Informações adicionais da nota</h2>
+            <p>Textos impressos no DANFE e enviados à Sefaz junto com a nota.</p>
+          </header>
+          <Field label="Informações complementares" hint="O valor aproximado dos tributos é acrescentado automaticamente.">
+            <textarea rows={3} style={{ width: "100%" }} value={info ?? calc?.info_complementar ?? ""} onChange={(ev) => setInfo(ev.target.value)} aria-label="Informações complementares" />
+          </Field>
+          <Field label="Informações de interesse do fisco">
+            <textarea rows={2} style={{ width: "100%" }} value={infoFisco} onChange={(ev) => setInfoFisco(ev.target.value)} aria-label="Informações de interesse do fisco" />
+          </Field>
+        </section>
+      </div>
+      <div className="savebar" style={{ marginLeft: 0, maxWidth: 1100 }}>
+        <span className="muted">Cadastrar salva como rascunho: nada é enviado à Sefaz. {nat ? `${nat.nome} · ` : ""}{modelo === 65 ? "NFC-e" : "NF-e"}</span>
+        <div className="actions">
+          <Link to={M.rota} className="btn ghost">
+            Cancelar
+          </Link>
+          <button className={`btn ${can("fiscal.notas.emitir") ? "" : "primary"}`} onClick={() => salvar()} disabled={salvando || !naturezaId || linhas.length === 0} data-testid="salvar-nota">
+            {salvando ? "Salvando…" : id ? "Atualizar" : "Cadastrar"}
+          </button>
+          {can("fiscal.notas.emitir") && (
+            <button className="btn primary" onClick={() => salvar(true)} disabled={salvando || !naturezaId || linhas.length === 0} data-testid="salvar-emitir-nota">
+              <PaperPlaneTilt className="ic" />
+              {salvando ? "Enviando…" : id ? "Atualizar e emitir" : "Cadastrar e emitir"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <Modal
+        open={!!linhaEdit}
+        onClose={() => setEditando(null)}
+        title={linhaEdit ? `Tributação do item ${itemEdit + 1}` : ""}
+        wide
+        footer={
+          <button className="btn primary" onClick={() => setEditando(null)}>
+            Concluir
+          </button>
+        }
+      >
+        {linhaEdit && (
+          <>
+            <p className="muted" style={{ marginTop: 0 }}>
+              {linhaEdit.descricao || "Item sem descrição"}
+            </p>
+            <div className="fis-modal-grid">
+              <Field label="Grupo de tributação" hint={calcEdit?.grupo_nome ? `Aplicado: ${calcEdit.grupo_nome}` : undefined}>
+                <Select value={linhaEdit.grupo_id ?? ""} onChange={(ev) => setL(linhaEdit.key, { grupo_id: ev.target.value || null })} placeholder="Padrão da natureza ou do produto" options={(gruposTrib.data ?? []).map((g) => ({ value: g.id, label: g.nome }))} aria-label="Grupo de tributação do item" />
+                <ErroApoio consultas={[[gruposTrib, OQUE.gruposTrib]]} />
+              </Field>
+              <Field label="CFOP" hint={`Calculado: ${calcEdit?.cfop ?? "—"}`}>
+                <Input value={linhaEdit.cfop} onChange={(ev) => setL(linhaEdit.key, { cfop: digits(ev.target.value).slice(0, 4) })} aria-label="CFOP do item" />
+              </Field>
+              <Field label="NCM">
+                <Input value={linhaEdit.ncm} onChange={(ev) => setL(linhaEdit.key, { ncm: digits(ev.target.value).slice(0, 8) })} aria-label="NCM do item" />
+              </Field>
+              <Field label="CEST">
+                <Input value={linhaEdit.cest} onChange={(ev) => setL(linhaEdit.key, { cest: digits(ev.target.value).slice(0, 7) })} aria-label="CEST do item" />
+              </Field>
+              <Field label="Unidade">
+                <Input value={linhaEdit.unidade} onChange={(ev) => setL(linhaEdit.key, { unidade: ev.target.value.toUpperCase() })} aria-label="Unidade do item" />
+              </Field>
+              {calc?.exige_atividade_sn && (
+                <Field
+                  label="Atividade do Simples"
+                  hint={
+                    linhaEdit.atividade_sn
+                      ? "Escolhida só para este item."
+                      : calcEdit?.atividade_sn_sugerida
+                        ? "Sugerida: 90 (devolução, transferência, remessa ou bonificação)."
+                        : `Na nota: ${ATIVIDADES_SN.find((a) => a.value && a.value === calcEdit?.atividade_sn_nota)?.label ?? "não informada"}.`
+                  }
+                >
+                  <Select
+                    value={linhaEdit.atividade_sn}
+                    onChange={(ev) => setL(linhaEdit.key, { atividade_sn: ev.target.value })}
+                    placeholder="Automática"
+                    options={ATIVIDADES_SN.filter((a) => a.value)}
+                    aria-label="Atividade do Simples do item"
+                  />
+                </Field>
+              )}
+              <Field label="Origem">
+                <Select value={linhaEdit.origem} onChange={(ev) => setL(linhaEdit.key, { origem: ev.target.value })} placeholder="Do grupo ou do produto" options={ORIGENS.map((o, i) => ({ value: String(i), label: o }))} aria-label="Origem do item" />
+              </Field>
+              {(["desconto", "frete", "seguro", "outras"] as const).map((k) => (
+                <Field key={k} label={{ desconto: "Desconto (R$)", frete: "Frete (R$)", seguro: "Seguro (R$)", outras: "Outras despesas (R$)" }[k]}>
+                  <Input kind="decimal" className="num" inputMode="decimal" value={linhaEdit[k]} onChange={(ev) => setL(linhaEdit.key, { [k]: ev.target.value })} aria-label={k} />
+                </Field>
+              ))}
+            </div>
+            {calcEdit && (
+              <table aria-label="Tributos do item" className="fis-imp" style={{ width: "100%", marginTop: 14 }}>
+                <thead>
+                  <tr>
+                    <th align="left">Imposto</th>
+                    <th align="left">Situação</th>
+                    <th align="right">Base</th>
+                    <th align="right">Alíquota</th>
+                    <th align="right">Valor</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>ICMS</td>
+                    <td>{calcEdit.impostos.icms.situacao || "—"}</td>
+                    <td align="right">{brl(calcEdit.impostos.icms.base)}</td>
+                    <td align="right">{calcEdit.impostos.icms.aliquota}%</td>
+                    <td align="right">{brl(calcEdit.impostos.icms.valor)}</td>
+                  </tr>
+                  {num(calcEdit.impostos.icms.valor_st) > 0 && (
+                    <tr>
+                      <td>ICMS ST</td>
+                      <td />
+                      <td align="right">{brl(calcEdit.impostos.icms.base_st)}</td>
+                      <td align="right">{calcEdit.impostos.icms.aliquota_st}%</td>
+                      <td align="right">{brl(calcEdit.impostos.icms.valor_st)}</td>
+                    </tr>
+                  )}
+                  {calcEdit.impostos.ipi && (
+                    <tr>
+                      <td>IPI</td>
+                      <td>{calcEdit.impostos.ipi.situacao}</td>
+                      <td align="right">{brl(calcEdit.impostos.ipi.base)}</td>
+                      <td align="right">{calcEdit.impostos.ipi.aliquota}%</td>
+                      <td align="right">{brl(calcEdit.impostos.ipi.valor)}</td>
+                    </tr>
+                  )}
+                  {(["pis", "cofins"] as const).map((k) => (
+                    <tr key={k}>
+                      <td>{k.toUpperCase()}</td>
+                      <td>{calcEdit.impostos[k].situacao}</td>
+                      <td align="right">{brl(calcEdit.impostos[k].base)}</td>
+                      <td align="right">{calcEdit.impostos[k].aliquota}%</td>
+                      <td align="right">{brl(calcEdit.impostos[k].valor)}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td>IBS/CBS</td>
+                    <td>{calcEdit.impostos.ibscbs.situacao}</td>
+                    <td align="right">{brl(calcEdit.impostos.ibscbs.base)}</td>
+                    <td align="right">—</td>
+                    <td align="right">{calcEdit.impostos.ibscbs.informativo ? "sem efeito no Simples" : brl(num(calcEdit.impostos.ibscbs.valor_cbs) + num(calcEdit.impostos.ibscbs.valor_ibs_uf) + num(calcEdit.impostos.ibscbs.valor_ibs_mun))}</td>
+                  </tr>
+                </tbody>
+              </table>
+            )}
+            {calcEdit?.impostos.avisos.map((a, i) => (
+              <div className="note warn" key={i} style={{ marginTop: 8 }}>
+                {a}
+              </div>
+            ))}
+          </>
+        )}
+      </Modal>
+    </section>
+  );
+}
