@@ -1,0 +1,1 @@
+tests/mobile-imprimir-compartilhar.spec.ts tests/mobile-recibo-fatura.spec.ts tests/mobile-entregas-separacao.spec.ts tests/mobile-danfe-pdf.spec.ts tests/mobile-danfe-rtc.spec.ts tests/mobile-popup-bloqueado.spec.ts tests/mobile-boleto-email.spec.ts tests/boletos.spec.ts
