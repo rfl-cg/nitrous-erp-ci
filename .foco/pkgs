@@ -1,0 +1,1 @@
+./internal/platform/db ./internal/platform/num ./internal/concorrentes ./internal/estoque ./internal/financeiro ./internal/vendas ./internal/relatorios ./internal/webhooks ./internal/portal ./internal/platform/mensageria
