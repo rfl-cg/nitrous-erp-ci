@@ -1,0 +1,1 @@
+^(TestNinguem.*|TestGuarda([^R].*|Regex.*|Registro.*|Rows.*|RelogioPlantada)|TestArquitetura.*|TestLacoDeRowsConfereErr|TestSemScanQueryRowIgnorandoErro|TestSemLeitorDeCSVForaDePlanilha|TestBuscaDocumentoComLetras)$
