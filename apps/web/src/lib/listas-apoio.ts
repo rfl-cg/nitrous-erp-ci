@@ -1,0 +1,82 @@
+// Listas de apoio (lojas, centros de custo, formas de pagamento, vendedores): um hook só por assunto,
+// com a mesma queryKey de sempre, para o cache e as invalidações dos cadastros continuarem valendo.
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import type { OpcoesAviso } from "./query-client";
+import { api, useCan } from "./session";
+
+const UM_MINUTO = 60_000;
+
+export const useLojas = () => useQuery({ queryKey: ["lojas"], queryFn: () => api.call(api.client.GET("/lojas")), staleTime: UM_MINUTO });
+
+// DUP-124: chave e leitura de centros e formas ficam exportadas para quem carrega a lista fora de um gancho
+// (o filtro avançado de `relatorios/Relatorio.tsx` usa `queryClient.fetchQuery` com a MESMA chave e `staleTime`,
+// então o cadastro é pedido uma vez só e salvar/excluir, que invalida a chave, atualiza os dois).
+export const QK_CENTROS = ["centros-custo"] as const;
+export const listarCentros = () => api.call(api.client.GET("/centros-custo"));
+export const QK_FORMAS = ["formas-pagamento"] as const;
+export const listarFormas = () => api.call(api.client.GET("/formas-pagamento"));
+export const STALE_LISTAS_APOIO = UM_MINUTO;
+
+export const useCentros = (opcoes?: { retry?: false } & OpcoesAviso) => useQuery({ queryKey: QK_CENTROS, queryFn: listarCentros, staleTime: UM_MINUTO, ...opcoes });
+
+export const useFormas = () => useQuery({ queryKey: QK_FORMAS, queryFn: listarFormas, staleTime: UM_MINUTO });
+
+// DUP-115: a lista de funcionários das telas (vendedor, entregador) sai só daqui, com UMA chave por variante.
+// - `ativos: false` (padrão): todos, ativos e inativos (`per_page: 200`), como as telas sempre pediram: comissões e
+//   relatórios precisam do vendedor que saiu, e a venda antiga mostra o vendedor dela.
+// - `ativos: true`: só os ativos (`per_page: 500`, `ativo=true`), a base de `useFuncionariosOpcoes`.
+// As duas chaves ficam sob `["funcionarios"]`, então salvar ou excluir um funcionário (que invalida `["funcionarios"]`) atualiza as duas.
+// `enabled` é de quem chama (permissão `cadastros.funcionarios.ver`, filtro presente etc.); o erro, quem chama trata com `ErroOpcoes`.
+const consultaFuncionarios = (ativos: boolean) =>
+  queryOptions({
+    queryKey: ["funcionarios", ativos ? "opcoes" : "todos"],
+    queryFn: () =>
+      ativos
+        ? api.call(api.client.GET("/funcionarios", { params: { query: { per_page: 500, ativo: "true" } } }))
+        : api.call(api.client.GET("/funcionarios", { params: { query: { per_page: 200 } } })),
+    staleTime: UM_MINUTO,
+  });
+
+export function useFuncionarios({ ativos = false, enabled = true }: { ativos?: boolean; enabled?: boolean } = {}) {
+  return useQuery({ ...consultaFuncionarios(ativos), enabled });
+}
+
+/**
+ * UX-29: opções de um seletor de cadastro com situação, «ativos, mais o já escolhido».
+ * Registro novo só oferece o que está ativo (o servidor recusa entregador inativo com 422); o registro antigo
+ * continua mostrando o que tem (o vendedor que saiu, o centro de custo desligado) e salva sem trocar.
+ * `atual` aceita um id ou vários (ex.: os entregadores que já têm caixa configurado).
+ */
+export function ativosOuAtual<T extends { id: string; ativo?: boolean }>(lista: readonly T[] | undefined, atual?: string | readonly string[] | null): T[] {
+  const manter = typeof atual === "string" ? [atual] : (atual ?? []);
+  return (lista ?? []).filter((x) => x.ativo || manter.includes(x.id));
+}
+
+/** Funcionários ativos já como opções de `Select` (`{ value, label }`). */
+export function useFuncionariosOpcoes() {
+  return useQuery({ ...consultaFuncionarios(true), select: (d) => d.items.map((f) => ({ value: f.id, label: f.nome })) });
+}
+
+/** Total de registros de uma lista (contador das abas de Cadastros e Itens); não pede nada sem a permissão `perm`. */
+export function useTotalDaRota(rota: "clientes" | "fornecedores" | "funcionarios" | "transportadoras" | "produtos" | "servicos", perm: string) {
+  const can = useCan();
+  return useQuery({
+    queryKey: ["total", rota],
+    enabled: can(perm),
+    queryFn: () => api.call(api.client.GET(`/${rota}` as "/clientes", { params: { query: { per_page: 1 } } })),
+    staleTime: 30_000,
+  }).data?.total;
+}
+
+// DUP-264: a busca de clientes e a de transportadoras dos campos de busca, como a de fornecedores abaixo: até 8 resultados pelo `q`.
+// `porPagina` só o `NotaForm` muda (6 clientes e 6 fornecedores na mesma lista). A paleta de comandos e a escolha de cliente
+// do campo (só ativos, por vendedor, paginada) têm a sua própria chamada. O nome `buscarClientes` já é o de `lib/offline/buscas-api.ts`.
+export const buscarClientesCadastro = (termo: string, porPagina = 8) => api.call(api.client.GET("/clientes", { params: { query: { q: termo, per_page: porPagina } } })).then((r) => r.items);
+export const buscarTransportadoras = (termo: string) => api.call(api.client.GET("/transportadoras", { params: { query: { q: termo, per_page: 8 } } })).then((r) => r.items);
+
+// DUP-190: a busca de fornecedores dos campos de busca (`BuscaSelect`) e do chip «Fornecedor» dos filtros:
+// até 8 resultados pelo `q` (nome ou documento). Era escrita igual em 7 chamadas de 6 telas. A paleta de comandos (5 itens) tem a
+// sua própria chamada e fica de fora.
+export const buscarFornecedores = (termo: string, porPagina = 8) => api.call(api.client.GET("/fornecedores", { params: { query: { q: termo, per_page: porPagina } } })).then((r) => r.items);
+
+export type FornecedorBusca = Awaited<ReturnType<typeof buscarFornecedores>>[number];
