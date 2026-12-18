@@ -1,0 +1,130 @@
+package perms
+
+import (
+	"context"
+	"slices"
+	"strings"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/authctx"
+)
+
+const msgSemLoja = "Você não tem acesso a esta loja."
+
+// Lojas devolve as lojas que o principal do contexto pode ler e alterar (as do cadastro do usuário em user_lojas;
+// para a chave de API, as do criador). todas=true quando não há restrição: quem tem "*". Vale para API e MCP.
+// Principal sem usuário por trás (ex.: link público) só alcança a própria loja.
+func Lojas(ctx context.Context, tx pgx.Tx) (ids []uuid.UUID, todas bool, err error) {
+	p, err := Principal(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	// Visitante de link público (cliente ou fornecedor): o token já limita o documento; não há usuário nem lojas.
+	if p.Tipo == "contador" && !p.TodasLojas {
+		// Contador: só as lojas do vínculo (a conta dele não tem user_lojas). Sem nenhuma, nada.
+		return append([]uuid.UUID{}, p.LojasPermitidas...), false, nil
+	}
+	if p.TodasLojas || acesso.TemPerm(p, "*") || (p.Canal == "link" && p.LojasDe == uuid.Nil) {
+		return nil, true, nil
+	}
+	if p.LojasDe == uuid.Nil {
+		if p.LojaID != uuid.Nil {
+			return []uuid.UUID{p.LojaID}, false, nil
+		}
+		return nil, false, nil
+	}
+	rows, err := tx.Query(ctx, `SELECT loja_id FROM user_lojas WHERE user_id = $1`, p.LojasDe)
+	if err != nil {
+		return nil, false, err
+	}
+	ids, err = pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+	return ids, false, err
+}
+
+// RequireLoja recusa (403) uma loja a que o principal não tem acesso.
+func RequireLoja(ctx context.Context, tx pgx.Tx, loja uuid.UUID) error {
+	ids, todas, err := Lojas(ctx, tx)
+	if err != nil {
+		return err
+	}
+	if !todas && !slices.Contains(ids, loja) {
+		return apperr.Forbidden(msgSemLoja)
+	}
+	return nil
+}
+
+// LojaAlvo devolve a loja informada (conferido o acesso) ou, se vier vazia, a loja ativa do principal.
+func LojaAlvo(ctx context.Context, tx pgx.Tx, informada uuid.UUID) (uuid.UUID, error) {
+	if informada == uuid.Nil {
+		p := authctx.Atual(ctx)
+		return p.LojaID, nil
+	}
+	return informada, RequireLoja(ctx, tx, informada)
+}
+
+// ParseLojaFiltro lê o `loja_id` da consulta: vazio vale uuid.Nil ("sem filtro": a loja ativa); um id válido volta como
+// está; qualquer outra coisa é 422 em `loja_id`. Um texto que não é id nunca pode virar "a loja ativa" em silêncio
+// (quem digita errado veria os dados de outra loja com status 200). Não confere acesso: use LojaAlvo/RequireLoja.
+func ParseLojaFiltro(s string) (uuid.UUID, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return uuid.Nil, nil
+	}
+	id, err := uuid.Parse(s)
+	if err != nil {
+		return uuid.Nil, apperr.Invalid(map[string]string{"loja_id": "Informe o id da loja."})
+	}
+	return id, nil
+}
+
+// LojaDoFiltro resolve o `loja_id` de um filtro de lista: um id informado (conferido o acesso) ou, se vier vazio, a loja
+// ativa. Texto que não é um id é 422 (ParseLojaFiltro). O texto "todas" não passa aqui: FiltroLojas o trata antes.
+func LojaDoFiltro(ctx context.Context, tx pgx.Tx, s string) (uuid.UUID, error) {
+	id, err := ParseLojaFiltro(s)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return LojaAlvo(ctx, tx, id)
+}
+
+// FaltaAlgumaLoja diz se o principal fica sem acesso a alguma loja da empresa. Serve ao que é da empresa toda (os webhooks e
+// o que sai deles): «restrito» também vale para quem não tem «*» mas foi liberado em todas as lojas, e aí não falta nenhuma.
+func FaltaAlgumaLoja(ctx context.Context, tx pgx.Tx) (bool, error) {
+	ids, restrito, err := Restrito(ctx, tx)
+	if err != nil || !restrito {
+		return false, err
+	}
+	var falta bool
+	err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM lojas WHERE NOT (id = ANY($1)))`, ids).Scan(&falta)
+	return falta, err
+}
+
+// Restrito devolve as lojas permitidas quando o principal é limitado a algumas (nil, false = sem restrição).
+// Serve para as listas que mostram "todas as lojas": acrescente `loja_id = ANY($n)` quando restrito.
+func Restrito(ctx context.Context, tx pgx.Tx) ([]uuid.UUID, bool, error) {
+	ids, todas, err := Lojas(ctx, tx)
+	if err != nil || todas {
+		return nil, false, err
+	}
+	if ids == nil {
+		ids = []uuid.UUID{}
+	}
+	return ids, true, nil
+}
+
+// FiltroLojas resolve o `loja_id` das listas que aceitam "todas": um id (conferido o acesso), vazio (a loja ativa)
+// ou "todas". Devolve as lojas a filtrar; filtrar=false só quando "todas" e o usuário não tem restrição.
+func FiltroLojas(ctx context.Context, tx pgx.Tx, s string) (ids []uuid.UUID, filtrar bool, err error) {
+	if s == "todas" {
+		return Restrito(ctx, tx)
+	}
+	loja, err := LojaDoFiltro(ctx, tx, s)
+	if err != nil {
+		return nil, false, err
+	}
+	return []uuid.UUID{loja}, true, nil
+}
