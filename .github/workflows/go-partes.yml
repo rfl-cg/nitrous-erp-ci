@@ -1,0 +1,203 @@
+# Suíte Go (espelho público de testes), dividida em partes que rodam ao mesmo tempo nos runners gratuitos do GitHub
+# (Rafael, 18/12/2026: «sim, faça», para tirar a suíte Go da máquina local e deixá-la livre para o E2E).
+# Não substitui a CI local (scripts/ci-local.sh), que continua sendo o critério do merge (AGENTS.md §6): é a mesma suíte Go,
+# mais cedo e em paralelo. Plano gratuito: 2.000 min/mês; com o limite de gasto em US$ 0, ao acabar ela só para de rodar.
+# internal/app (a suíte longa, ~2.500 testes) é compilada UMA vez (job «compila», go test -c) e as PARTES partes só baixam o
+# binário e rodam a sua fatia pelo nome do teste (sem Go, sem recompilar). O resto dos pacotes, as checagens estáticas e o
+# -race fiscal vão em três jobs paralelos. Os jobs que compilam guardam o cache de build do Go por job (actions/cache, chave
+# com o go.sum e a rodada; restaura o da rodada anterior), porque o cache do setup-go só grava uma vez por go.sum.
+name: Go em partes
+
+on:
+  push:
+    branches-ignore: ['*-e2e', 'foco-*', 'focoe2e-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-partes-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PARTES: 10
+
+jobs:
+  compila:
+    name: compila o teste de internal/app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache: false
+      - name: cache de build do Go
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-compila-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-compila-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-
+            go-compila-${{ runner.os }}-
+      - name: go test -c (binário sem símbolos; sem -trimpath, porque testes leem caminhos relativos ao pacote)
+        working-directory: api
+        run: |
+          mkdir -p "$RUNNER_TEMP/preparo"
+          go test -c -ldflags='-s -w' -o "$RUNNER_TEMP/preparo/app.test" ./internal/app/
+          ls -lh "$RUNNER_TEMP/preparo"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-test
+          path: ${{ runner.temp }}/preparo/app.test
+          retention-days: 1
+
+  app:
+    name: internal/app (parte ${{ matrix.parte }})
+    needs: compila
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres (mesmo do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-test
+          path: ${{ runner.temp }}/preparo
+      - name: xmllint (validação XSD do motor fiscal)
+        # O espelho da Azure às vezes sai do ar (DNS): na falha, tenta o servidor oficial do Ubuntu.
+        run: |
+          instalar() { sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils; }
+          instalar || {
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            instalar
+          }
+      - name: testes desta parte (o binário compilado no job «compila», com o mesmo banco e as mesmas variáveis do scripts/test-api.sh)
+        working-directory: api/internal/app
+        env:
+          CI: "true"
+          PARTE: ${{ matrix.parte }}
+          NITROUS_TEST_DATABASE_ADMIN_URL: postgres://nitrous:nitrous@localhost:5433/nitrous_test?sslmode=disable
+          NITROUS_TEST_DATABASE_URL: postgres://nitrous_app:nitrous_app@localhost:5433/nitrous_test?sslmode=disable
+        run: |
+          app="$RUNNER_TEMP/preparo/app.test"
+          chmod +x "$app"
+          "$app" -test.list '.*' | grep -E '^(Test|Fuzz|Example)' | sort > /tmp/todos.txt
+          awk -v n="$PARTES" -v p="$PARTE" '(NR-1) % n == p' /tmp/todos.txt > /tmp/parte.txt
+          echo "parte $PARTE: $(wc -l < /tmp/parte.txt) de $(wc -l < /tmp/todos.txt) testes"
+          regex="^($(paste -sd'|' /tmp/parte.txt))\$"
+          "$app" -test.run "$regex" -test.count=1 -test.timeout=110m
+
+  checagens:
+    name: gofmt, build, vet, staticcheck e govulncheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache: false
+      - name: cache de build do Go
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-checagens-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-checagens-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-
+            go-checagens-${{ runner.os }}-
+      - name: gofmt, build e vet
+        working-directory: api
+        run: |
+          test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+          go build ./... && go vet ./...
+      - name: staticcheck e govulncheck
+        run: bash scripts/go-checks.sh
+        env:
+          CI: "true"
+
+  pacotes:
+    name: testes dos demais pacotes (menos internal/app)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres (mesmo do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache: false
+      - name: cache de build do Go
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-pacotes-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-pacotes-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-
+            go-pacotes-${{ runner.os }}-
+      - name: xmllint (validação XSD do motor fiscal)
+        # O espelho da Azure às vezes sai do ar (DNS): na falha, tenta o servidor oficial do Ubuntu.
+        run: |
+          instalar() { sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils; }
+          instalar || {
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            instalar
+          }
+      - name: testes (todos os pacotes menos internal/app)
+        env:
+          CI: "true"
+        run: |
+          pacotes=$(cd api && go list ./... | grep -v '/internal/app$' | sed 's|^nitrous/api|.|')
+          bash scripts/test-api.sh -timeout 110m $pacotes
+
+  race:
+    name: go test -race (pacotes fiscais)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres (mesmo do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache: false
+      - name: cache de build do Go
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-race-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-race-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-
+            go-race-${{ runner.os }}-
+      - name: xmllint (validação XSD do motor fiscal)
+        # O espelho da Azure às vezes sai do ar (DNS): na falha, tenta o servidor oficial do Ubuntu.
+        run: |
+          instalar() { sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils; }
+          instalar || {
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            instalar
+          }
+      - name: go test -race (pacotes fiscais)
+        run: bash scripts/go-checks.sh race
+        env:
+          CI: "true"
