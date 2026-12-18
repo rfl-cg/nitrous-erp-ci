@@ -1,0 +1,1 @@
+^(TestFiscalOrigensConcorrentesSaoUnicas|TestImportarPedidos.*|TestLimitesDasListasAnonimasIguaisAsConstantes|TestLojasVarreduraRotasPorID|TestMigracaoGCConferencia.*|TestResumosD10.*|TestRetencao.*|TestSegredoRegistro.*|TestTelegram.*|TestTesteDoCatalogoImportaQuemRegistra|TestValeComprovante.*|TestWA03.*)$

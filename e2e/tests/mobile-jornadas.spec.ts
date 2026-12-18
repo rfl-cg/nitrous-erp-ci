@@ -1,0 +1,74 @@
+import { expect, test } from "@playwright/test";
+import { cadastrarConfirmado } from "./helpers/confirmacao-email";
+import { verificaCaixaNaTela } from "./helpers/layout";
+import { SENHA } from "./helpers/empresa";
+import { TEMPO } from "./helpers/tempos";
+
+// CRM-G13: jornadas por gatilho (Marketing). A tela só desenha a regra e liga/desliga; o disparo diário é do servidor (testado em Go com datas
+// fixas), então este spec não depende da data de hoje.
+const segredo = process.env.E2E_MARKETING_WEBHOOK;
+
+test("cria, ativa e desativa uma jornada por gatilho", async ({ browser, baseURL, viewport, isMobile, hasTouch, deviceScaleFactor }, info) => {
+  test.skip(!segredo, "A pilha precisa do envio de marketing de teste (Mailpit): sem ele a jornada não liga.");
+  test.setTimeout(TEMPO.outro(100_000));
+  const page = await browser.newPage({ baseURL, viewport, isMobile, hasTouch, deviceScaleFactor, reducedMotion: "reduce" });
+  if (!hasTouch) await page.setViewportSize({ width: 1366, height: 900 });
+  const sufixo = `${Date.now()}-${info.project.name}`;
+  try {
+    const conta = await cadastrarConfirmado(page.request, "/v1/auth/cadastro?modo=cookie", { data: {
+      empresa: "Jornadas E2E", nome: "Admin", email: `mk-jornada-${sufixo}@nitrous.test`, senha: SENHA,
+    } });
+    expect(conta.ok(), await conta.text()).toBeTruthy();
+    const headers = { Authorization: `Bearer ${(await conta.json()).access_token}` };
+    const acesso = await page.request.post("/v1/primeiro-acesso/encerrar", { headers, data: { acao: "dispensar" } });
+    expect(acesso.ok(), await acesso.text()).toBeTruthy();
+    const modelo = await page.request.post("/v1/marketing/campanhas", { headers, data: {
+      nome: "Modelo E2E", assunto: "Um presente para você", combinar: "e", condicoes: [],
+      blocos: [{ tipo: "texto", texto: "Olá, {{primeiro_nome}}!" }],
+    } });
+    expect(modelo.ok(), await modelo.text()).toBeTruthy();
+
+    await page.goto("/marketing/jornadas");
+    await expect(page.getByRole("heading", { name: "Jornadas por gatilho", level: 1 })).toBeVisible();
+    await expect(page.getByText("Nenhuma jornada encontrada.")).toBeVisible();
+    await verificaCaixaNaTela(page, ".mk-jornadas", { larguras: [1366, 1920] });
+
+    await page.getByRole("button", { name: "Nova jornada" }).click();
+    const form = page.getByRole("form", { name: "Nova jornada" });
+    await form.getByLabel("Nome").fill("Pós-venda E2E");
+    await form.getByLabel("Gatilho").selectOption({ label: "Pós-venda (dias depois da compra)" });
+    await form.getByLabel("Dias depois da compra").fill("7");
+    await form.getByLabel("Promoção modelo").selectOption({ label: "Modelo E2E" });
+    await verificaCaixaNaTela(page, ".mk-jornadas", { larguras: [1366, 1920] });
+    await form.getByRole("button", { name: "Salvar jornada" }).click();
+    await expect(page.getByText("Jornada criada desativada. Ative quando estiver pronta.")).toBeVisible();
+
+    const linha = page.getByRole("listitem").filter({ hasText: "Pós-venda E2E" });
+    await expect(linha.getByText("7 dias depois da compra")).toBeVisible();
+    await expect(linha.getByText("Desativada", { exact: true })).toBeVisible();
+    await expect(linha.getByText("Entraram", { exact: true }).locator("..").locator("dd")).toHaveText("0");
+    await verificaCaixaNaTela(page, ".mk-jornadas", { larguras: [1366, 1920] });
+
+    await linha.getByRole("button", { name: "Ativar" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Ativar" }).click();
+    await expect(linha.getByText("Ativa", { exact: true })).toBeVisible();
+    const ativas = await page.request.get("/v1/marketing/jornadas?ativa=sim", { headers });
+    expect((await ativas.json()).total).toBe(1);
+    await verificaCaixaNaTela(page, ".mk-jornadas", { larguras: [1366, 1920] });
+
+    await linha.getByRole("button", { name: "Desativar" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Desativar" }).click();
+    await expect(linha.getByText("Desativada", { exact: true })).toBeVisible();
+
+    // a jornada de aniversário não pede dias
+    await page.getByRole("button", { name: "Nova jornada" }).click();
+    const outra = page.getByRole("form", { name: "Nova jornada" });
+    await expect(outra.getByLabel("Gatilho")).toHaveValue("aniversario");
+    await expect(outra.getByLabel("Dias depois da compra")).toHaveCount(0);
+    await expect(outra.getByRole("button", { name: "Salvar jornada" })).toBeDisabled();
+    await outra.getByRole("button", { name: "Cancelar" }).click();
+    await expect(page.getByRole("form", { name: "Nova jornada" })).toHaveCount(0);
+  } finally {
+    await page.close();
+  }
+});
