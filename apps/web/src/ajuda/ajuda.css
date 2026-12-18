@@ -1,0 +1,52 @@
+/* YT-08: ajuda da tela (design/ajuda-implantacao-preview.html). Tudo sob .ajuda: nenhum estilo global muda. */
+.drawer:has(> .ajuda), .sheet:has(> .ajuda) { overflow: hidden; }
+.ajuda { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.ajuda .sh-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 18px; border-bottom: 1px solid var(--border); }
+.ajuda .sh-head h2 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; letter-spacing: -.01em; outline: 0; }
+.ajuda .sh-head .rota { display: block; font-size: 12px; font-weight: 400; color: var(--text-3); margin-top: 1px; }
+.ajuda .wi { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-text); flex: none; }
+.ajuda .sh-body { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 18px 24px; display: grid; gap: 18px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.ajuda .sh-foot { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.ajuda .muted { font-size: 12px; color: var(--text-3); }
+.ajuda .hsec { display: grid; gap: 8px; }
+.ajuda .hsec h3 { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+.ajuda .hsec p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text); max-width: 62ch; }
+.ajuda .como { display: grid; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.ajuda .como details { border-top: 1px solid var(--border); }
+.ajuda .como details:first-child { border-top: 0; }
+.ajuda .como summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.ajuda .como summary::-webkit-details-marker { display: none; }
+.ajuda .como summary .ic { margin-left: auto; color: var(--text-3); transition: transform 200ms var(--ease); }
+.ajuda .como details[open] summary .ic { transform: rotate(90deg); }
+.ajuda .como ol { margin: 0; padding: 0 14px 12px 34px; display: grid; gap: 4px; font-size: 13px; color: var(--text-2); }
+.ajuda .atl { display: grid; gap: 8px; font-size: 13.5px; margin: 0; }
+.ajuda .atl-l { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ajuda .atl dt, .ajuda .atl dd { margin: 0; }
+.ajuda .atl dd { display: flex; gap: 4px; }
+.ajuda .atl dt.sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.ajuda .ia { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); }
+.ajuda .ia h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+.ajuda .ctx { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); justify-self: start; max-width: 100%; }
+.ajuda .ctx span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ajuda .sug { display: flex; flex-wrap: wrap; gap: 6px; }
+.ajuda .sug button { min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 12.5px; color: var(--text-2); text-align: left; }
+html[data-ui="tablet"] .ajuda .sug button, html[data-ui="celular"] .ajuda .sug button { min-height: 44px; }
+.ajuda .ask { display: flex; gap: 8px; align-items: flex-end; }
+.ajuda .ask textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 9px 12px; resize: none; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-size: 16px; color: var(--text); outline: none; line-height: 1.35; font-family: inherit; }
+@media (pointer: fine) { .ajuda .ask textarea { font-size: 13.5px; } }
+.ajuda .ask textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.ajuda .ask .btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.ajuda .msg { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ajuda .msg.eu { justify-self: end; max-width: 86%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--surface); border: 1px solid var(--border); }
+.ajuda .pensando { display: inline-flex; gap: 4px; padding: 6px 0; }
+.ajuda .pensando i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: ajuda-pulso 1.2s ease-in-out infinite; }
+.ajuda .pensando i:nth-child(2) { animation-delay: .15s; } .ajuda .pensando i:nth-child(3) { animation-delay: .3s; }
+@keyframes ajuda-pulso { 50% { opacity: .3; } }
+.ajuda .vazio-h { display: grid; gap: 6px; padding: 14px; border: 1px dashed var(--border-strong); border-radius: 14px; font-size: 13px; color: var(--text-2); }
+.ajuda .vazio-h b { color: var(--text); }
+.ajuda .alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; background: var(--surface); color: var(--text); }
+.ajuda .alert.dan { background: var(--danger-bg); } .ajuda .alert.dan > .ic { color: var(--danger); }
+.ajuda .lnk { border: 0; background: none; padding: 0; color: var(--accent-text); font: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; }
+html[data-ui="tablet"] .ajuda .lnk, html[data-ui="celular"] .ajuda .lnk { min-height: 44px; }
+.ajuda .sk { display: block; border-radius: 8px; background: var(--surface-2); animation: ajuda-pulso 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ajuda .pensando i, .ajuda .sk { animation: none; } .ajuda .como summary .ic { transition: none; } }

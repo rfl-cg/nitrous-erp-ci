@@ -1,0 +1,100 @@
+package financeiro
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
+
+	"nitrous/api/internal/platform/httpapi"
+)
+
+type avisoMPIn struct {
+	Tenant     string `path:"tenant" format:"uuid"`
+	Conexao    string `path:"conexao" format:"uuid"`
+	Token      string `path:"token" maxLength:"100"`
+	Assinatura string `header:"x-signature" maxLength:"300"`
+	RequestID  string `header:"x-request-id" maxLength:"200"`
+	DataID     string `query:"data.id" maxLength:"100"`
+	ID         string `query:"id" maxLength:"100" doc:"Formato antigo (IPN): id do recurso"`
+	Tipo       string `query:"type" maxLength:"60"`
+	Topic      string `query:"topic" maxLength:"60" doc:"Formato antigo (IPN): tópico"`
+	Body       json.RawMessage
+}
+
+// registrarMP publica as rotas do Mercado Pago (MP-01): link de pagamento nas contas a receber, repasses e o aviso público.
+func (s *Service) registrarMP(api huma.API) {
+	reg := func(id, method, path, summary string, status int) huma.Operation {
+		return huma.Operation{OperationID: id, Method: method, Path: path, Summary: summary, Tags: []string{"Financeiro: Mercado Pago"}, Security: httpapi.Bearer, DefaultStatus: status}
+	}
+	huma.Register(api, reg("estado-mercado-pago", http.MethodGet, "/financeiro/mercado-pago", "Estado da conexão com o Mercado Pago e da conta dos repasses", 0),
+		func(ctx context.Context, _ *httpapi.Empty) (*httpapi.Corpo[MPEstado], error) {
+			r, err := s.EstadoMP(ctx)
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("salvar-config-mercado-pago", http.MethodPut, "/financeiro/mercado-pago/config", "Escolher a conta bancária dos repasses do Mercado Pago", 0),
+		func(ctx context.Context, in *httpapi.Corpo[MPConfigInput]) (*httpapi.Corpo[MPEstado], error) {
+			r, err := s.SalvarConfigMP(ctx, in.Body)
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("sincronizar-repasses-mercado-pago", http.MethodPost, "/financeiro/mercado-pago/repasses", "Trazer o relatório de liberações do Mercado Pago para a conciliação", 0),
+		func(ctx context.Context, in *httpapi.Corpo[MPRepassesInput]) (*httpapi.Corpo[MPRepasses], error) {
+			r, err := s.SincronizarRepassesMP(ctx, in.Body)
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("criar-link-mercado-pago", http.MethodPost, "/financeiro/mercado-pago/links", "Criar um link de pagamento (Pix e cartão, página do Mercado Pago) para o saldo de uma conta a receber", 201),
+		func(ctx context.Context, in *httpapi.Corpo[MPLinkInput]) (*httpapi.Corpo[MPLink], error) {
+			r, err := s.CriarLinkMP(ctx, in.Body)
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("listar-links-mercado-pago-venda", http.MethodGet, "/vendas/{id}/mercado-pago", "Parcelas da venda com o link de pagamento do Mercado Pago de cada uma", 0),
+		func(ctx context.Context, in *httpapi.IDPath) (*httpapi.Corpo[MPVenda], error) {
+			r, err := s.LinksMPDaVenda(ctx, uuid.MustParse(in.ID))
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("criar-link-mercado-pago-venda", http.MethodPost, "/vendas/{id}/mercado-pago/links", "Criar o link de pagamento da parcela em aberto da venda (ou devolver o ativo)", 201),
+		func(ctx context.Context, in *struct {
+			httpapi.IDPath
+			Body MPLinkVendaInput
+		}) (*httpapi.Corpo[MPLink], error) {
+			r, err := s.CriarLinkMPDaVenda(ctx, uuid.MustParse(in.ID), in.Body)
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("listar-links-mercado-pago", http.MethodGet, "/financeiro/lancamentos/{id}/mercado-pago", "Links de pagamento do Mercado Pago de uma conta a receber", 0),
+		func(ctx context.Context, in *httpapi.IDPath) (*httpapi.Corpo[[]MPLink], error) {
+			r, err := s.ListarLinksMP(ctx, uuid.MustParse(in.ID))
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("obter-link-mercado-pago", http.MethodGet, "/financeiro/mercado-pago/links/{id}", "Ver um link de pagamento do Mercado Pago", 0),
+		func(ctx context.Context, in *httpapi.IDPath) (*httpapi.Corpo[MPLink], error) {
+			r, err := s.ObterLinkMP(ctx, uuid.MustParse(in.ID))
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("consultar-link-mercado-pago", http.MethodPost, "/financeiro/mercado-pago/links/{id}/consultar", "Consultar o pagamento no Mercado Pago (baixa o recebimento se foi pago e o valor confere)", 0),
+		func(ctx context.Context, in *httpapi.IDPath) (*httpapi.Corpo[MPLink], error) {
+			r, err := s.ConsultarLinkMP(ctx, uuid.MustParse(in.ID))
+			return httpapi.Ok(ctx, r, err)
+		})
+	huma.Register(api, reg("cancelar-link-mercado-pago", http.MethodPost, "/financeiro/mercado-pago/links/{id}/cancelar", "Cancelar um link de pagamento ativo", 0),
+		func(ctx context.Context, in *httpapi.IDPath) (*httpapi.Corpo[MPLink], error) {
+			r, err := s.CancelarLinkMP(ctx, uuid.MustParse(in.ID))
+			return httpapi.Ok(ctx, r, err)
+		})
+	// Público: o Mercado Pago chama com o segredo no endereço e o x-signature. O service confere os dois, consulta o pagamento no
+	// Mercado Pago e só então baixa. Responde 200 também para tópicos que não usamos.
+	huma.Register(api, huma.Operation{OperationID: "aviso-mercado-pago", Method: http.MethodPost, Path: "/publico/integracoes/mp/{tenant}/{conexao}/{token}",
+		Summary: "Receber o aviso de pagamento do Mercado Pago", Tags: []string{"Financeiro: Mercado Pago"}, DefaultStatus: http.StatusOK, MaxBodyBytes: tamanhoMaxAviso, SkipValidateBody: true, Errors: []int{401, 404, 413, 422, 500}},
+		func(ctx context.Context, in *avisoMPIn) (*struct{}, error) {
+			dataID, tipo := in.DataID, in.Tipo
+			if dataID == "" {
+				dataID = in.ID
+			}
+			if tipo == "" {
+				tipo = in.Topic
+			}
+			return nil, httpapi.Err(ctx, s.ReceberAvisoMP(ctx, uuid.MustParse(in.Tenant), uuid.MustParse(in.Conexao), in.Token,
+				MPAviso{Assinatura: in.Assinatura, RequestID: in.RequestID, DataID: dataID, Tipo: tipo, Corpo: in.Body}))
+		})
+}

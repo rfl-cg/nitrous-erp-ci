@@ -1,0 +1,51 @@
+package mcpserver
+
+import (
+	"context"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"nitrous/api/internal/relatorios"
+)
+
+type ClientesEmRiscoIn struct {
+	VendedorID string `json:"vendedor_id,omitempty" jsonschema:"vendedor da carteira"`
+	LojaID     string `json:"loja_id,omitempty" jsonschema:"loja da última compra, ou todas (padrão)"`
+	Nivel      string `json:"nivel,omitempty" jsonschema:"atencao, risco ou perdido; vazio = os três"`
+	Ordenar    string `json:"ordenar,omitempty" jsonschema:"valor_em_risco (padrão), cliente, nivel, ultima_compra, dias, ciclo, ticket, loja ou vendedor"`
+	Ordem      string `json:"ordem,omitempty" jsonschema:"asc ou desc"`
+	Pagina     int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+	PorPag     int    `json:"por_pagina,omitempty" jsonschema:"itens por página (padrão 25, máximo 500)"`
+}
+
+type CarteiraClienteIn struct {
+	ClienteID string `json:"cliente_id" jsonschema:"id (uuid) do cliente"`
+}
+
+func addCarteira(b *builder, d Deps) {
+	ro := &mcp.ToolAnnotations{ReadOnlyHint: true}
+	def(b, &mcp.Tool{Name: "clientes_em_risco", Description: "Carteira em risco: clientes que pararam de comprar no ritmo deles. Para cada um, o ciclo típico (mediana dos intervalos das últimas 6 vendas), os dias sem comprar, o nível (atenção a partir de 1,5× o ciclo, risco 2×, perdido 3× ou mais de 180 dias) e o valor em risco (ticket médio × compras esperadas e não feitas). Mesma conta do relatório carteira-em-risco.", Annotations: ro},
+		func(ctx context.Context, in ClientesEmRiscoIn) (relatorios.CarteiraResultado, error) {
+			desc := in.Ordem != "asc"
+			if in.Ordenar != "" && in.Ordenar != "valor_em_risco" && in.Ordem == "" {
+				desc = false
+			}
+			return d.Relatorios.CarteiraEmRisco(ctx, relatorios.FiltroCarteira{VendedorID: in.VendedorID, LojaID: in.LojaID, Nivel: in.Nivel, Sort: in.Ordenar, Desc: desc, Page: in.Pagina, PerPage: in.PorPag})
+		})
+	def(b, &mcp.Tool{Name: "carteira_do_cliente", Description: "Devolve o nível de risco de um cliente (o selo «em risco» da ficha): ciclo típico de compra, dias sem comprar, nível (atenção, risco ou perdido) e valor em risco. Nível vazio quer dizer no ritmo ou sem histórico. Mesma conta de clientes_em_risco, para um cliente só.", Annotations: ro},
+		func(ctx context.Context, in CarteiraClienteIn) (relatorios.CarteiraItem, error) {
+			id, err := uid(in.ClienteID, "cliente_id")
+			if err != nil {
+				return relatorios.CarteiraItem{}, err
+			}
+			return d.Relatorios.CarteiraDoCliente(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "rfm_do_cliente", Description: "Devolve as notas RFM (recência, frequência e valor, de 1 a 5) e o segmento de um cliente (o selo da ficha): Campeões, Fiéis, Promissores, Em risco, Hibernando ou Perdidos, calculado sobre todos os clientes das lojas do usuário nos últimos 12 meses. Segmento vazio = sem compras no período. Exige as permissões do relatório «Clientes por RFM» (relatorios.vendas.ver e vendas.vendas.ver). A lista completa é o relatório clientes-rfm, em gerar_relatorio.", Annotations: ro},
+		func(ctx context.Context, in CarteiraClienteIn) (relatorios.RFMCliente, error) {
+			id, err := uid(in.ClienteID, "cliente_id")
+			if err != nil {
+				return relatorios.RFMCliente{}, err
+			}
+			return d.Relatorios.RFMDoCliente(ctx, id)
+		})
+}
