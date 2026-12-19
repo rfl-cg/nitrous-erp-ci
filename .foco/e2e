@@ -1,0 +1,1 @@
+tests/mobile-sair-sem-salvar.spec.ts tests/mobile-condicoes-pagamento.spec.ts tests/mobile-funcionario-etapas.spec.ts tests/mobile-funcionarios-inativos.spec.ts tests/mobile-estoque.spec.ts tests/mobile-transferencia-transito.spec.ts tests/mobile-nfse-ibscbs-escolha.spec.ts tests/mobile-devolucao-por-nota.spec.ts tests/mobile-campo-prospeccao-fachada.spec.ts
