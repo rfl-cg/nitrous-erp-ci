@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Montado a partir dos exemplos oficiais do layout 2.5: https://conciliacao.stone.com.br/reference/arquivo-completo
+     (venda parcelada, cancelamento e chargeback). Valores e chaves fictícios. -->
+<Conciliation>
+  <Header>
+    <GenerationDateTime>20261117050000</GenerationDateTime>
+    <Document>11222333000181</Document>
+    <PaymentProfileId>pp-0001</PaymentProfileId>
+    <PoiType>POS</PoiType>
+    <LayoutVersion>2.5</LayoutVersion>
+    <FileId>1</FileId>
+    <ReferenceDate>20261116</ReferenceDate>
+  </Header>
+  <FinancialTransactions>
+    <Transaction>
+      <Events><Captures>1</Captures><Cancellations>0</Cancellations><Chargebacks>0</Chargebacks></Events>
+      <AcquirerTransactionKey>NSU-0001</AcquirerTransactionKey>
+      <InitiatorTransactionKey>PED-1001</InitiatorTransactionKey>
+      <CaptureLocalDateTime>20261116101500</CaptureLocalDateTime>
+      <AccountType>2</AccountType>
+      <NumberOfInstallments>3</NumberOfInstallments>
+      <CapturedAmount>300.000000</CapturedAmount>
+      <IssuerAuthorizationCode>A1B2C3</IssuerAuthorizationCode>
+      <BrandId>1</BrandId>
+      <CardNumber>411111******1111</CardNumber>
+      <PaymentMethod>Card</PaymentMethod>
+      <Poi><PoiType>1</PoiType><SerialNumber>SN0001234567</SerialNumber></Poi>
+      <Installments>
+        <Installment><InstallmentNumber>1</InstallmentNumber><GrossAmount>100.000000</GrossAmount><NetAmount>96.750000</NetAmount><PrevisionPaymentDate>20261216</PrevisionPaymentDate><MdrAmount>3.250000</MdrAmount></Installment>
+        <Installment><InstallmentNumber>2</InstallmentNumber><GrossAmount>100.000000</GrossAmount><NetAmount>96.750000</NetAmount><PrevisionPaymentDate>20270115</PrevisionPaymentDate><MdrAmount>3.250000</MdrAmount></Installment>
+        <Installment><InstallmentNumber>3</InstallmentNumber><GrossAmount>100.000000</GrossAmount><NetAmount>96.750000</NetAmount><PrevisionPaymentDate>20270214</PrevisionPaymentDate><MdrAmount>3.250000</MdrAmount></Installment>
+      </Installments>
+    </Transaction>
+    <Transaction>
+      <Events><Captures>1</Captures></Events>
+      <AcquirerTransactionKey>NSU-0002</AcquirerTransactionKey>
+      <CaptureLocalDateTime>20261116113000</CaptureLocalDateTime>
+      <AccountType>1</AccountType>
+      <NumberOfInstallments>1</NumberOfInstallments>
+      <CapturedAmount>50.000000</CapturedAmount>
+      <IssuerAuthorizationCode>D4E5F6</IssuerAuthorizationCode>
+      <BrandId>2</BrandId>
+      <PaymentMethod>Card</PaymentMethod>
+      <Poi><SerialNumber>SN0001234567</SerialNumber></Poi>
+      <Installments>
+        <Installment><InstallmentNumber>1</InstallmentNumber><GrossAmount>50.000000</GrossAmount><NetAmount>49.250000</NetAmount><PrevisionPaymentDate>20261117</PrevisionPaymentDate><MdrAmount>0.750000</MdrAmount></Installment>
+      </Installments>
+    </Transaction>
+    <Transaction>
+      <Events><Captures>1</Captures><Cancellations>1</Cancellations></Events>
+      <AcquirerTransactionKey>NSU-0004</AcquirerTransactionKey>
+      <CaptureLocalDateTime>20261110090000</CaptureLocalDateTime>
+      <AccountType>2</AccountType>
+      <NumberOfInstallments>1</NumberOfInstallments>
+      <CapturedAmount>200.000000</CapturedAmount>
+      <CanceledAmount>200.000000</CanceledAmount>
+      <IssuerAuthorizationCode>G7H8I9</IssuerAuthorizationCode>
+      <BrandId>171</BrandId>
+      <PaymentMethod>Card</PaymentMethod>
+      <Cancellations>
+        <Cancellation>
+          <OperationKey>0a1b2c3d-0004-4000-8000-000000000004</OperationKey>
+          <CancellationDateTime>20261116150000</CancellationDateTime>
+          <ReturnedAmount>200.000000</ReturnedAmount>
+          <Billing><ChargedAmount>193.000000</ChargedAmount><PrevisionChargeDate>20261117</PrevisionChargeDate></Billing>
+          <CancellationReason>1</CancellationReason>
+        </Cancellation>
+      </Cancellations>
+      <Installments>
+        <Installment><InstallmentNumber>1</InstallmentNumber><GrossAmount>200.000000</GrossAmount><NetAmount>193.000000</NetAmount><PrevisionPaymentDate>20261210</PrevisionPaymentDate><MdrAmount>7.000000</MdrAmount></Installment>
+      </Installments>
+    </Transaction>
+    <Transaction>
+      <Events><Captures>1</Captures><Chargebacks>1</Chargebacks></Events>
+      <AcquirerTransactionKey>NSU-0008</AcquirerTransactionKey>
+      <CaptureLocalDateTime>20261001120000</CaptureLocalDateTime>
+      <AccountType>2</AccountType>
+      <NumberOfInstallments>1</NumberOfInstallments>
+      <CapturedAmount>98.000000</CapturedAmount>
+      <BrandId>2</BrandId>
+      <PaymentMethod>Card</PaymentMethod>
+      <Chargebacks>
+        <Chargeback><Cycle>1</Cycle><InstallmentNumber>1</InstallmentNumber><Amount>98.000000</Amount><Date>20261116</Date><ChargeDate>20261202</ChargeDate><ReasonCode>4850</ReasonCode><DisputeCondition>10</DisputeCondition></Chargeback>
+      </Chargebacks>
+      <Installments>
+        <Installment><InstallmentNumber>1</InstallmentNumber><GrossAmount>98.000000</GrossAmount><NetAmount>95.060000</NetAmount><PrevisionPaymentDate>20261101</PrevisionPaymentDate><MdrAmount>2.940000</MdrAmount></Installment>
+      </Installments>
+    </Transaction>
+  </FinancialTransactions>
+  <FinancialEvents />
+  <FinancialTransactionsAccounts />
+  <FinancialEventsAccounts />
+  <Payments />
+  <Trailer><CapturedTransactionsQuantity>4</CapturedTransactionsQuantity></Trailer>
+</Conciliation>
