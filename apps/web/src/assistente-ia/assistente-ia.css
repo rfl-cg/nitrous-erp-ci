@@ -1,0 +1,69 @@
+/* IA-01: painel do Assistente (design/assistente-preview.html). Tudo sob .assist: nenhum estilo global muda. Só transform/opacity animam. */
+.drawer:has(> .assist), .sheet:has(> .assist) { overflow: hidden; }
+.assist { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.assist .sh-head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 18px; border-bottom: 1px solid var(--border); }
+.assist .sh-head h2 { margin: 0; font-size: 16px; font-weight: 600; flex: 1; letter-spacing: -.01em; outline: 0; }
+.assist .sh-head .tag { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; } /* WA-02: com a engrenagem, o cabeçalho de 360 px não cabe sem encolher a etiqueta */
+.assist .sh-head .icon-btn { flex: none; }
+.assist .wi { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-text); flex: none; }
+.assist .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.assist .tag.in { background: var(--info-bg); color: var(--info); }
+.assist .tag.ok { background: var(--success-bg); color: var(--success); }
+.assist .tag.wr { background: var(--warning-bg); color: var(--warning); }
+.assist .tag.dn { background: var(--danger-bg); color: var(--danger); }
+.assist .gasto { padding: 10px 18px; border-bottom: 1px solid var(--border); display: grid; gap: 6px; }
+.assist .gasto .l { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-3); }
+.assist .gasto .l b { color: var(--text); font-weight: 600; }
+.assist .gasto .tr { height: 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.assist .gasto .tr i { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; transition: transform 300ms var(--ease); }
+.assist .gasto.alto .tr i { background: var(--warning); }
+.assist .gasto.cheio .tr i { background: var(--danger-solid); }
+.assist .sh-body { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 14px 18px 16px; display: grid; gap: 12px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.assist .ctx { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); justify-self: start; max-width: 100%; }
+.assist .ctx span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.assist .m { font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; display: grid; gap: 10px; }
+.assist .m p { margin: 0; white-space: pre-wrap; }
+.assist .m.eu { justify-self: end; max-width: 86%; padding: 8px 12px; border-radius: 14px 14px 4px 14px; background: var(--surface); border: 1px solid var(--border); white-space: pre-wrap; }
+.assist .sug { display: flex; flex-wrap: wrap; gap: 6px; }
+.assist .sug button { min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 12.5px; color: var(--text-2); text-align: left; }
+html[data-ui="tablet"] .assist .sug button, html[data-ui="celular"] .assist .sug button { min-height: 44px; }
+.assist .pensando { display: inline-flex; gap: 4px; padding: 6px 0; }
+.assist .pensando i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); animation: assist-pulso 1.2s ease-in-out infinite; }
+.assist .pensando i:nth-child(2) { animation-delay: .15s; } .assist .pensando i:nth-child(3) { animation-delay: .3s; }
+@keyframes assist-pulso { 50% { opacity: .3; } }
+@keyframes assist-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.assist .alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; background: var(--surface-2); color: var(--text); }
+.assist .alert.dan { background: var(--danger-bg); } .assist .alert.dan > .ic { color: var(--danger); }
+.assist .lnk { border: 0; background: none; padding: 0; color: var(--accent-text); font: inherit; text-decoration: underline; cursor: pointer; min-height: 24px; display: inline-flex; align-items: center; gap: 4px; }
+html[data-ui="tablet"] .assist .lnk, html[data-ui="celular"] .assist .lnk { min-height: 44px; }
+/* cartão de ação */
+.assist .ac { border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); overflow: hidden; animation: assist-entra 220ms var(--ease) both; }
+.assist .ac.cancelada, .assist .ac.expirada { opacity: .7; }
+.assist .ac-h { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.assist .ac-h h4 { margin: 0; flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+.assist .ac-h h4 small { display: block; font-size: 11.5px; font-weight: 400; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.assist .ac dl { margin: 0; padding: 4px 14px; display: grid; }
+.assist .ac dl > div { display: grid; grid-template-columns: minmax(84px, 36%) 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13px; align-items: center; }
+.assist .ac dl > div:first-child { border-top: 0; }
+.assist .ac dt { color: var(--text-3); }
+.assist .ac dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.assist .ac dd input { width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+@media (pointer: fine) { .assist .ac dd input { font-size: 13px; min-height: 30px; } }
+.assist .ac dd input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.assist .perm { display: flex; gap: 8px; align-items: flex-start; margin: 0 14px 10px; padding: 8px 10px; border-radius: 10px; background: var(--success-bg); color: var(--success); font-size: 12.5px; line-height: 1.4; }
+.assist .perm .ic { flex: none; margin-top: 1px; }
+.assist .ac .alert { margin: 0 14px 10px; }
+.assist .ac-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px 12px; border-top: 1px solid var(--border); }
+.assist .ac-f .fine { flex-basis: 100%; font-size: 11.5px; color: var(--text-3); }
+html[data-ui="tablet"] .assist .ac-f .btn, html[data-ui="celular"] .assist .ac-f .btn { min-height: 44px; }
+.assist .res { padding: 12px 14px; display: grid; gap: 8px; border-top: 1px solid var(--border); }
+.assist .res .ok { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--success); }
+.assist .res .chk { width: 20px; height: 20px; border-radius: 50%; background: var(--success-bg); display: grid; place-items: center; animation: assist-entra 260ms var(--ease) both; }
+.assist .res-c { padding: 10px 14px 12px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-3); }
+/* campo de mensagem */
+.assist .comp { display: flex; gap: 8px; align-items: flex-end; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+.assist .comp textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 9px 12px; resize: none; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-size: 16px; color: var(--text); outline: none; line-height: 1.35; font-family: inherit; }
+@media (pointer: fine) { .assist .comp textarea { font-size: 13.5px; } }
+.assist .comp textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.assist .comp .btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .assist .pensando i { animation: none; } .assist .ac, .assist .res .chk { animation: none; } .assist .gasto .tr i { transition: none; } }
