@@ -1,0 +1,1 @@
+tests/cf09-ip.spec.ts tests/mobile-funcionario-etapas.spec.ts tests/financeiro.spec.ts tests/mobile-empresa-dados.spec.ts tests/fiscal-homologacao.spec.ts tests/mobile-fiscal-locais-nota.spec.ts tests/fiscal.spec.ts tests/mobile-fiscal-vinculo-pagamento.spec.ts tests/mobile-cadencias.spec.ts tests/mobile-compra-custo.spec.ts tests/estoque.spec.ts
