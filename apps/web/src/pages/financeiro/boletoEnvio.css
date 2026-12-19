@@ -1,0 +1,11 @@
+.bol-envio { display: grid; gap: 12px; }
+.bol-envio-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.bol-envio-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bol-envio-lista li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+.bol-envio-lista li small { grid-column: 2; color: var(--text-2); }
+.bol-envio-lista .ok { border-color: var(--success, #1a7f4b); }
+.bol-envio-lista .aviso { border-color: var(--warning, #b7791f); }
+.bol-envio-lista .mau { border-color: var(--danger); }
+.bol-envio-lista label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.bol-envio-resumo { color: var(--text-2); font-size: 13px; }
+@media (max-width: 560px) { .bol-envio-campos { grid-template-columns: 1fr; } }
