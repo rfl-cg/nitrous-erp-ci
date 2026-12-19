@@ -1,0 +1,1 @@
+tests/acesso-grupos-matriz.spec.ts tests/mobile-grupos-alcance.spec.ts tests/grupos-cf05.spec.ts tests/grupos-ia-cf12.spec.ts tests/mobile-duas-etapas.spec.ts tests/mobile-config-inicio.spec.ts tests/mobile-acessibilidade.spec.ts tests/mobile-teclado-linhas.spec.ts tests/mobile-versao-auxiliares.spec.ts tests/itens.spec.ts
