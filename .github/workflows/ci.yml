@@ -1,0 +1,172 @@
+# Testes automáticos de todo Pull Request e da main.
+# Um PR só deve entrar na main com os jobs api, web e e2e verdes (AGENTS.md §5).
+# O job "imagem" só constrói as imagens de produção (nada é publicado e nada vai para servidor).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# O CI só lê o código; nada aqui precisa de escrita no repositório nem em pacotes.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (Go + Postgres + MCP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres (mesmo do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - name: gofmt
+        working-directory: api
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && echo "Rode gofmt -w nos arquivos acima." && exit 1)
+      - name: build e vet
+        working-directory: api
+        run: go build ./... && go vet ./...
+      - name: xmllint (validação XSD do motor fiscal)
+        # O espelho de pacotes da Azure às vezes sai do ar (DNS): na falha, tenta o servidor oficial do Ubuntu.
+        run: |
+          instalar() { sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils; }
+          instalar || {
+            echo "Espelho da Azure falhou; usando archive.ubuntu.com"
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            instalar
+          }
+      - name: staticcheck e govulncheck (X-26; mesmas versões do scripts/go-checks.sh)
+        run: bash scripts/go-checks.sh
+        env:
+          CI: "true"
+      - name: testes (com cobertura informativa)
+        run: |
+          bash scripts/test-api.sh -coverprofile=.cobertura-ci.out ./...
+          bash scripts/go-checks.sh cobertura .cobertura-ci.out || true
+        env:
+          CI: "true"
+      - name: go test -race (pacotes fiscais)
+        run: bash scripts/go-checks.sh race
+        env:
+          CI: "true"
+
+  web:
+    name: Web (tipos, build e tamanho)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: testes de node (por glob; guarda de testes fora dos padrões)
+        run: bash scripts/testes-node.sh
+      - name: tipos
+        run: pnpm --filter @nitrous/web typecheck
+      - name: build
+        run: pnpm --filter @nitrous/web exec vite build
+      - name: orçamento de JS inicial (≤ 170 KB gzip)
+        run: node scripts/check-bundle.mjs
+
+  e2e:
+    name: Ponta a ponta (Playwright)
+    runs-on: ubuntu-latest
+    needs: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres, Mailpit e API
+        run: docker compose -f deploy/compose.dev.yml up -d --build --wait
+        env:
+          NITROUS_CONSULTAS_FAKE: "true"
+          NITROUS_MAPAS_FAKE: "true"
+          NITROUS_PUSH_FALSO: "true"
+          NITROUS_NFSE_SIMULADO: "1"
+          NITROUS_FISCAL_EMISSOR: simulado
+          NITROUS_BANCOS_API_SIMULADO: "1"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: navegador
+        # Mesmo plano B do xmllint: se o espelho da Azure falhar, as dependências vêm do servidor oficial do Ubuntu.
+        run: |
+          pnpm --filter @nitrous/e2e exec playwright install --with-deps chromium || {
+            echo "Espelho da Azure falhou; usando archive.ubuntu.com"
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            pnpm --filter @nitrous/e2e exec playwright install --with-deps chromium
+          }
+      - name: API no ar
+        run: for i in $(seq 1 60); do curl -sf http://localhost:8080/readyz && exit 0; sleep 2; done; docker compose -f deploy/compose.dev.yml logs api; exit 1
+      - name: testes
+        run: pnpm --filter @nitrous/e2e exec playwright test
+        env:
+          CI: "true"
+      - name: relatório (quando falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
+
+  imagem:
+    name: Imagens de produção (só build, sem publicar)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: API + web (deploy/Dockerfile)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          push: false
+          load: true
+          tags: nitrous-prod:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: A imagem sobe e responde (xmllint, web e healthcheck)
+        run: |
+          set -e
+          docker run --rm --entrypoint xmllint nitrous-prod:ci --version
+          docker run --rm --entrypoint ls nitrous-prod:ci /srv/web/index.html
+          # A API recusa subir em produção com configuração de desenvolvimento: é o comportamento esperado.
+          if docker run --rm nitrous-prod:ci 2>&1 | grep -q "configuração inválida:"; then echo "validação de produção ativa"; else echo "a imagem deveria recusar a configuração padrão em produção"; exit 1; fi
+      - name: Postgres + WAL-G (deploy/postgres)
+        uses: docker/build-push-action@v6
+        with:
+          context: deploy/postgres
+          push: false
+          load: true
+          tags: nitrous-postgres:ci
+      - name: WAL-G presente
+        run: docker run --rm --entrypoint wal-g nitrous-postgres:ci --version
+
+  seguranca:
+    name: Segurança (Trivy e Gitleaks; SEG-02)
+    # Mesma checagem do scripts/ci-local.sh (etapa "segurança"). Riscos aceitos: .trivyignore.yaml e .gitleaks.toml.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Trivy (dependências e Dockerfiles), Gitleaks (segredos)
+        run: bash scripts/seguranca.sh tudo
+      - name: Trivy na imagem de produção
+        run: |
+          docker build -f deploy/Dockerfile -t nitrous-ci-seg:ci .
+          bash scripts/seguranca.sh imagem nitrous-ci-seg:ci
