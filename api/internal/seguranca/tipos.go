@@ -1,0 +1,128 @@
+// Package seguranca (S-09) avisa quem administra a empresa quando alguém tenta invadir ou muda algo sensível: força
+// bruta no login, aparelho novo de administrador, mudanças de permissão e de acesso e varredura de rotas. O alerta nasce na
+// transação do fato (ou, nos sensores de login e de rotas, em segundo plano), vira o evento «seguranca.alerta» e sai pelo
+// sino e pelo e-mail da empresa. Nunca leva senha, token ou chave; o IP guardado e enviado é mascarado.
+package seguranca
+
+import (
+	"net/netip"
+	"strings"
+	"time"
+)
+
+// Tipos de alerta (o nome é o contrato com a tela e com o MCP: só se acrescenta).
+const (
+	LoginForcaBruta           = "login_forca_bruta"
+	LoginBloqueado            = "login_bloqueado"
+	LoginAparelhoNovo         = "login_aparelho_novo"
+	PermissaoAlterada         = "permissao_alterada"
+	AdminCriado               = "admin_criado"
+	DuasEtapasDesligada       = "duas_etapas_desligada"
+	DuasEtapasRedefinida      = "duas_etapas_redefinida"
+	CelularAlterado           = "celular_alterado"
+	DuasEtapasCodigoLigada    = "duas_etapas_codigo_ligada"
+	DuasEtapasCodigoDesligada = "duas_etapas_codigo_desligada"
+	ChaveAPICriada            = "chave_api_criada"
+	ConexaoMCPCriada          = "conexao_mcp_criada"
+	RestricaoAcessoMudada     = "restricao_acesso_alterada"
+	VarreduraDeRotas          = "varredura_rotas"
+	ExportacaoPedida          = "exportacao_empresa_pedida"
+	ExportacaoBaixada         = "exportacao_empresa_baixada"
+)
+
+const (
+	SevAlta  = "alta"
+	SevMedia = "media"
+	SevBaixa = "baixa"
+)
+
+// TipoAlertaSeguranca descreve um tipo de alerta: o que a empresa liga ou desliga na tela de segurança.
+type TipoAlertaSeguranca struct {
+	Chave      string `json:"chave"`
+	Nome       string `json:"nome"`
+	Descricao  string `json:"descricao"`
+	Grupo      string `json:"grupo" doc:"Seção da tela de configuração"`
+	Severidade string `json:"severidade" enum:"alta,media,baixa"`
+	// Janela é o tempo em que o mesmo fato gera um alerta só.
+	Janela time.Duration `json:"-"`
+}
+
+var tipos = []TipoAlertaSeguranca{
+	{LoginForcaBruta, "Tentativas de senha errada", "Várias senhas erradas para a mesma conta ou vindas da mesma rede", "Entrada", SevAlta, 15 * time.Minute},
+	{LoginBloqueado, "Entrada bloqueada por excesso de tentativas", "O limite de tentativas travou o login de uma conta", "Entrada", SevAlta, 15 * time.Minute},
+	{LoginAparelhoNovo, "Administrador entrou de um aparelho novo", "Rede ou navegador que a pessoa nunca tinha usado", "Entrada", SevMedia, time.Minute},
+	{PermissaoAlterada, "Permissões de um grupo alteradas", "Mudança das permissões de um grupo de acesso", "Acessos", SevAlta, 5 * time.Minute},
+	{AdminCriado, "Novo administrador", "Usuário criado ou promovido a um grupo que administra o sistema", "Acessos", SevAlta, 5 * time.Minute},
+	{DuasEtapasDesligada, "Verificação em duas etapas desligada", "Alguém desligou a própria verificação", "Acessos", SevAlta, 5 * time.Minute},
+	{DuasEtapasRedefinida, "Verificação em duas etapas redefinida", "Um administrador zerou a verificação de outra pessoa", "Acessos", SevAlta, 5 * time.Minute},
+	{CelularAlterado, "Celular de uma conta alterado", "Alguém cadastrou, trocou ou removeu o celular usado para receber códigos por WhatsApp", "Acessos", SevAlta, 5 * time.Minute},
+	{DuasEtapasCodigoLigada, "Código por WhatsApp ligado como segundo fator", "Alguém passou a receber o código da verificação em duas etapas por WhatsApp", "Acessos", SevMedia, 5 * time.Minute},
+	{DuasEtapasCodigoDesligada, "Código por WhatsApp desligado", "Alguém deixou de receber o código da verificação em duas etapas por WhatsApp", "Acessos", SevAlta, 5 * time.Minute},
+	{ChaveAPICriada, "Chave de API criada", "Nova chave de acesso para agentes de IA (MCP)", "Acessos", SevMedia, time.Minute},
+	{ConexaoMCPCriada, "Aplicativo conectado ao MCP", "Um aplicativo recebeu acesso à empresa pelo login do MCP", "Acessos", SevMedia, time.Minute},
+	{RestricaoAcessoMudada, "Restrição de IP ou de horário alterada", "Mudança da lista de IPs ou do horário de acesso de um funcionário", "Acessos", SevMedia, 5 * time.Minute},
+	{ExportacaoPedida, "Exportação dos dados da empresa pedida", "Um administrador pediu o ZIP com todos os dados da empresa", "Acessos", SevAlta, time.Minute},
+	{ExportacaoBaixada, "Exportação dos dados da empresa baixada", "Um administrador baixou o ZIP com todos os dados da empresa", "Acessos", SevAlta, time.Minute},
+	{VarreduraDeRotas, "Muitos acessos negados de um mesmo IP", "Dezenas de respostas 401 (sem login válido) numa hora, típico de varredura", "Rotas", SevMedia, time.Hour},
+}
+
+// Tipos devolve o catálogo na ordem da tela.
+func Tipos() []TipoAlertaSeguranca { return append([]TipoAlertaSeguranca(nil), tipos...) }
+
+func tipoDe(chave string) (TipoAlertaSeguranca, bool) {
+	for _, t := range tipos {
+		if t.Chave == chave {
+			return t, true
+		}
+	}
+	return TipoAlertaSeguranca{}, false
+}
+
+// redeDe devolve a rede do IP que identifica o aparelho: /24 no IPv4 e /48 no IPv6 (o IP de casa muda dentro dela).
+func redeDe(ip string) string {
+	a, err := netip.ParseAddr(strings.TrimSpace(ip))
+	if err != nil {
+		return ""
+	}
+	a = a.Unmap()
+	bits := 48
+	if a.Is4() {
+		bits = 24
+	}
+	p, err := a.Prefix(bits)
+	if err != nil {
+		return ""
+	}
+	return p.String()
+}
+
+// ResumirNavegador é o rótulo curto do aparelho para a lista de sessões («Chrome em Android»); vazio quando não há User-Agent.
+func ResumirNavegador(ua string) string {
+	if strings.TrimSpace(ua) == "" {
+		return ""
+	}
+	return familiaNavegador(ua)
+}
+
+// familiaNavegador resume o User-Agent em «Chrome em Windows»: o texto inteiro muda a cada versão e não deve ser guardado.
+func familiaNavegador(ua string) string {
+	l := strings.ToLower(ua)
+	nav := "Navegador"
+	for _, n := range []struct{ marca, nome string }{{"edg/", "Edge"}, {"opr/", "Opera"}, {"firefox/", "Firefox"}, {"chrome/", "Chrome"}, {"crios/", "Chrome"}, {"safari/", "Safari"}} {
+		if strings.Contains(l, n.marca) {
+			nav = n.nome
+			break
+		}
+	}
+	so := ""
+	for _, n := range []struct{ marca, nome string }{{"android", "Android"}, {"iphone", "iOS"}, {"ipad", "iOS"}, {"windows", "Windows"}, {"mac os", "macOS"}, {"linux", "Linux"}} {
+		if strings.Contains(l, n.marca) {
+			so = n.nome
+			break
+		}
+	}
+	if so == "" {
+		return nav
+	}
+	return nav + " em " + so
+}

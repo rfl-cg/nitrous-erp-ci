@@ -1,0 +1,174 @@
+import { expect, test, type Page, type Route, type TestInfo } from "@playwright/test";
+import { empresaPorApi } from "./helpers/api-empresa";
+import { API_BASE as base } from "./helpers/ambiente";
+import { sqlNoBanco } from "./helpers/banco";
+import { entrar } from "./helpers/empresa";
+import { aplicarTema, semRolagemLateral, TEMAS } from "./helpers/layout";
+import { perfil } from "./helpers/perfil";
+
+// PERM-17: campos sensíveis na tela. Roda no computador e em todos os perfis de toque (o nome acesso-campos entra na seleção `toque`).
+//
+// Com E2E_DB (pilha própria) o módulo «clientes» vai para «ativo» e quem mascara é o servidor. Sem banco, a resposta mascarada é montada por
+// page.route e o spec confere o lado do navegador (o que aparece, o «Mostrar» e o que o salvar manda de volta). O lado do servidor (modos,
+// máscara, gravação, revelar com registro, planilhas e MCP) é o do TestAcessoPERM17 e do TestAcessoVarreduraCampos, em Go.
+
+const CPF = "529.982.247-25";
+const CPF_MASCARA = "•••.982.247-••";
+const RUA = "Rua das Flores";
+
+const cliente = {
+  tipo_pessoa: "PF",
+  ativo: true,
+  nome: "Cliente Campos E2E",
+  documento: "52998224725",
+  email: "campos.cliente@nitrous.test",
+  celular: "(71) 98888-1234",
+  limite_credito: "1500.00",
+  enderecos: [{ principal: true, cep: "40000-000", logradouro: RUA, numero: "77", cidade: "Salvador", uf: "BA" }],
+  contatos: [{ nome: "Recado", valor: "(71) 97777-4321" }],
+};
+
+/** A resposta que o servidor daria com pessoal e contato em «revelar» e crédito em «ocultar». */
+function mascarar(c: Record<string, any>) {
+  const { limite_credito: _l, ...resto } = c;
+  return {
+    ...resto,
+    documento: CPF_MASCARA,
+    documento_formatado: CPF_MASCARA,
+    email: "c•••@nitrous.test",
+    celular: "(71) •••••-1234",
+    enderecos: c.enderecos.map((e: object) => ({ ...e, cep: "••••", logradouro: "••••", numero: "••••" })),
+    contatos: c.contatos.map((e: object) => ({ ...e, valor: "(71) •••••-4321" })),
+    situacao: "",
+    limite_em_uso: "",
+    em_aberto: "",
+    limite_comprometido: "",
+    campos_ocultos: ["credito"],
+    campos_revelaveis: ["contato", "pessoal"],
+  };
+}
+
+async function simular(page: Page, id: string, original: Record<string, any>) {
+  const visto: { corpo?: Record<string, any>; revelados: string[] } = { revelados: [] };
+  await page.route(`**/v1/clientes/${id}`, async (route: Route) => {
+    if (route.request().method() === "PUT") visto.corpo = route.request().postDataJSON();
+    // o PUT não segue para o servidor: a pilha em compat gravaria a máscara que só o spec montou
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(mascarar(original)) });
+  });
+  await page.route("**/v1/acesso/revelar", async (route: Route) => {
+    const { campo } = route.request().postDataJSON() as { campo: string };
+    visto.revelados.push(campo);
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ campo, valor: campo === "documento" ? "52998224725" : RUA }) });
+  });
+  return visto;
+}
+
+async function conferirLarguras(page: Page, info: TestInfo, nome: string) {
+  const inicial = page.viewportSize()!;
+  for (const tema of TEMAS) {
+    await aplicarTema(page, tema);
+    for (const largura of perfil(info).larguras) {
+      await page.setViewportSize({ width: largura, height: inicial.height });
+      await semRolagemLateral(page, { referencia: "janela", repetir: true, mensagem: `rolagem lateral em ${nome} (${largura}, ${tema})` });
+      await info.attach(`${nome}-${largura}-${tema}`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+    }
+    await page.screenshot({ path: info.outputPath(`${nome}-${tema}.png`), fullPage: true });
+  }
+  await page.setViewportSize(inicial);
+  await aplicarTema(page, "light");
+}
+
+test("aba «Campos»: o modo por classe é salvo e volta ao reabrir", async ({ page, request }, info) => {
+  expect.soft(false, "captura temporaria").toBe(true);
+  const api = await empresaPorApi(request, { prefixo: "campos-aba", empresa: "Campos E2E", nome: "Dono Campos", base }, info);
+  await entrar(page, api.email, { exato: true, titulo: "Dono" });
+
+  await page.goto("/configuracoes/grupos");
+  await page.getByRole("tab", { name: "Campos" }).click();
+  const editor = page.getByTestId("cmp-editor");
+  await expect(editor).toContainText("Nenhum módulo usa o controle novo ainda");
+  // valor em dinheiro não se mascara: só herdar, ver ou ocultar
+  await expect(page.getByTestId("cmp-modo-custo").locator("option")).toHaveText(["Herdar", "Ver", "Oculto"]);
+  await page.getByTestId("cmp-modo-pessoal").selectOption("revelar");
+  await page.getByTestId("cmp-modo-contato").selectOption("mascarar");
+  await page.getByTestId("cmp-salvar").click();
+  await expect(page.getByText("Campos salvos.")).toBeVisible();
+  const gravado = await api.get("/acesso/campos?sujeito_tipo=empresa");
+  expect(gravado.campos).toEqual([
+    { classe: "contato", modo: "mascarar" },
+    { classe: "pessoal", modo: "revelar" },
+  ]);
+
+  await page.reload();
+  await page.getByRole("tab", { name: "Campos" }).click();
+  await expect(page.getByTestId("cmp-modo-pessoal")).toHaveValue("revelar");
+  await expect(page.getByTestId("cmp-modo-comissao")).toHaveValue("");
+  await conferirLarguras(page, info, "01-aba-campos");
+});
+
+test("cadastro protegido: CPF mascarado, «Mostrar», campo oculto e salvar sem mandar o que não se vê", async ({ page, request }, info) => {
+  expect.soft(false, "captura temporaria").toBe(true);
+  const api = await empresaPorApi(request, { prefixo: "campos-ficha", empresa: "Campos Ficha E2E", nome: "Dono Ficha", base }, info);
+  const criado = await api.post("/clientes", cliente);
+  const original = await api.get(`/clientes/${criado.id}`);
+  await entrar(page, api.email, { exato: true, titulo: "Dono" });
+
+  const real = sqlNoBanco(`UPDATE acesso_config SET modo = '{"clientes":"ativo"}'::jsonb WHERE tenant_id = (SELECT tenant_id FROM users WHERE email = '${api.email}')`);
+  if (real)
+    await api.put("/acesso/campos", {
+      sujeito_tipo: "empresa",
+      campos: [
+        { classe: "pessoal", modo: "revelar" },
+        { classe: "contato", modo: "revelar" },
+        { classe: "credito", modo: "ocultar" },
+      ],
+    });
+  const visto = real ? null : await simular(page, criado.id, original);
+
+  await page.goto(`/cadastros/clientes/${criado.id}`);
+  await expect(page.getByTestId("valor-documento")).toHaveText(CPF_MASCARA);
+  await expect(page.getByText(CPF)).toHaveCount(0);
+  await expect(page.getByText(RUA)).toHaveCount(0);
+  await expect(page.getByText("Oculto para você").first()).toBeVisible();
+  // o foco no botão não pode deslocar o cartão da ficha (senão o clique se perde)
+  const cartao = page.locator(".ficha-card");
+  const topo = (await cartao.boundingBox())!.y;
+  await page.getByTestId("mostrar-documento").focus();
+  expect((await cartao.boundingBox())!.y).toBeCloseTo(topo, 0);
+  await page.getByTestId("mostrar-documento").click();
+  await expect(page.getByTestId("valor-documento")).toHaveText(CPF);
+  if (visto) expect(visto.revelados).toEqual(["documento"]);
+  await conferirLarguras(page, info, "02-ficha");
+
+  await page.goto(`/cadastros/clientes/${criado.id}/editar`);
+  await expect(page.getByTestId("valor-documento")).toHaveText(CPF_MASCARA);
+  await expect(page.getByTestId("oculto-limite_credito")).toBeDisabled();
+  await expect(page.getByTestId("alterar-celular")).toBeVisible();
+  await expect(page.getByTestId("alterar-contatos.0.valor")).toBeVisible();
+  await page.getByTestId("mostrar-enderecos.0.logradouro").click();
+  await expect(page.getByTestId("valor-enderecos.0.logradouro")).toHaveText(RUA);
+  await conferirLarguras(page, info, "03-formulario");
+  await page.getByTestId("nome").fill("Cliente Campos Editado");
+  await page.getByTestId("salvar").click();
+  await expect(page).toHaveURL(new RegExp(`/cadastros/clientes/${criado.id}$`));
+
+  if (visto) {
+    const corpo = visto.corpo!;
+    expect(corpo.nome).toBe("Cliente Campos Editado");
+    expect(corpo.documento).toBe(CPF_MASCARA); // o mostrado não entra no formulário: volta a máscara e o servidor mantém o gravado
+    expect(corpo.enderecos[0].id).toBeTruthy(); // é pelo id que o servidor mantém a linha
+    expect(corpo.contatos[0].id).toBeTruthy();
+    expect(corpo).not.toHaveProperty("campos_ocultos");
+    expect(corpo).not.toHaveProperty("campos_revelaveis");
+    expect(corpo).not.toHaveProperty("limite_credito");
+  } else {
+    sqlNoBanco(`UPDATE acesso_config SET modo = '{}'::jsonb WHERE tenant_id = (SELECT tenant_id FROM users WHERE email = '${api.email}')`);
+    const depois = await api.get(`/clientes/${criado.id}`);
+    expect(depois.nome).toBe("Cliente Campos Editado");
+    expect(depois.documento_formatado).toBe(CPF);
+    expect(depois.celular).toBe(original.celular);
+    expect(depois.limite_credito).toBe(original.limite_credito);
+    expect(depois.enderecos[0].logradouro).toBe(RUA);
+    expect(depois.contatos[0].valor).toBe(original.contatos[0].valor);
+  }
+});
