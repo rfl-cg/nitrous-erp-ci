@@ -1,0 +1,140 @@
+import { expect, test } from "@playwright/test";
+import { verificaAbasRolaveis, verificaLayout, verificaNaTela, aplicarTema } from "./helpers/layout";
+import { cadastrarEmpresa, emailUnico, apiLogada } from "./helpers/empresa";
+import { perfil } from "./helpers/perfil";
+import { TEMPO } from "./helpers/tempos";
+
+test("cadastros e itens: listas em cartões, lote, formulários e auxiliares nos quatro perfis", async ({ page }, info) => {
+  test.setTimeout(TEMPO.fluxoMuitoLongo);
+  const touch = perfil(info).toque;
+  const celular = perfil(info).celular;
+  const minimo = 44; // a medição só roda no toque: no computador há animações infinitas que travam o `getAnimations`
+  const email = emailUnico("m10", info);
+  await cadastrarEmpresa(page, "Cadastros M10", email, { nome: "Admin M10" });
+  const { cabecalho: headers, post } = await apiLogada(page.request, email);
+  await post("/clientes", { tipo_pessoa: "PF", nome: "Cliente M10" });
+  await post("/clientes", { tipo_pessoa: "PF", nome: "Cliente M10 B" });
+  const fornecedorM10 = await post("/fornecedores", { tipo_pessoa: "PJ", nome: "Fornecedor M10" });
+  await post("/transportadoras", { tipo_pessoa: "PJ", nome: "Transportadora M10" });
+  const lojas = await (await page.request.get("/v1/lojas", { headers })).json();
+  const produtoM10 = await post("/produtos", {
+    nome: "Produto M10",
+    custo: "10,00",
+    lojas: [{ loja_id: lojas[0].id, atual: "8" }],
+    fornecedores: [{ fornecedor_id: fornecedorM10.id, codigo_no_fornecedor: "FORN-M10-000123" }],
+  });
+  await post("/servicos", { nome: "Servico M10", lojas: [{ loja_id: lojas[0].id }] });
+
+  const telas: [string, string][] = [
+    ["/cadastros/clientes", "Cliente M10"],
+    ["/cadastros/fornecedores", "Fornecedor M10"],
+    ["/cadastros/transportadoras", "Transportadora M10"],
+    ["/itens/produtos", "Produto M10"],
+    ["/itens/servicos", "Servico M10"],
+  ];
+  for (const [rota, nome] of telas) {
+    await page.goto(rota);
+    await expect(page.getByText(nome, { exact: true }).first()).toBeVisible();
+    if (celular) await expect(page.locator(".lista-cartao").first()).toBeVisible();
+    if (touch) await verificaLayout(page, { minimo, navegacao: ".top, .gv, .lista-cartao .row-act .icon-btn, .lista-cartao input" });
+    for (const theme of ["light", "dark"]) {
+      await aplicarTema(page, theme);
+      await page.screenshot({ path: info.outputPath(`${rota.replaceAll("/", "-")}-${theme}.png`), fullPage: true });
+    }
+  }
+
+  // lote por toque nos cartões (celular) ou na barra de sempre (computador e tablet)
+  await page.goto("/cadastros/clientes");
+  if (celular) {
+    // M-09: no celular o "Mais" do cabeçalho mostra as ações secundárias e o "Importar" aparece na barra
+    await page.getByRole("button", { name: "Mais", exact: true }).click();
+    await expect(page.getByText("Exportar Excel (.xlsx)", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Importar", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Selecionar", exact: true }).click();
+    await page.locator(".lista-cartao").first().getByRole("checkbox").check();
+    const barra = page.getByRole("toolbar", { name: "Ações em lote" });
+    await expect(barra).toBeVisible();
+    if (touch) await verificaLayout(page, { minimo, navegacao: ".top, .gv, .lote-cartoes .btn" });
+    await barra.getByTestId("lote-acoes").click();
+    await expect(page.getByRole("button", { name: "Inativar", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+  } else {
+    await expect(page.locator("tbody tr")).toHaveCount(2);
+    const primeiraLinha = page.locator("tbody tr").first().getByRole("checkbox");
+    await expect(primeiraLinha).toBeEnabled();
+    await primeiraLinha.check();
+    await expect(page).toHaveURL(/\/cadastros\/clientes$/);
+    await expect(primeiraLinha).toBeChecked();
+    await expect(page.getByRole("toolbar", { name: "Ações em massa" })).toContainText("1 selecionado");
+  }
+
+  // M-09: produtos no celular mostram "Ajustar preços em massa" no "Mais" do cabeçalho
+  if (celular) {
+    await page.goto("/itens/produtos");
+    await page.getByRole("button", { name: "Mais", exact: true }).click();
+    await expect(page.getByText("Ajustar preços em massa", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+  }
+
+  // G-01: etiquetas em cartões no celular, com valor e estoque à vista; abas do módulo com aviso de rolagem
+  await page.goto("/itens/etiquetas");
+  await expect(page.getByText("Produto M10").first()).toBeVisible();
+  if (celular) {
+    await expect(page.locator(".lista-cartao").first()).toBeVisible();
+    for (const rotulo of ["Valor", "Estoque"]) await verificaNaTela(page.locator(".lista-cartao .cartao-campo", { hasText: rotulo }).first(), `${rotulo} da etiqueta`);
+  } else if (touch) await verificaNaTela(page.getByRole("columnheader", { name: "Valor" }), "Valor da etiqueta");
+  if (touch) await verificaAbasRolaveis(page);
+
+  // G-01: tabelas de preço e de estoque por loja do produto mostram o valor no celular
+  if (celular) {
+    await page.goto(`/itens/produtos/${produtoM10.id}/editar`);
+    await expect(page.getByTestId("custo-final")).toBeVisible();
+    await verificaNaTela(page.locator('table.precos td[data-label="Preço de venda"] input').first(), "Preço de venda");
+    await verificaNaTela(page.locator('td[data-label="Mínimo"] input').first(), "Estoque mínimo");
+  }
+
+  // formulário de produto: uma coluna no celular, sem rolagem lateral
+  // G-08: cada seção da ficha do produto (novo e editar) cabe na tela, sem rolagem lateral
+  for (const rota of ["/itens/produtos/novo", `/itens/produtos/${produtoM10.id}/editar`]) {
+    await page.goto(rota);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (touch) {
+      const secoes = await page.locator(".form-nav a").evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+      expect(secoes.length).toBeGreaterThan(5);
+      for (const secao of secoes) {
+        await page.locator(`.form-nav a[href="${secao}"]`).click();
+        await expect(page.locator(secao)).toBeInViewport({ ratio: 0.01 });
+        await verificaLayout(page, { minimo, formularios: touch });
+        if (secao === "#s-forn" && rota.endsWith("/editar")) {
+          // G-08: a linha do fornecedor (com o código) cabe no cartão, sem rolagem lateral
+          const linha = page.locator(".lista-fornecedores li").first();
+          await expect(linha).toBeVisible();
+          const codigo = page.getByLabel("Código no fornecedor").first();
+          const cartao = await page.locator(secao).boundingBox();
+          const caixa = await codigo.boundingBox();
+          expect(cartao && caixa).toBeTruthy();
+          expect(caixa!.x + caixa!.width).toBeLessThanOrEqual(cartao!.x + cartao!.width);
+          expect(await linha.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+          // tablet: o botão de remover (44 px) não passa da borda direita da linha do fornecedor
+          if (!celular) {
+            const remover = await linha.getByRole("button", { name: "Remover fornecedor" }).boundingBox();
+            const caixaLinha = await linha.boundingBox();
+            expect(remover && caixaLinha).toBeTruthy();
+            expect(remover!.x + remover!.width).toBeLessThanOrEqual(caixaLinha!.x + caixaLinha!.width + 0.5);
+          }
+        }
+      }
+    }
+    if (touch) expect(await page.evaluate(() => innerWidth)).toBe(info.project.use.viewport!.width);
+  }
+  await page.goto("/cadastros/funcionarios");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (touch) await verificaLayout(page, { minimo });
+
+  for (const rota of ["/cadastros/auxiliares", "/itens/auxiliares"]) {
+    await page.goto(rota);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (touch) await verificaLayout(page, { minimo });
+  }
+});

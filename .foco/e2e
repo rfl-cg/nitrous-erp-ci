@@ -1,0 +1,1 @@
+tests/mobile-boleto-email.spec.ts tests/mobile-campo-entregas.spec.ts tests/mobile-campo-rota.spec.ts tests/mobile-entregas-acompanhamento.spec.ts tests/mobile-entregas-separacao.spec.ts tests/mobile-fiscal.spec.ts tests/mobile-imprimir-compartilhar.spec.ts tests/mobile-precos-concorrentes.spec.ts tests/mobile-recibo-fatura.spec.ts tests/mobile-sair-sem-salvar.spec.ts
