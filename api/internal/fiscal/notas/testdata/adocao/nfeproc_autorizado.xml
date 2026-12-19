@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe29250111222333000181550010000001231123456785" versao="4.00">
+      <ide>
+        <cUF>29</cUF>
+        <cNF>12345678</cNF>
+        <natOp>Venda de mercadoria</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>123</nNF>
+        <dhEmi>2025-01-15T10:00:00-03:00</dhEmi>
+        <dhSaiEnt>2025-01-15T11:30:00-03:00</dhSaiEnt>
+        <tpNF>1</tpNF>
+        <tpEmis>1</tpEmis>
+        <cDV>5</cDV>
+        <tpAmb>2</tpAmb>
+        <finNFe>1</finNFe>
+      </ide>
+      <emit>
+        <CNPJ>11222333000181</CNPJ>
+        <xNome>Loja de Teste Ltda</xNome>
+      </emit>
+      <det nItem="1">
+        <prod>
+          <cProd>P1</cProd>
+          <xProd>Produto de teste um</xProd>
+          <vProd>10.00</vProd>
+        </prod>
+      </det>
+      <det nItem="2">
+        <prod>
+          <cProd>P2</cProd>
+          <xProd>Produto de teste dois</xProd>
+          <vProd>10.00</vProd>
+        </prod>
+      </det>
+      <total>
+        <ICMSTot>
+          <vNF>20.00</vNF>
+        </ICMSTot>
+      </total>
+      <infRespTec>
+        <CNPJ>99888777000166</CNPJ>
+        <xContato>Contato de teste</xContato>
+        <email>contato@nitrous.test</email>
+      </infRespTec>
+    </infNFe>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>2</tpAmb>
+      <verAplic>TESTE_1.0</verAplic>
+      <chNFe>29250111222333000181550010000001231123456785</chNFe>
+      <dhRecbto>2025-01-15T10:00:05-03:00</dhRecbto>
+      <nProt>129250000000001</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>
