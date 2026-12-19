@@ -1,0 +1,1 @@
+tests/mobile-cadastros-itens.spec.ts tests/mobile-vendas.spec.ts tests/mobile-condicoes-pagamento.spec.ts tests/mobile-cobranca.spec.ts tests/mobile-lx02-sobra.spec.ts tests/mobile-promocoes.spec.ts tests/mobile-versao-auxiliares.spec.ts tests/itens.spec.ts
