@@ -1,0 +1,1 @@
+tests/vendas.spec.ts tests/itens.spec.ts tests/mobile-vendas.spec.ts tests/mobile-vendas-lista-rica.spec.ts tests/mobile-a11y-ordenar-coluna.spec.ts
