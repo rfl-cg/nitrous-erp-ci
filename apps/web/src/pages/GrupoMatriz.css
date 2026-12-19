@@ -1,0 +1,35 @@
+/* Tipo do grupo e matriz tri-estado (PERM-22). Segmentado reaproveitado de GrupoAlcance.css; só tokens, sem animação de layout. */
+.grupo-tipo, .grupo-matriz { margin-block: 16px; display: grid; gap: 8px; }
+.grupo-tipo h3, .grupo-matriz h3, .grupo-tipo p, .grupo-matriz p { margin: 0; }
+.matriz-modulo { border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; background: var(--surface); }
+.matriz-modulo > summary { cursor: pointer; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 0; list-style: none; }
+.matriz-modulo > summary::-webkit-details-marker { display: none; }
+.matriz-modulo > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.matriz-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.matriz-nome { display: grid; gap: 2px; min-width: 0; }
+.matriz-nome small { overflow-wrap: anywhere; }
+.tri button.tri-nega[aria-pressed="true"] { color: var(--danger, #b42318); }
+.tri button.tri-concede[aria-pressed="true"] { color: var(--success, #067647); }
+.tri button.tri-liga[aria-pressed="true"] { color: var(--success, #067647); }
+.tri button.tri-desliga[aria-pressed="true"] { color: var(--danger, #b42318); }
+.tri button:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 700px) {
+  .matriz-linha { grid-template-columns: minmax(0, 1fr); }
+}
+/* aba «Pessoas» */
+.acesso-pessoas { display: grid; gap: 12px; }
+.ap-bloco { display: grid; gap: 8px; margin-block: 12px; }
+.ap-bloco h3, .ap-bloco h4, .ap-bloco p { margin: 0; }
+.ap-linha { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) minmax(0, 2fr) auto; gap: 8px; align-items: end; padding: 8px 0; border-top: 1px solid var(--border); }
+.ap-linha.ajuste { grid-template-columns: minmax(0, 2fr) auto minmax(0, 2fr) auto; }
+.ap-efetiva-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--border); align-items: center; }
+.ap-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
+.ap-chip.ok { color: var(--success, #067647); }
+.ap-chip.no { color: var(--danger, #b42318); }
+@media (pointer: coarse) {
+  .matriz-modulo > summary { min-height: 44px; }
+  .ap-linha .btn, .acesso-pessoas .btn { min-height: 44px; }
+}
+@media (max-width: 900px) {
+  .ap-linha, .ap-linha.ajuste { grid-template-columns: minmax(0, 1fr); }
+}
