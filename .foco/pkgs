@@ -1,0 +1,1 @@
+./internal/platform/db ./internal/agenda ./internal/cadastros ./internal/financeiro ./internal/itens ./internal/migracao ./internal/platform/sincronia
