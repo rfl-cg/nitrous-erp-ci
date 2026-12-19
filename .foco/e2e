@@ -1,0 +1,1 @@
+tests/mobile-campo-rascunhos.spec.ts tests/mobile-camadas.spec.ts tests/mobile-canais-magalu.spec.ts --repeat-each=2
