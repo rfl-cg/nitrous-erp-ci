@@ -1,0 +1,1 @@
+-cpu=1,4 -count=20 ./internal/platform/jobs/
