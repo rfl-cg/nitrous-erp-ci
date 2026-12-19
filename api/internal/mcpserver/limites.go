@@ -1,0 +1,26 @@
+package mcpserver
+
+import (
+	"context"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"nitrous/api/internal/iam"
+)
+
+type MeusLimitesIn struct {
+	LojaID string `json:"loja_id,omitempty" jsonschema:"id (uuid) da loja em que a pessoa trabalha: com ela valem o padrão e o teto da loja. Vazio = sem loja"`
+}
+
+// addLimites (PERM-08): o agente só lê os limites de valor de quem o conectou (o que vale, o que foi configurado e a origem de cada número).
+// Mudar limite de alguém é decisão do dono pela tela de grupos: o agente não se dá um limite maior (permissoes-v2 §21 e §23).
+func addLimites(b *builder, d Deps) {
+	def(b, &mcp.Tool{Name: "meus_limites", Description: "Mostra os limites de valor de quem conectou o agente (a pessoa logada, ou o dono da chave de API): desconto no pedido, alçada de compra, de pagamento e de venda. Cada limite traz o valor livre, o teto, de onde vem (pessoa, grupo, loja, empresa), o que vale hoje pela regra atual e se a configuração nova já vale (módulo ativo). Só leitura; não exige permissão.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in MeusLimitesIn) (iam.AcessoLimitesEfetivos, error) {
+			loja, err := uidPonteiro(in.LojaID, "loja_id")
+			if err != nil {
+				return iam.AcessoLimitesEfetivos{}, err
+			}
+			return d.IAM.MeusLimites(ctx, loja)
+		})
+}
