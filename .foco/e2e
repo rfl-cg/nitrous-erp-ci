@@ -1,0 +1,1 @@
+tests/mobile-cadastro-etapas.spec.ts tests/mobile-empresa-dados.spec.ts tests/mobile-funcionario-etapas.spec.ts tests/mobile-alcada.spec.ts tests/mobile-trocar-empresa.spec.ts tests/mobile-tabelas-cartoes.spec.ts tests/nfse.spec.ts

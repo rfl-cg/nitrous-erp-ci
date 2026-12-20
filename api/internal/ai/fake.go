@@ -1,0 +1,104 @@
+package ai
+
+import (
+	"context"
+	"encoding/json"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+var reQtdTermo = regexp.MustCompile(`(\d+)\s+([\p{L}][\p{L} ]*)`)
+
+// Fake é o provedor falso dos testes de ponta a ponta (NITROUS_AI_FAKE=true, nunca em produção): responde por regras fixas, sem rede
+// e sem custo, no lugar da DeepSeek. «cadastre o cliente chamado X» vira uma proposta de criar_cliente; qualquer outra frase vira texto.
+// ID vazio responde como a DeepSeek; «anthropic» responde como a Anthropic (IA-V2-11: o E2E e os testes exercitam as duas escolhas do servidor sem rede).
+type Fake struct{ ID string }
+
+func (f Fake) Name() string {
+	if f.ID == ProvedorAnthropic {
+		return ProvedorAnthropic
+	}
+	return ProvedorDeepSeek
+}
+
+func (f Fake) DefaultModel() string {
+	if f.ID == ProvedorAnthropic {
+		return ModeloAnthropicChat
+	}
+	return "deepseek-flash"
+}
+
+func (f Fake) Chat(_ context.Context, req Request) (Response, error) {
+	r := Response{Model: f.DefaultModel(), Usage: Usage{InputTokens: 120, OutputTokens: 20}}
+	// IA-V2-02: numa conversa que continua, parte da entrada «vem do cache», como nos provedores de verdade.
+	if slices.ContainsFunc(req.Messages, func(m Message) bool { return m.Role == Assistant }) {
+		r.Usage.CachedTokens = 60
+	}
+	if n := len(req.Messages); n > 0 && req.Messages[n-1].Role == ToolRole {
+		r.Text = "Deixei a proposta pronta: confira o cartão e confirme se estiver certo."
+		return r, nil
+	}
+	var ultima string
+	for i := len(req.Messages) - 1; i >= 0; i-- {
+		if req.Messages[i].Role == User {
+			ultima = req.Messages[i].Content
+			break
+		}
+	}
+	// IA-03: o resumo diário pede um JSON com a abertura, a ordem e uma frase por item; o falso responde sem inventar números.
+	if strings.Contains(req.System, "resumo diário de um ERP") {
+		var e struct {
+			Itens []struct{ Tipo, Titulo string } `json:"itens"`
+		}
+		if i, j := strings.Index(ultima, "{"), strings.LastIndex(ultima, "}"); i >= 0 && j > i {
+			_ = json.Unmarshal([]byte(ultima[i:j+1]), &e)
+		}
+		saida := map[string]any{"intro": "O provedor de teste leu os dados do dia.", "ordem": []string{}, "itens": map[string]string{}}
+		if len(e.Itens) == 0 {
+			saida["intro"] = "Nada pede atenção hoje."
+		}
+		for _, it := range e.Itens {
+			saida["ordem"] = append(saida["ordem"].([]string), it.Tipo)
+			saida["itens"].(map[string]string)[it.Tipo] = "Resumo de teste: " + strings.ToLower(it.Titulo) + "."
+		}
+		b, _ := json.Marshal(saida)
+		r.Text = string(b)
+		return r, nil
+	}
+	baixa := strings.ToLower(ultima)
+	for _, t := range req.Tools {
+		if t.Name == FerramentaRascunhoLancamento { // FIN-02: «paguei 350 de luz da loja 2 ontem» vira campos de texto
+			args, _ := json.Marshal(fakeRascunho(ultima))
+			r.ToolCalls = []ToolCall{{ID: "fake-r", Name: t.Name, Args: args}}
+			return r, nil
+		}
+		if t.Name == "traduzir_comandos" { // CO-01: tradução da fala do vendedor; «me arruma 4 parafusos» → adicionar 4 «parafusos»
+			if m := reQtdTermo.FindStringSubmatch(baixa); m != nil {
+				args, _ := json.Marshal(map[string]any{"comandos": []map[string]any{{"acao": "adicionar", "quantidade": m[1], "termo": strings.TrimSpace(m[2])}}})
+				r.ToolCalls = []ToolCall{{ID: "fake-t", Name: t.Name, Args: args}}
+				return r, nil
+			}
+			args, _ := json.Marshal(map[string]any{"comandos": []any{}})
+			r.ToolCalls = []ToolCall{{ID: "fake-t", Name: t.Name, Args: args}}
+			return r, nil
+		}
+	}
+	if strings.Contains(baixa, "cadastr") && strings.Contains(baixa, "cliente") {
+		nome := "Cliente do Assistente"
+		if i := strings.Index(baixa, "chamado "); i >= 0 {
+			nome = strings.TrimSpace(ultima[i+len("chamado "):])
+		}
+		for _, t := range req.Tools {
+			if t.Name == "propor_criar_cliente" {
+				args, _ := json.Marshal(map[string]any{"tipo_pessoa": "PF", "nome": nome})
+				r.ToolCalls = []ToolCall{{ID: "fake1", Name: t.Name, Args: args}}
+				return r, nil
+			}
+		}
+		r.Text = "Não tenho permissão para propor o cadastro de clientes para você."
+		return r, nil
+	}
+	r.Text = "Entendi o seu pedido, mas neste ambiente de teste só sei cadastrar clientes."
+	return r, nil
+}
