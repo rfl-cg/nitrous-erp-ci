@@ -1,0 +1,143 @@
+import { msgErro } from "../lib/erro";
+import { acaoConflitoDeEdicao } from "../lib/versao-edicao";
+import "./fechamento.css";
+import { ApiError } from "@nitrous/api-client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { brl } from "../lib/format";
+import { api, useCan } from "../lib/session";
+import { Field, Input, Select, Spinner, Switch, useConfirm, useToast } from "../ui/ui";
+import { AvisoAtualizar, ErroApoio, ErroCarregar, estadoDaLista } from "../ui/ErroCarregar";
+import { Head } from "./Configuracoes";
+import { useLojas } from "../lib/listas-apoio";
+import { OQUE } from "../lib/nomes-apoio";
+import { virgula } from "../lib/numeros";
+
+// OE-19 e ALC-02: alçada de compra, de pagamento e de venda. Pequena tela de configuração; a caixa de pedidos para aprovar é a P-01b.
+
+const tipos = [
+  { value: "compra", label: "Compra", texto: "A compra só lança estoque e financeiro depois de aprovada." },
+  { value: "pagamento", label: "Pagamento", texto: "A conta a pagar só é baixada depois de aprovada." },
+  { value: "venda", label: "Venda", texto: "A venda só é concretizada (gerar venda ou situação que lança estoque e financeiro) depois de aprovada. Preencha o valor total, o desconto médio ou os dois." },
+];
+
+export function Alcada() {
+  const toast = useToast();
+  const qc = useQueryClient();
+  const can = useCan();
+  const { confirm, node } = useConfirm();
+  const podeEditar = can("config.alcada");
+  const lojas = useLojas();
+  const [f, setF] = useState({ tipo: "compra", loja_id: "", limite: "", limite_desconto: "", ativo: true });
+  const consulta = useQuery({ refetchOnWindowFocus: !f.limite && !f.limite_desconto && f.ativo, queryKey: ["alcada"], queryFn: () => api.call(api.client.GET("/config/alcada")) });
+  const { data, isPending } = consulta;
+  const [erro, setErro] = useState("");
+
+  async function rodar(fn: () => Promise<unknown>, ok: string) {
+    setErro("");
+    try {
+      await fn();
+      await qc.invalidateQueries({ queryKey: ["alcada"] });
+      await qc.invalidateQueries({ queryKey: ["aprovacao"] });
+      toast(ok);
+    } catch (e) {
+      if (e instanceof ApiError) {
+        const acao = acaoConflitoDeEdicao(e);
+        if (acao) {
+          toast(e.message, "erro", acao);
+          return;
+        }
+      }
+      setErro(msgErro(e, "Não foi possível concluir."));
+    }
+  }
+  const versaoDaRegra = (tipo: string, loja?: string | null) =>
+    data?.find((r) => r.tipo === tipo && (r.loja_id ?? "") === (loja ?? ""))?.atualizado_em ?? "0001-01-01T00:00:00Z";
+  const salvar = () =>
+    rodar(async () => {
+      await api.call(api.client.PUT("/config/alcada", { body: { versao: versaoDaRegra(f.tipo, f.loja_id), tipo: f.tipo as "compra", loja_id: f.loja_id || undefined, limite: f.limite, limite_desconto: f.tipo === "venda" ? f.limite_desconto : undefined, ativo: f.ativo } }));
+      setF({ ...f, limite: "", limite_desconto: "" });
+    }, "Alçada salva.");
+  const alternar = (tipo: string, loja_id: string | null, limite: string, limite_desconto: string, ativo: boolean) =>
+    rodar(() => api.call(api.client.PUT("/config/alcada", { body: { versao: versaoDaRegra(tipo, loja_id), tipo: tipo as "compra", loja_id: loja_id ?? undefined, limite, limite_desconto: limite_desconto || undefined, ativo } })), ativo ? "Alçada ligada." : "Alçada desligada.");
+  const remover = async (id: string) => {
+    if (!(await confirm("Remover a regra?", "Sem regra, o valor deixa de pedir aprovação.", "Remover", true))) return;
+    await rodar(() => api.call(api.client.DELETE("/config/alcada/{id}", { params: { path: { id } } })), "Regra removida.");
+  };
+
+  return (
+    <div className="fechamento" data-testid="alcada">
+      <Head titulo="Alçada de compra, pagamento e venda" />
+      <p className="muted fech-intro">
+        Defina a partir de que valor uma compra, um pagamento ou uma venda (e, na venda, a partir de que desconto médio) precisa da aprovação de quem tem a permissão de aprovar. Sem regra, ou com a regra desligada, nada muda. A regra da loja vale mais que a da empresa toda. Quem pede não aprova o próprio pedido. O limite vale por documento: as parcelas de um mesmo parcelamento contam pelo total, e a baixa vale pelo que sai de fato (com juros, multa e tarifa).
+      </p>
+      {erro && <div className="fech-erro" role="alert">{erro}</div>}
+      {isPending && <Spinner />}
+      <AvisoAtualizar q={consulta} />
+      {estadoDaLista(consulta, false) === "erro" && <ErroCarregar q={consulta} oque="a alçada" />}
+      <ErroApoio consultas={[[lojas, OQUE.lojas]]} />
+      {data && (
+        <>
+          {podeEditar && (
+            <section className="fech-card reveal" aria-label="Nova regra">
+              <div>
+                <b>Definir alçada</b>
+                <small>{tipos.find((t) => t.value === f.tipo)?.texto} O valor vale a partir dele (inclusive).</small>
+              </div>
+              <div className="fech-acoes">
+                <Field label="Tipo">
+                  <Select value={f.tipo} onChange={(e) => setF({ ...f, tipo: e.target.value })} options={tipos.map((t) => ({ value: t.value, label: t.label }))} aria-label="Tipo" />
+                </Field>
+                <Field label="Onde vale">
+                  <Select value={f.loja_id} onChange={(e) => setF({ ...f, loja_id: e.target.value })} options={[{ value: "", label: "Empresa toda" }, ...(lojas.data ?? []).map((l) => ({ value: l.id, label: l.nome }))]} aria-label="Onde vale" />
+                </Field>
+                <Field label={f.tipo === "venda" ? "Valor total (R$)" : "Valor (R$)"} className="fech-min">
+                  <Input inputMode="decimal" value={f.limite} placeholder="5.000,00" onChange={(e) => setF({ ...f, limite: e.target.value })} aria-label="Valor da alçada" />
+                </Field>
+                {f.tipo === "venda" && (
+                  <Field label="Desconto médio (%)" className="fech-min">
+                    <Input inputMode="decimal" value={f.limite_desconto} placeholder="15" onChange={(e) => setF({ ...f, limite_desconto: e.target.value })} aria-label="Desconto médio da alçada" data-testid="alcada-desconto" />
+                  </Field>
+                )}
+                <button className="btn primary" onClick={salvar} disabled={!f.limite.trim() && !(f.tipo === "venda" && f.limite_desconto.trim())} data-testid="salvar-alcada">
+                  Salvar
+                </button>
+              </div>
+            </section>
+          )}
+          {data.length === 0 ? (
+            <p className="muted" data-testid="alcada-vazia">
+              Nenhuma regra: compras, pagamentos e vendas não pedem aprovação.
+            </p>
+          ) : (
+            <ul className="fech-lista">
+              {data.map((r) => (
+                <li key={r.id} className="fech-exc" data-testid="alcada-regra">
+                  <div>
+                    <b>
+                      {tipos.find((t) => t.value === r.tipo)?.label} · {r.loja_nome || "Empresa toda"}
+                    </b>
+                    <small>
+                      {r.limite && `A partir de ${brl(r.limite)}`}
+                      {r.limite && r.limite_desconto && " ou "}
+                      {r.limite_desconto && `${r.limite ? "desconto" : "A partir de desconto"} médio de ${virgula(r.limite_desconto)}%`} · {r.ativo ? "ligada" : "desligada"} · por {r.por_nome || "—"}
+                    </small>
+                  </div>
+                  {podeEditar && (
+                    <div className="fech-acoes">
+                      <Switch checked={r.ativo} onChange={(v) => alternar(r.tipo, r.loja_id, r.limite, r.limite_desconto, v)} label={`Alçada de ${r.tipo} ${r.loja_nome || "da empresa"}`} />
+                      <button className="btn ghost" onClick={() => remover(r.id)}>
+                        Remover
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      {node}
+    </div>
+  );
+}
