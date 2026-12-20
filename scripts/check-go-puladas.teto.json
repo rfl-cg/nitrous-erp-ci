@@ -1,0 +1,17 @@
+{
+  "financeiro/cnab.TestLerRetornoGrandeTerminaRapido": {
+    "max": 1,
+    "motivo": "Arquivo grande: pula só com `go test -short`, que a CI não usa (dado). Condicional: sem pulo na CI.",
+    "condicional": true
+  },
+  "app.TestFiscalValorLiquidoEmissao": {
+    "max": 1,
+    "motivo": "A emissão usa a data real e pula antes da vigência (26/10/2026, relógio). Condicional: depois da data não pula mais.",
+    "condicional": true
+  },
+  "platform/sincronia.TestProximoELerCursorIdaEVolta": {
+    "max": 1,
+    "motivo": "Pula se a máquina não tem tzdata para UTC, America/Sao_Paulo ou Asia/Tokyo (ambiente de dado). Condicional.",
+    "condicional": true
+  }
+}
