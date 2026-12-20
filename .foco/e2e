@@ -1,0 +1,1 @@
+tests/mobile-financeiro.spec.ts tests/mobile-estoque.spec.ts tests/mobile-fiscal.spec.ts tests/mobile-campo-pedido.spec.ts tests/acesso-limite-aprovacao.spec.ts
