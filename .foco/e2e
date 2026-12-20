@@ -1,0 +1,1 @@
+tests/acesso-limite-aprovacao.spec.ts tests/vendas.spec.ts tests/devolucoes.spec.ts tests/estoque.spec.ts tests/financeiro.spec.ts tests/fiscal-emissao.spec.ts tests/acesso-confirmacao.spec.ts
