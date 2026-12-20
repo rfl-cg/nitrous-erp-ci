@@ -1,0 +1,123 @@
+// UX-37/UX-38: rótulos em português das ações do histórico (`audit.List`) das fichas. Um mapa por tela, no mesmo arquivo,
+// para o guarda `scripts/check-rotulos-auditoria.mjs` conferir cada ação que o Go grava contra o que a tela sabe mostrar.
+// Lançamento, pedido (`vendas/Ver.tsx`) e cadastro (`cadastros/PessoaFicha.tsx`) têm o tom próprio de cada tela e dividem o que é igual (anexos).
+
+/** O que a tela mostra quando a ação ainda não tem rótulo: nunca o código técnico (ele vai no `title`, para o suporte). */
+export const ROTULO_ACAO_DESCONHECIDA = "Atualização do sistema";
+
+/** Anexos do cadastro e do lançamento (`cadastros/anexos.go`): a mesma frase nas duas telas. */
+export const ROTULOS_ANEXO: Record<string, string> = {
+  anexo_adicionado: "Anexo adicionado",
+  anexo_removido: "Anexo removido",
+};
+
+/** Ações que o Go grava para o lançamento (`audit.Log(ctx, tx, "lancamento", …)`). Ação nova no Go sem linha aqui reprova no guarda. */
+export const ROTULOS_LANCAMENTO: Record<string, string> = {
+  criado: "Lançamento criado",
+  atualizado: "Dados alterados",
+  baixa: "Baixa registrada",
+  baixa_estornada: "Confirmação cancelada (baixa estornada)",
+  cancelado: "Lançamento cancelado",
+  excluido: "Lançamento excluído",
+  pix_gerado: "Pix gerado",
+  pix_enviado: "Pix enviado por e-mail",
+  boleto_enviado: "Boleto enviado ao cliente",
+  boleto_destino_alterado: "Destinatário do boleto diferente do cadastro",
+  ...ROTULOS_ANEXO,
+  boleto_gerado: "Boleto gerado",
+  conciliado: "Conciliado com o extrato",
+  conciliacao_desfeita: "Conciliação desfeita",
+  envio_enviado: "Documento enviado por e-mail",
+  envio_falhou: "Falha ao enviar o documento por e-mail",
+  mp_link_gerado: "Link de pagamento gerado",
+  mp_link_cancelado: "Link de pagamento cancelado",
+  mp_pago: "Pago pelo link de pagamento",
+  nfse_rascunho: "Rascunho de nota de serviço criado",
+  orcamento_excecao: "Exceção de orçamento autorizada",
+  aprovacao_solicitada: "Aprovação solicitada",
+  aprovacao_aprovada: "Pagamento aprovado",
+  aprovacao_rejeitada: "Pagamento rejeitado",
+  aprovacao_nivel_aprovado: "Nível da aprovação aprovado; segue para o próximo",
+  pix_api_gerado: "Pix gerado pelo banco",
+  pix_api_pago: "Pago pelo Pix (banco)",
+};
+
+/**
+ * Ações que o Go grava para o pedido (`audit.Log(ctx, tx, "pedido", …)` e `aprovacao_<acao>` da venda). A tela escreve «O documento » antes,
+ * então cada frase continua o sujeito («foi assinado pelo cliente»). Os textos que já existiam não mudam.
+ */
+export const ROTULOS_PEDIDO: Record<string, string> = {
+  criado: "foi cadastrado no sistema",
+  atualizado: "foi alterado",
+  situacao_alterada: "teve a situação alterada",
+  link_rastreio: "teve o rastreio de aberturas do link ligado ou desligado",
+  venda_gerada: "virou venda",
+  venda_da_troca: "foi aberta a partir de uma troca (com o vale da devolução)",
+  venda_excluida: "teve a venda excluída (voltou a ser orçamento)",
+  excluido: "foi excluído",
+  agrupado: "foi agrupado em outro documento",
+  limite_liberado: "teve o limite de crédito do cliente liberado pelo gerente",
+  liberacao_gerente: "teve uma liberação do gerente",
+  aprovacao_solicitada: "teve a aprovação solicitada",
+  aprovacao_aprovada: "teve a aprovação aprovada",
+  aprovacao_rejeitada: "teve a aprovação rejeitada",
+  aprovacao_nivel_aprovado: "teve um nível da aprovação aprovado (segue para o próximo)",
+  prazo_liberado: "teve a venda a prazo liberada pelo gerente",
+  limite_consumo: "consumiu o limite de venda da pessoa",
+  assinado: "foi assinado pelo cliente",
+  devolucao_registrada: "teve uma devolução registrada",
+  nota_servico_falhou: "teve a nota de serviço recusada",
+  opcionais_escolhidos: "teve os opcionais escolhidos",
+  opcionais_descartados: "teve os opcionais descartados",
+  motivo_perda: "foi dado como perdido",
+};
+
+/** O que o pedido mostra, depois de «O documento », quando a ação ainda não tem rótulo. */
+export const ROTULO_PEDIDO_DESCONHECIDO = "teve uma atualização do sistema";
+
+/** Ações que o Go grava para o cliente e o fornecedor (`cadastros/pessoas.go`, `vendas/restricao_cliente.go`). Título curto, sem sujeito. */
+export const ROTULOS_CLIENTE: Record<string, string> = {
+  criado: "Cadastro criado",
+  atualizado: "Dados alterados",
+  excluido: "Cadastro excluído",
+  excluir: "Cadastro excluído", // a ação em massa grava o verbo (pessoas.go, in.Acao)
+  ativar: "Ativado",
+  inativar: "Inativado",
+  trocar_vendedor: "Vendedor alterado",
+  foto_alterada: "Foto alterada",
+  mesclado: "Cadastro mesclado (absorveu outro cadastro)",
+  mesclado_em: "Cadastro mesclado em outro",
+  relatorio_titular: "Relatório de dados entregue ao titular (LGPD)",
+  anonimizado: "Cadastro anonimizado (LGPD)",
+  extrato_enviado: "Extrato enviado por e-mail",
+  extrato_falhou: "Falha ao enviar o extrato por e-mail",
+  anonimizacao_recusada: "Anonimização recusada (nota ou conta em aberto); marketing bloqueado",
+  ...ROTULOS_ANEXO,
+  situacao_venda_alterada: "Situação de venda alterada",
+  // `venda_liberada_gerente` é o que a venda de cliente bloqueado grava (vendas/restricao_cliente.go); `venda_liberada`, o que a ficha grava ao liberar (cadastros/pessoas.go).
+  venda_liberada_gerente: "Venda liberada pelo gerente",
+  venda_liberada: "Venda liberada pelo gerente",
+  // a importação de canal não é barrada pelo bloqueio (PENDENCIAS M1): a venda entra e o histórico avisa.
+  venda_importada_cliente_bloqueado: "Venda importada de canal com o cliente bloqueado",
+};
+
+/**
+ * Texto da ação e o código técnico (`title`) quando a ação é desconhecida. `prefixos` aceita famílias abertas (`envio_` + situação)
+ * e `desconhecido` troca o texto padrão quando a tela precisa de uma frase que continue o sujeito.
+ */
+export function rotuloAcao(
+  mapa: Record<string, string>,
+  acao: string,
+  opcoes: { prefixos?: Record<string, string>; desconhecido?: string } = {},
+): { texto: string; codigo?: string } {
+  const exato = mapa[acao];
+  if (exato) return { texto: exato };
+  const familia = Object.entries(opcoes.prefixos ?? {}).find(([prefixo]) => acao.startsWith(prefixo));
+  if (familia) return { texto: familia[1], codigo: acao };
+  return { texto: opcoes.desconhecido ?? ROTULO_ACAO_DESCONHECIDA, codigo: acao };
+}
+
+/** Ação do lançamento. O prefixo `envio_` vale para qualquer situação do envio. */
+export const rotuloAcaoLancamento = (acao: string) => rotuloAcao(ROTULOS_LANCAMENTO, acao, { prefixos: { envio_: "Envio de documento" } });
+export const rotuloAcaoPedido = (acao: string) => rotuloAcao(ROTULOS_PEDIDO, acao, { desconhecido: ROTULO_PEDIDO_DESCONHECIDO });
+export const rotuloAcaoCliente = (acao: string) => rotuloAcao(ROTULOS_CLIENTE, acao);

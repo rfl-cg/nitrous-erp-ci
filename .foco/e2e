@@ -1,0 +1,1 @@
+tests/acesso-aprovacao-link.spec.ts tests/acesso-limite-aprovacao.spec.ts tests/mobile-aprovacoes-mcp.spec.ts tests/mobile-vendas-exportar.spec.ts
