@@ -1,0 +1,56 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { api, session } from "../lib/session";
+import { brl } from "../lib/format";
+import { Field, Input } from "../ui/ui";
+import { AuthLayout } from "./Auth";
+
+export function AprovacaoLink() {
+  const [token] = useState(() => location.hash.slice(1));
+  const [codigo, codigoDe] = useState("");
+  const [motivo, motivoDe] = useState("");
+  const [ocupada, ocupar] = useState(false);
+  const [erro, avisar] = useState("");
+  const [fim, concluir] = useState(false);
+  const enviar = async (acao: "consultar" | "aprovar" | "rejeitar") => {
+    const r = await api.fetch(new Request("/v1/aprovacoes/link", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, acao, codigo, motivo }),
+    }));
+    if (!r.ok) throw new Error("Link indisponível");
+    return r.json() as Promise<{ tipo: string; alvo_numero: number; valor: string; loja_nome: string }>;
+  };
+  const q = useQuery({
+    queryKey: ["pedido-do-link"], retry: false, gcTime: 0, refetchOnWindowFocus: false,
+    queryFn: async () => (await session.restore()) ? enviar("consultar") : null,
+  });
+  const decidir = async (acao: "aprovar" | "rejeitar") => {
+    ocupar(true);
+    avisar("");
+    try {
+      await enviar(acao);
+      concluir(true);
+    } catch {
+      avisar("Não foi possível registrar a decisão. Confira o código e a validade do pedido.");
+    } finally {
+      codigoDe("");
+      ocupar(false);
+    }
+  };
+  if (fim) return <AuthLayout title="Decisão registrada" sub="Você pode fechar esta página."><Link to="/">Voltar ao início</Link></AuthLayout>;
+  if (!q.data) return <AuthLayout title="Pedido de aprovação" sub={q.isPending ? "Consultando pedido…" : q.isError ? "Link indisponível ou vencido." : "Entre com sua conta e abra o link novamente."}>
+    {!q.isPending && <Link className="btn primary big" to="/login">Entrar</Link>}
+  </AuthLayout>;
+  const p = q.data;
+  return <AuthLayout title="Pedido de aprovação" sub={p.loja_nome}>
+    <div style={{ display: "grid", gap: 16, overflowWrap: "anywhere" }}>
+      <strong>{p.tipo} {p.alvo_numero} · {brl(p.valor)}</strong>
+      <Field label="Código do autenticador, se exigido"><Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={codigo} onChange={e => codigoDe(e.target.value)} /></Field>
+      <Field label="Motivo para rejeitar"><Input maxLength={300} value={motivo} onChange={e => motivoDe(e.target.value)} /></Field>
+      {erro && <p role="alert">{erro}</p>}
+      <button className="btn primary big" disabled={ocupada} onClick={() => decidir("aprovar")}>Aprovar</button>
+      <button className="btn big" disabled={ocupada || !motivo.trim()} onClick={() => decidir("rejeitar")}>Rejeitar</button>
+    </div>
+  </AuthLayout>;
+}
