@@ -1,0 +1,96 @@
+package mcpserver
+
+import (
+	"context"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/mensageria"
+	"nitrous/api/internal/platform/num"
+)
+
+type FilaMensagensIn struct {
+	Estado string `json:"estado,omitempty" jsonschema:"filtra por estado: pendente, em_andamento, enviada, entregue, lida, morta (caixa dos mortos) ou bloqueada (sem consentimento ou canal desligado)"`
+	Canal  string `json:"canal,omitempty" jsonschema:"whatsapp ou telegram"`
+	Pagina int    `json:"pagina,omitempty" jsonschema:"página (começa em 1; 25 por página)"`
+}
+
+// CanaisMensagemOut e ConsentimentosMensagemOut: o MCP exige objeto na saída estruturada, então as listas do HTTP saem em {itens: [...]}.
+type CanaisMensagemOut struct {
+	Itens []mensageria.CanalMensagem `json:"itens"`
+}
+
+type ConsentimentosMensagemIn struct {
+	Canal   string `json:"canal" jsonschema:"whatsapp ou telegram"`
+	Contato string `json:"contato" jsonschema:"telefone com DDD (WhatsApp) ou id do Telegram, com no mínimo 3 caracteres"`
+}
+
+type ConsentimentosMensagemOut struct {
+	Itens []mensageria.ConsentimentoMensagem `json:"itens"`
+}
+
+// addMensageria: leituras dos canais de mensagem (MCP-36). Salvar o canal (credencial do provedor), devolver mensagem à fila (envio real)
+// e registrar consentimento (é da pessoa, LGPD) ficam na tela: veja operacaoAceita em mcpparidade/dominios_test.go.
+func addMensageria(b *builder, d Deps) {
+	b.em(acesso.IASistema)
+	ro := &mcp.ToolAnnotations{ReadOnlyHint: true}
+	def(b, &mcp.Tool{Name: "listar_canais_mensagem", Description: "Lista os dois canais de mensagem da empresa (whatsapp e telegram): provedor escolhido, se está ativo, remetente, limite por minuto e os provedores disponíveis (vazio = em breve). Diz só se há credenciais guardadas (tem_credenciais): o segredo nunca volta. Somente leitura: configurar o canal é pela tela. Exige a permissão config.canais.ver.", Annotations: ro},
+		func(ctx context.Context, _ struct{}) (CanaisMensagemOut, error) {
+			itens, err := d.Mensageria.Canais(ctx)
+			return CanaisMensagemOut{Itens: itens}, err
+		})
+	def(b, &mcp.Tool{Name: "listar_consentimentos_mensagem", Description: "Histórico de consentimento (concedido ou revogado) de um contato num canal de mensagem, do mais novo para o mais antigo, até 200 registros: quem registrou, quando e a origem. Serve para saber se a empresa pode escrever ao contato. Somente leitura: registrar ou revogar o consentimento é decisão da pessoa, pela tela. Exige a permissão config.canais.ver.", Annotations: ro},
+		func(ctx context.Context, in ConsentimentosMensagemIn) (ConsentimentosMensagemOut, error) {
+			itens, err := d.Mensageria.ConsentimentosDe(ctx, in.Canal, in.Contato)
+			return ConsentimentosMensagemOut{Itens: itens}, err
+		})
+	def(b, &mcp.Tool{Name: "listar_fila_mensagens", Description: "Fila de saída de WhatsApp/Telegram da empresa: estado de cada mensagem (pendente, enviada, entregue, lida, morta, bloqueada), tentativas e erro, mais a contagem por estado em «resumo». O destino vem mascarado e o texto não aparece. Exige a permissão config.canais.ver.", Annotations: ro},
+		func(ctx context.Context, in FilaMensagensIn) (mensageria.PaginaFila, error) {
+			return d.Mensageria.Fila(ctx, mensageria.Filtro{Estado: in.Estado, Canal: in.Canal, Page: in.Pagina, PerPage: 25})
+		})
+}
+
+type ListarConversasIn struct {
+	Busca    string `json:"busca,omitempty" jsonschema:"nome ou telefone do contato"`
+	NaoLidas bool   `json:"nao_lidas,omitempty" jsonschema:"só conversas com mensagem por ler"`
+	Precisa  bool   `json:"precisa_atendente,omitempty" jsonschema:"só as conversas que a IA passou para uma pessoa (ia_estado = precisa_atendente)"`
+	Pagina   int    `json:"pagina,omitempty" jsonschema:"página (começa em 1; 30 por página)"`
+}
+
+type VerConversaIn struct {
+	ID string `json:"id" jsonschema:"id (uuid) da conversa"`
+}
+
+type ResponderConversaIn struct {
+	ID    string `json:"id" jsonschema:"id (uuid) da conversa"`
+	Texto string `json:"texto" jsonschema:"mensagem ao contato (até 1.500 caracteres)"`
+	Chave string `json:"chave,omitempty" jsonschema:"chave de idempotência: repetir com a mesma chave não duplica a resposta"`
+}
+
+func addConversas(b *builder, d Deps) {
+	b.em(acesso.IASistema)
+	def(b, &mcp.Tool{Name: "listar_conversas", Description: "Caixa de conversas de WhatsApp da empresa (mensagens que clientes enviaram e o que a empresa respondeu): contato, prévia, não lidas, se ainda dá para responder (janela de 24 h) e quem atende (ia_estado: auto = a IA pode responder, precisa_atendente = esperando uma pessoa, humano = uma pessoa assumiu). Exige a permissão conversas.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in ListarConversasIn) (mensageria.PaginaConversasContato, error) {
+			return d.Mensageria.Conversas(ctx, mensageria.FiltroConversas{Busca: in.Busca, NaoLidas: in.NaoLidas, Precisa: in.Precisa, Page: in.Pagina, PerPage: 30})
+		})
+	def(b, &mcp.Tool{Name: "ver_conversa", Description: "Uma conversa de WhatsApp com as últimas 200 mensagens (entrada e saída, com o estado de cada envio). Não marca como lida. Exige a permissão conversas.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in VerConversaIn) (mensageria.ConversaContatoDetalhe, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return mensageria.ConversaContatoDetalhe{}, err
+			}
+			return d.Mensageria.Conversa(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "responder_conversa", Description: "Responde ao contato de uma conversa de WhatsApp, pela fila de saída (limites e tentativas valem). Só dentro de 24 h da última mensagem do contato e nunca a quem pediu para sair. Requer escopo mcp:write, a permissão conversas.responder e aprovação.", Annotations: &mcp.ToolAnnotations{DestructiveHint: num.Ptr(false)}},
+		func(ctx context.Context, in ResponderConversaIn) (mensageria.MensagemFila, error) {
+			if err := soPelaAprovacao(ctx); err != nil { // sai mensagem de verdade a uma pessoa de fora (SEG-38)
+				return mensageria.MensagemFila{}, err
+			}
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return mensageria.MensagemFila{}, err
+			}
+			return d.Mensageria.Responder(ctx, id, in.Texto, in.Chave)
+		})
+}
