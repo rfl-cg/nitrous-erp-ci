@@ -1,0 +1,54 @@
+# Teste Go focado (espelho público de testes): um job só, com o -run e os pacotes que o agente pediu.
+# Rafael, 18/12/2026: «não quero teste nenhum no meu PC, entuba tudo no GitHub». Disparado por ~/nitrous-cache/bin/testa-gh.sh,
+# que publica o worktree no branch foco-<nome> com .foco/run (regex do -run) e .foco/pkgs (pacotes).
+name: Go focado
+
+on:
+  push:
+    branches: ['foco-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: go-foco-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foco:
+    name: go test focado
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres (mesmo do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache: false
+      - name: cache de build do Go
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-foco-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-${{ github.run_id }}
+          restore-keys: |
+            go-foco-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-
+            go-compila-${{ runner.os }}-${{ hashFiles('api/go.sum') }}-
+            go-foco-${{ runner.os }}-
+      - name: xmllint (validação XSD do motor fiscal)
+        run: |
+          instalar() { sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils; }
+          instalar || {
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            instalar
+          }
+      - name: go test focado
+        env:
+          CI: "true"
+        run: |
+          run=$(cat .foco/run); pkgs=$(cat .foco/pkgs)
+          echo "-run '$run'  pacotes: $pkgs"
+          bash scripts/test-api.sh -timeout 110m -v -run "$run" $pkgs
