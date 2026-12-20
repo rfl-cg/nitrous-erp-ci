@@ -1,0 +1,108 @@
+package consumo
+
+import (
+	"context"
+	"errors"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
+	"log/slog"
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/audit"
+	"nitrous/api/internal/platform/authctx"
+	"nitrous/api/internal/platform/br"
+	"nitrous/api/internal/platform/livro"
+	"time"
+)
+
+// periodo é o balde do teto: o dia, ou o dia 1 do mês nos tetos mensais.
+func periodo(chave string, d time.Time) string {
+	info, _ := acesso.InfoLimite(chave)
+	if info.Acumula == acesso.AcumulaMes {
+		return time.Date(d.Year(), d.Month(), 1, 0, 0, 0, 0, time.UTC).Format(time.DateOnly)
+	}
+	return d.Format(time.DateOnly)
+}
+
+// Consumir reserva o delta dentro da transação do pedido. O balde é o de HOJE (Brasília) na primeira reserva: a data digitada da
+// venda não escolhe o dia nem o mês (senão o vendedor no teto retroagiria a venda); em edição vale o período já gravado (PENDENCIAS). O chamador precisa
+// recusar a transação se não houver autorização para o excesso devolvido.
+func Consumir(ctx context.Context, tx pgx.Tx, pedido uuid.UUID, n acesso.LimiteEfetivo, valor decimal.Decimal) (*acesso.Excesso, error) {
+	var saldo, delta, exigido decimal.Decimal
+	err := tx.QueryRow(ctx, `SELECT total,delta,exigido FROM app_consumir_limite($1,$2,$3::text::date,$4,$5,$6,true)`, authctx.Atual(ctx).DonoID(), n.Chave, periodo(n.Chave, br.HojeData()), pedido, valor, n.Livre).Scan(&saldo, &delta, &exigido)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	faixa := n.Classificar(exigido)
+	if n.Teto != nil && saldo.GreaterThan(*n.Teto) {
+		faixa = acesso.FaixaNegado
+	}
+	if err := audit.Log(ctx, tx, "pedido", pedido, "limite_consumo", map[string]any{"chave": n.Chave, "delta": delta, "consumido": saldo, "faixa": faixa}); err != nil {
+		return nil, err
+	}
+	if !delta.IsPositive() || faixa == acesso.FaixaLivre {
+		return nil, nil
+	}
+	info, _ := acesso.InfoLimite(n.Chave)
+	return &acesso.Excesso{Chave: n.Chave, Campo: "total", Faixa: faixa, Msg: info.Nome + ": saldo insuficiente.", Valor: saldo}, nil
+}
+
+func SaldoLimite(ctx context.Context, tx pgx.Tx, n acesso.LimiteEfetivo, d time.Time) (decimal.Decimal, error) {
+	var usado, extra decimal.Decimal
+	err := tx.QueryRow(ctx, `SELECT consumido,aprovado_extra FROM limite_consumos WHERE usuario_id=$1 AND chave=$2 AND periodo=$3::text::date`, authctx.Atual(ctx).DonoID(), n.Chave, periodo(n.Chave, d)).Scan(&usado, &extra)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return decimal.Zero, err
+	}
+	var saldo decimal.Decimal
+	if n.Livre != nil {
+		saldo = livro.Diferenca(n.Livre.Add(extra), usado)
+	}
+	if n.Teto != nil && (n.Livre == nil || saldo.GreaterThan(n.Teto.Sub(usado))) {
+		saldo = n.Teto.Sub(usado)
+	}
+	return decimal.Max(decimal.Zero, saldo), nil
+}
+
+// Reconcilia sob as mesmas travas do UPSERT. A segunda instrução vê o
+// lançamento de qualquer venda que tenha terminado enquanto esperávamos.
+func ReconciliarConsumos(ctx context.Context, tx pgx.Tx) error {
+	var ok bool
+	if err := tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(hashtextextended('consumos:'||app_tenant()::text,0))`).Scan(&ok); err != nil || !ok {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM limite_consumos ORDER BY usuario_id,chave,periodo FOR UPDATE`); err != nil {
+		return err
+	}
+	rows, err := tx.Query(ctx, `WITH real AS (
+ SELECT c.usuario_id,c.chave,c.periodo,c.consumido antes,coalesce(sum(e.valor),0) valor,coalesce(sum(e.extra),0) extra
+ FROM limite_consumos c LEFT JOIN limite_consumo_eventos e USING(tenant_id,usuario_id,chave,periodo)
+ GROUP BY c.tenant_id,c.usuario_id,c.chave,c.periodo)
+ UPDATE limite_consumos c SET consumido=r.valor,aprovado_extra=r.extra FROM real r
+ WHERE (c.usuario_id,c.chave,c.periodo)=(r.usuario_id,r.chave,r.periodo) AND (c.consumido,c.aprovado_extra)<>(r.valor,r.extra)
+ RETURNING c.usuario_id,c.chave,c.periodo,r.antes,r.valor`)
+	if err != nil {
+		return err
+	}
+	type diff struct {
+		Usuario      uuid.UUID
+		Chave        string
+		Periodo      time.Time
+		Antes, Valor decimal.Decimal
+	}
+	diffs, err := pgx.CollectRows(rows, pgx.RowToStructByPos[diff])
+	if err != nil {
+		return err
+	}
+	for _, d := range diffs {
+		if err := audit.Log(ctx, tx, "usuario", d.Usuario, "limite_divergencia", d); err != nil {
+			return err
+		}
+		if d.Valor.GreaterThan(d.Antes) {
+			slog.WarnContext(ctx, "limite_divergencia", "tenant", authctx.Atual(ctx).TenantID, "usuario", d.Usuario, "chave", d.Chave, "periodo", br.DataEm(d.Periodo))
+		}
+	}
+	return nil
+}
