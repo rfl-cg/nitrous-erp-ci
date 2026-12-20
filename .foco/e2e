@@ -1,0 +1,1 @@
+tests/acesso-campos.spec.ts tests/acesso-confirmacao.spec.ts tests/acesso-sessoes.spec.ts tests/acesso-limite-aprovacao.spec.ts tests/mobile-estoque-integridade.spec.ts tests/mobile-vale-validade.spec.ts
