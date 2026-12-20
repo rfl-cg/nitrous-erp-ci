@@ -1,0 +1,11 @@
+/* Cupom (impressora térmica 80 mm): cupom não fiscal das vendas e cupom da NFC-e. */
+.cupom { width: 76mm; margin: 0 auto; padding: 4mm; font: var(--cupom-fonte, 10px)/1.35 var(--mono, monospace); color: #000; background: #fff; }
+.cupom .c { text-align: center; } .cupom hr { border: 0; border-top: 1px dashed #000; margin: 4px 0; }
+.cupom .l { display: flex; justify-content: space-between; gap: 6px; } .cupom .g { font-weight: 700; font-size: 1.2em; }
+@media print { @page { size: 80mm auto; margin: 0; } }
+/* Comprovante do vale-compra (A4 e térmica) */
+.vale-qr { display: inline-block; line-height: 0; } .vale-qr svg { width: 120px; height: 120px; }
+.vale-cupom .vale-qr { margin: 4px 0; } .vale-cupom .vale-qr svg { width: 12em; height: 12em; }
+.vale-meio { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+.vale-codigo-grande { font: 700 28px/1.2 var(--mono, monospace); letter-spacing: .08em; } .vale-valor { font-size: 26px; font-weight: 700; }
+.vale-doc .vale-qr svg { width: 150px; height: 150px; }
