@@ -1,0 +1,157 @@
+# E2E inteiro (Playwright, os 6 perfis) dividido em partes que rodam ao mesmo tempo, com a mesma pilha da CI local
+# (scripts/ci-local.sh: API em contêiner com os serviços falsos, build de produção da web, console). Espelho público de testes.
+# Dois jobs de preparo rodam UMA vez (checagens e build da web; imagem da API); as 23 partes só baixam o resultado e rodam a pilha + Playwright.
+name: E2E em partes
+
+on:
+  push:
+    branches: ['*-e2e']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-partes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: preparo web (checagens, tsc, build, teto do bundle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      # O ci-local.sh cria o banco da rodada no Postgres de dev, mesmo só rodando a etapa 3/4.
+      - name: Postgres (mesmo do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: etapa 3/4 do scripts/ci-local.sh (o teto do JS inicial reprova de verdade aqui)
+        env:
+          CI: "true"
+          CI_LOCAL_PULAR_GO: "1"
+          CI_LOCAL_PULAR_CHECAGENS_GO: "1"
+          CI_LOCAL_PULAR_SEGURANCA: "1"
+          CI_LOCAL_PULAR_OPENAPI: "1"
+          CI_LOCAL_SO_WEB: "1"
+        run: bash scripts/ci-local.sh e2e
+      - name: empacota o build da web e do console
+        run: |
+          mkdir -p /tmp/preparo
+          tar -czf /tmp/preparo/dist.tar.gz apps/web/dist apps/console/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preparo-web
+          path: /tmp/preparo/dist.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+  imagem:
+    name: preparo imagem da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # O nome tem de ser o do scripts/ci-local.sh para a rodada «e2e»: nitrous-ci-<nome>-api.
+      - name: constrói e guarda a imagem
+        run: |
+          mkdir -p /tmp/preparo
+          docker build -q -t nitrous-ci-e2e-api api
+          docker save nitrous-ci-e2e-api | gzip -1 > /tmp/preparo/imagem.tar.gz
+          ls -lh /tmp/preparo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preparo-imagem
+          path: /tmp/preparo/imagem.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+  e2e:
+    name: ${{ matrix.perfil }} ${{ matrix.parte }}/${{ matrix.partes }}
+    needs: [web, imagem]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { perfil: desktop, parte: 1, partes: 8 }
+          - { perfil: desktop, parte: 2, partes: 8 }
+          - { perfil: desktop, parte: 3, partes: 8 }
+          - { perfil: desktop, parte: 4, partes: 8 }
+          - { perfil: desktop, parte: 5, partes: 8 }
+          - { perfil: desktop, parte: 6, partes: 8 }
+          - { perfil: desktop, parte: 7, partes: 8 }
+          - { perfil: desktop, parte: 8, partes: 8 }
+          - { perfil: celular, parte: 1, partes: 3 }
+          - { perfil: celular, parte: 2, partes: 3 }
+          - { perfil: celular, parte: 3, partes: 3 }
+          - { perfil: celular-pequeno, parte: 1, partes: 3 }
+          - { perfil: celular-pequeno, parte: 2, partes: 3 }
+          - { perfil: celular-pequeno, parte: 3, partes: 3 }
+          - { perfil: tablet-retrato, parte: 1, partes: 3 }
+          - { perfil: tablet-retrato, parte: 2, partes: 3 }
+          - { perfil: tablet-retrato, parte: 3, partes: 3 }
+          - { perfil: tablet-paisagem, parte: 1, partes: 3 }
+          - { perfil: tablet-paisagem, parte: 2, partes: 3 }
+          - { perfil: tablet-paisagem, parte: 3, partes: 3 }
+          - { perfil: tablet-1024, parte: 1, partes: 3 }
+          - { perfil: tablet-1024, parte: 2, partes: 3 }
+          - { perfil: tablet-1024, parte: 3, partes: 3 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres e Mailpit (mesmos do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres mailpit
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: preparo-*
+          path: /tmp/preparo
+          merge-multiple: true
+      - name: carrega a imagem da API e o build da web
+        run: |
+          docker load -i /tmp/preparo/imagem.tar.gz
+          tar -xzf /tmp/preparo/dist.tar.gz
+          rm -rf /tmp/preparo
+      - name: navegador
+        run: |
+          pnpm --filter @nitrous/e2e exec playwright install --with-deps chromium || {
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            pnpm --filter @nitrous/e2e exec playwright install --with-deps chromium
+          }
+      - name: pilha e E2E desta parte (scripts/ci-local.sh)
+        env:
+          CI: "true"
+          CI_LOCAL_PULAR_GO: "1"
+          CI_LOCAL_PULAR_CHECAGENS_GO: "1"
+          CI_LOCAL_PULAR_SEGURANCA: "1"
+          CI_LOCAL_PULAR_OPENAPI: "1"
+          CI_LOCAL_PULAR_WEB: "1"
+          CI_LOCAL_API_IMAGEM_PRONTA: "1"
+          CI_LOCAL_E2E_ARGS: --project=${{ matrix.perfil }} --shard=${{ matrix.parte }}/${{ matrix.partes }}
+        run: bash scripts/ci-local.sh e2e
+      - name: relatório (quando falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-${{ matrix.perfil }}-${{ matrix.parte }}
+          path: |
+            e2e/test-results/relatorio.json
+            e2e/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
