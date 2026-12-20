@@ -1,0 +1,1 @@
+tests/mobile-camadas.spec.ts -g "Drawer real|Avançar logo" --repeat-each=3
