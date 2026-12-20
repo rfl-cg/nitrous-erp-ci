@@ -1,0 +1,1 @@
+tests/mobile-camadas.spec.ts tests/mobile-conversa-opera.spec.ts tests/mobile-sair-sem-salvar.spec.ts tests/mobile-paleta.spec.ts tests/mobile-visoes.spec.ts tests/mobile-a11y-titulo-rota.spec.ts tests/mobile-campo-hoje.spec.ts tests/mobile-campo-apresentacao.spec.ts tests/painel.spec.ts
