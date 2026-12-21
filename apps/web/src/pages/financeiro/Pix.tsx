@@ -1,0 +1,212 @@
+import { msgErro } from "../../lib/erro";
+import { type Schemas } from "@nitrous/api-client";
+import { Check, Copy, Envelope, Info } from "@phosphor-icons/react";
+import { IconSwap } from "../../ui/IconSwap";
+import { useCopiar } from "../../ui/useCopiar";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { brl } from "../../lib/format";
+import { api, useCan } from "../../lib/session";
+import { QR } from "../../ui/QR";
+import { Field, Input, Modal, Spinner, useToast } from "../../ui/ui";
+import { LinkMercadoPago } from "./LinkMercadoPago";
+import "./pix.css";
+import { useReiniciarAoTrocar } from "../../lib/useReiniciarAoTrocar";
+
+export type PixCobranca = Schemas["PixCobranca"];
+type PixIn = Schemas["PixInput"];
+
+/** Gera o Pix copia e cola (QR estático). `entrada` nulo = não gera. Refaz quando a entrada muda. */
+export function usePix(entrada: PixIn | null) {
+  return useQuery({
+    queryKey: ["pix", entrada],
+    enabled: !!entrada,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    queryFn: () => api.call(api.client.POST("/financeiro/pix", { body: entrada as PixIn })),
+  });
+}
+
+/** Avisos do copia e cola Pix (mesmo texto de antes da unificação com `ui/useCopiar`). */
+const OPCOES_COPIA = { ok: "Código Pix copiado.", falha: "Não consegui copiar. Selecione o código e copie com Ctrl+C." };
+export const msgPix = (e: unknown) => (msgErro(e, "Não foi possível gerar o Pix."));
+
+
+/** QR + valor + "copia e cola" de uma cobrança Pix pronta. */
+export function PixCartao({ c, tamanho = 200 }: { c: PixCobranca; tamanho?: number }) {
+  const [copiar, copiado] = useCopiar();
+  return (
+    <div className="pix-box" data-testid="pix-cartao">
+      <div className="pix-qr">
+        <QR texto={c.copia_e_cola} tamanho={tamanho} alt="QR code do Pix" />
+      </div>
+      <div className="pix-info">
+        <div>
+          <small>Valor</small>
+          <div className="pix-valor" data-testid="pix-valor">
+            {brl(c.valor)}
+          </div>
+        </div>
+        <small>
+          Recebe em <b>{c.conta_nome}</b> · chave {c.chave_mascarada}
+          <br />
+          Aparece para o pagador como {c.beneficiario}
+        </small>
+        <label>
+          <small>Pix copia e cola</small>
+          <textarea className="pix-code" readOnly value={c.copia_e_cola} aria-label="Pix copia e cola" data-testid="pix-copia-cola" onFocus={(e) => e.currentTarget.select()} />
+        </label>
+        <div>
+          <button className="btn" onClick={() => copiar(c.copia_e_cola, OPCOES_COPIA)} data-testid="pix-copiar">
+            <IconSwap on={copiado} a={<Copy className="ic" />} b={<Check className="ic" />} /> Copiar código
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PixAviso() {
+  return (
+    <div className="pix-aviso">
+      <Info className="ic" />
+      <span>Pix estático: o sistema não recebe aviso do banco. Confira o valor no app ou no extrato antes de confirmar o recebimento.</span>
+    </div>
+  );
+}
+
+/** Pix dinâmico pela API do banco (F-20): o banco avisa o pagamento e o Nitrous baixa sozinho quando o valor confere. */
+function PixDinamico({ lancamentoId }: { lancamentoId: string }) {
+  const toast = useToast();
+  const [copiar, copiado] = useCopiar();
+  const can = useCan();
+  const [pix, setPix] = useState<Schemas["BancoAPIPix"] | null>(null);
+  const [erro, setErro] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const rodar = async (fn: () => Promise<Schemas["BancoAPIPix"]>) => {
+    setOcupado(true);
+    setErro("");
+    try {
+      setPix(await fn());
+    } catch (e) {
+      setErro(msgPix(e));
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const gerar = () => rodar(() => api.call(api.client.POST("/financeiro/pix-api", { body: { lancamento_id: lancamentoId } })));
+  const consultar = () =>
+    rodar(async () => {
+      const r = await api.call(api.client.POST("/financeiro/pix-api/{id}/consultar", { params: { path: { id: pix!.id } } }));
+      toast(r.situacao === "paga" ? "Pix pago e baixado no recebimento" : "O banco ainda não confirmou o pagamento");
+      return r;
+    });
+  return (
+    <div className="pix-dinamico" data-testid="pix-dinamico">
+      {!pix && (
+        <button className="btn" onClick={gerar} disabled={ocupado} data-testid="pix-dinamico-gerar">
+          Gerar Pix dinâmico pelo banco (baixa automática)
+        </button>
+      )}
+      {erro && <p className="pix-vazio" role="alert" data-testid="pix-dinamico-erro">{erro}</p>}
+      {pix && (
+        <div className="pix-box">
+          <div className="pix-qr">
+            <QR texto={pix.copia_e_cola} tamanho={180} alt="QR code do Pix dinâmico" />
+          </div>
+          <div className="pix-info">
+            <small>
+              Valor <b>{brl(pix.valor)}</b> · {pix.situacao === "paga" ? "pago" : pix.situacao === "ativa" ? "aguardando pagamento" : pix.situacao}
+            </small>
+            <textarea className="pix-code" readOnly value={pix.copia_e_cola} aria-label="Pix dinâmico copia e cola" data-testid="pix-dinamico-copia" onFocus={(e) => e.currentTarget.select()} />
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className="btn" onClick={() => copiar(pix.copia_e_cola, OPCOES_COPIA)}>
+                <IconSwap on={copiado} a={<Copy className="ic" />} b={<Check className="ic" />} /> Copiar código
+              </button>
+              {pix.situacao === "ativa" && can("financeiro.baixar") && (
+                <button className="btn" onClick={consultar} disabled={ocupado} data-testid="pix-dinamico-consultar">
+                  Consultar pagamento
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Gerar Pix de uma conta a receber: QR do saldo, copia e cola e envio por e-mail. */
+export function PixModal({ lancamento, onClose, onBaixar }: { lancamento: { id: string; numero: number; saldo: string }; onClose: () => void; onBaixar?: () => void }) {
+  const toast = useToast();
+  const can = useCan();
+  const podeEnviar = can("financeiro.receber.cobrar|financeiro.receber.editar"); // SEG-44: o envio por e-mail exige cobrar ou editar (o service confere o mesmo)
+  const pix = usePix({ lancamento_id: lancamento.id });
+  const [para, setPara] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState("");
+  useReiniciarAoTrocar(para, () => { setErro(""); });
+  const enviar = async () => {
+    setEnviando(true);
+    setErro("");
+    try {
+      const r = await api.call(api.client.POST("/financeiro/contas-a-receber/{id}/enviar-pix", { params: { path: { id: lancamento.id } }, body: { para: para.trim() || undefined } }));
+      if (r.sem_email) toast("O envio de e-mail não está configurado neste ambiente. Copie o código e envie por outro canal.", "erro");
+      else toast(`Pix enviado para ${r.para}.`);
+    } catch (e) {
+      setErro(msgPix(e));
+    } finally {
+      setEnviando(false);
+    }
+  };
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={`Pix da conta nº ${lancamento.numero}`}
+      footer={
+        <>
+          <button className="btn" onClick={onClose}>
+            Fechar
+          </button>
+          {onBaixar && pix.data && (
+            <button className="btn primary" onClick={onBaixar} data-testid="pix-baixar">
+              Dar baixa no recebimento
+            </button>
+          )}
+        </>
+      }
+    >
+      {pix.isLoading && <Spinner />}
+      {pix.isError && (
+        <p className="pix-vazio" data-testid="pix-erro">
+          {msgPix(pix.error)}
+        </p>
+      )}
+      {pix.data && (
+        <div style={{ display: "grid", gap: 14 }}>
+          <PixCartao c={pix.data} />
+          <PixAviso />
+          <PixDinamico lancamentoId={lancamento.id} />
+          {podeEnviar && (
+            <div className="pix-email">
+              <Field label="Enviar por e-mail" error={erro} hint="Vazio = o e-mail do cliente">
+                <Input value={para} onChange={(e) => setPara(e.target.value)} placeholder="cliente@exemplo.com.br" inputMode="email" />
+              </Field>
+              <button className="btn" onClick={enviar} disabled={enviando} data-testid="pix-enviar">
+                <Envelope className="ic" /> Enviar
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {/* o link do Mercado Pago não depende da chave Pix da conta: aparece mesmo quando o Pix estático não pôde ser gerado */}
+      {!pix.isLoading && (
+        <div style={{ marginTop: pix.data ? 14 : 12 }}>
+          <LinkMercadoPago lancamentoId={lancamento.id} />
+        </div>
+      )}
+    </Modal>
+  );
+}
