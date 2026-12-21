@@ -1,0 +1,1 @@
+tests/acesso-campos.spec.ts tests/acesso-sessoes.spec.ts tests/mobile-alcada.spec.ts tests/mobile-campo-crm.spec.ts tests/mobile-campo-limite-offline.spec.ts tests/mobile-campo-offline-venda.spec.ts
