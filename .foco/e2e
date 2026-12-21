@@ -1,0 +1,1 @@
+tests/estoque.spec.ts tests/mobile-estoque.spec.ts tests/mobile-publico-sem-sessao.spec.ts tests/mobile-campo-crm.spec.ts
