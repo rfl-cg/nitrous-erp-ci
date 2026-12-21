@@ -1,0 +1,1 @@
+tests/acesso-simulador.spec.ts tests/acesso-grupos-matriz.spec.ts tests/mobile-grupos-alcance.spec.ts tests/mobile-seguranca.spec.ts tests/acesso-sessoes.spec.ts tests/mobile-sessoes.spec.ts tests/mobile-horarios-grade.spec.ts tests/mobile-campo-casca.spec.ts
