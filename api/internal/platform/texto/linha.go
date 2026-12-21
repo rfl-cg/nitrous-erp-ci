@@ -1,0 +1,16 @@
+package texto
+
+import (
+	"strings"
+
+	"nitrous/api/internal/platform/apperr"
+)
+
+// Espacos junta cada sequência de espaços (inclusive tabulação, quebras de linha e U+2028/U+2029) num espaço só e apara as
+// pontas. É o único lugar com strings.Join(strings.Fields(s), " ") (DUP-102; guarda em arquitetura_espacos_test.go).
+func Espacos(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+// UmaLinha deixa s numa linha só: troca os caracteres de controle (C0, DEL, C1, U+2028/U+2029 e formato Cf, como
+// apperr.LimpaControle) por espaço e depois junta os espaços (Espacos). Serve a texto de cadastro que vai para assunto de
+// e-mail, mensagem ou tela e não pode abrir linha nova.
+func UmaLinha(s string) string { return Espacos(apperr.LimpaControle(s)) }
