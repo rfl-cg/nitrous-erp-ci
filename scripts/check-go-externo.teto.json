@@ -1,0 +1,14 @@
+{
+  "api/internal/iam/oauth_http.go": {
+    "max": 1,
+    "motivo": "corpo de requisição do handler OAuth, já limitado por http.MaxBytesReader (16 KB) na linha anterior"
+  },
+  "api/internal/consultas/consultas.go#redirect-ok": {
+    "max": 1,
+    "motivo": "BrasilAPI e ViaCEP: serviços públicos sem credencial que podem responder 3xx no uso normal"
+  },
+  "api/internal/rotas/mapas.go#redirect-ok": {
+    "max": 1,
+    "motivo": "Nominatim, OSRM e Photon: serviços públicos ou do operador, sem credencial, que podem responder 3xx no uso normal"
+  }
+}
