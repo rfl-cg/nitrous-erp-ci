@@ -1,0 +1,1424 @@
+# Listas da IA (PERM-35). Regerar: apague este arquivo e rode TestIAListasIguaisAsDeAntes; o texto novo vem na falha.
+[mcp] nome	módulo	grava
+abater_adiantamento_fornecedor	financeiro	grava
+abrir_contagem	estoque	grava
+acao_em_massa_cadastros	cadastros	grava
+acao_em_massa_produtos	itens	grava
+acao_em_massa_servicos	itens	grava
+aceitar_contagem_ciclica	estoque	grava
+achar_produto_contagem	estoque	leitura
+acompanhamento_entregas_do_dia	vendas	leitura
+adiar_item_agenda	crm	grava
+agenda_de_hoje	crm	leitura
+agenda_por_origem	crm	leitura
+agendar_retorno	crm	grava
+aging_financeiro	financeiro	leitura
+agrupar_orcamentos	vendas	grava
+agrupar_vendas	vendas	grava
+ajustar_lancamentos_em_massa	financeiro	grava
+ajustar_precos_em_massa	itens	grava
+aliquotas_loja	relatorios	leitura
+alterar_item_agenda	crm	grava
+alterar_situacao_pedido	vendas	grava
+analise_despesas	financeiro	leitura
+anotar_lancamento	financeiro	grava
+anotar_lista_espera	estoque	grava
+anotar_pedido	vendas	grava
+aplicar_reajuste_precos	itens	grava
+aplicar_retorno_boleto	financeiro	grava
+ativar_jornada_email	marketing	grava
+atividade_canais	canais	leitura
+atividade_integracao	canais	leitura
+atribuir_item_agenda	crm	grava
+atualizar_atividade_servico	fiscal	grava
+atualizar_cliente	cadastros	grava
+atualizar_compra	estoque	grava
+atualizar_concorrente	canais	grava
+atualizar_cotacao	estoque	grava
+atualizar_fornecedor	cadastros	grava
+atualizar_intermediador	fiscal	grava
+atualizar_lancamento	financeiro	grava
+atualizar_loja	sistema	grava
+atualizar_lote	estoque	grava
+atualizar_meta_venda	vendas	grava
+atualizar_nota_servico	fiscal	grava
+atualizar_orcamento	vendas	grava
+atualizar_produto	itens	grava
+atualizar_promocao_email	marketing	grava
+atualizar_repasses_canais	canais	grava
+atualizar_servico	itens	grava
+atualizar_situacao_prospeccao	crm	grava
+atualizar_transportadora	cadastros	grava
+atualizar_venda	vendas	grava
+baixar_danfe_pdf	fiscal	leitura
+baixar_danfse_pdf	fiscal	leitura
+baixar_lancamento	financeiro	grava
+baixar_lancamentos_em_massa	financeiro	grava
+bloquear_emails_promocoes	marketing	grava
+buscar_clientes	cadastros	leitura
+buscar_fornecedores	cadastros	leitura
+buscar_item_por_codigo	itens	leitura
+buscar_produtos	itens	leitura
+buscar_servicos	itens	leitura
+buscar_transportadoras	cadastros	leitura
+buscar_venda_devolucao	vendas	leitura
+cadastrar_produto_da_nfe	estoque	grava
+calcular_desconto_antecipacao	vendas	leitura
+calcular_encargos_atraso	financeiro	leitura
+calcular_nota_fiscal	fiscal	leitura
+calcular_nota_servico	fiscal	leitura
+cancelar_boleto	financeiro	grava
+cancelar_confirmacao_lancamento	financeiro	grava
+cancelar_contagem	estoque	grava
+cancelar_entrega	vendas	grava
+cancelar_lancamento	financeiro	grava
+cancelar_link_pagamento	financeiro	grava
+cancelar_lista_espera	estoque	grava
+cancelar_lote_notas	fiscal	grava
+cancelar_migracao_gestaoclick_api	sistema	grava
+cancelar_nfce_por_substituicao	fiscal	grava
+cancelar_nfe	fiscal	grava
+cancelar_promocao_email	marketing	grava
+cancelar_rota_visita	crm	grava
+cancelar_transferencia	estoque	grava
+cancelar_vale_compra	vendas	grava
+cancelar_vinculo_pagamento_nota	fiscal	grava
+candidatos_conta_cartao	financeiro	leitura
+candidatos_linha_extrato	financeiro	leitura
+carregar_dados_exemplo	sistema	grava
+carteira_cheques	financeiro	leitura
+carteira_do_cliente	crm	leitura
+catalogo_eventos	sistema	leitura
+checar_homologacao	fiscal	grava
+clientes_em_risco	crm	leitura
+clientes_para_rota_visita	crm	leitura
+cobertura_contagem_ciclica	estoque	leitura
+comparar_precos_concorrentes	canais	leitura
+comparar_revisoes_orcamento	vendas	leitura
+compensar_cheque	financeiro	grava
+conciliar_linha_extrato	financeiro	grava
+conciliar_lote_extrato	financeiro	grava
+conciliar_nfe	fiscal	grava
+conciliar_repasse_canal	canais	grava
+concluir_item_agenda	crm	grava
+conferir_emissao_boleto_banco_api	financeiro	grava
+conferir_migracao	sistema	leitura
+conferir_nota_antes_de_emitir	fiscal	leitura
+conferir_pedido_campo	vendas	leitura
+conferir_recebimento_compra	estoque	leitura
+conferir_vinculo_pagamento_nota	fiscal	grava
+conferir_xml_com_pedido	estoque	leitura
+config_cartao	financeiro	leitura
+consulta_automatica_compras	fiscal	leitura
+consultar_adiantamentos_fornecedor	financeiro	leitura
+consultar_boleto	financeiro	leitura
+consultar_cadastro_sefaz	fiscal	leitura
+consultar_catalogo_campo	vendas	leitura
+consultar_cep	cadastros	leitura
+consultar_cnpj	cadastros	leitura
+consultar_cobranca_bb	financeiro	grava
+consultar_cobranca_bradesco	financeiro	grava
+consultar_cobranca_c6	financeiro	grava
+consultar_cobranca_inter	financeiro	grava
+consultar_cobranca_itau	financeiro	grava
+consultar_cobranca_sicoob	financeiro	grava
+consultar_cobranca_sicredi	financeiro	grava
+consultar_compras_sefaz	fiscal	grava
+consultar_desempenho_fornecedor	estoque	leitura
+consultar_devolucao_compra	estoque	leitura
+consultar_dre	financeiro	leitura
+consultar_entrada_xml	estoque	leitura
+consultar_fechamento_periodo	financeiro	leitura
+consultar_fluxo_de_caixa	financeiro	leitura
+consultar_garantia	vendas	leitura
+consultar_link_pagamento	financeiro	grava
+consultar_mdfe	fiscal	grava
+consultar_mdfe_nao_encerrados	fiscal	leitura
+consultar_metas	vendas	leitura
+consultar_municipio	cadastros	leitura
+consultar_ncm	fiscal	leitura
+consultar_nfe	fiscal	grava
+consultar_nfse	fiscal	grava
+consultar_orcamento_despesas	financeiro	leitura
+consultar_painel	relatorios	leitura
+consultar_pedido_aprovacao	sistema	leitura
+consultar_pix_banco_api	financeiro	grava
+consultar_recebimento_compra	estoque	leitura
+consultar_roi	marketing	leitura
+consultar_vale_compra	vendas	leitura
+conta_da_venda	relatorios	leitura
+contador_categorias_contribuicoes	fiscal	leitura
+contador_checar_efd_contribuicoes	fiscal	leitura
+contador_checar_sped	fiscal	leitura
+contador_checklist_fechamento	fiscal	leitura
+contador_conferencia_cfop	fiscal	leitura
+contador_conferencia_icms	fiscal	leitura
+contador_conferencia_pis_cofins	fiscal	leitura
+contador_contar_pacotes	fiscal	leitura
+contador_criar_pendencia	fiscal	grava
+contador_fechar_periodo	fiscal	grava
+contador_gerar_efd_contribuicoes	fiscal	grava
+contador_gerar_exportacao	fiscal	grava
+contador_gerar_exportacao_layout	fiscal	grava
+contador_gerar_pacote	fiscal	grava
+contador_gerar_sped	fiscal	grava
+contador_listar_arquivos	fiscal	leitura
+contador_listar_carteira	fiscal	leitura
+contador_listar_divergencias	fiscal	leitura
+contador_listar_pacotes	fiscal	leitura
+contador_listar_pendencias	fiscal	leitura
+contador_marcar_sped_validado	fiscal	grava
+contador_regras_contribuicoes	fiscal	leitura
+contador_resolver_pendencia	fiscal	grava
+contador_responder_pendencia	fiscal	grava
+contador_resumo_competencia	fiscal	leitura
+contador_salvar_config_exportacao	fiscal	grava
+contador_salvar_depara	fiscal	grava
+contador_ver_config_exportacao	fiscal	leitura
+contador_ver_depara	fiscal	leitura
+contador_ver_pacote	fiscal	leitura
+contar_notificacoes_nao_lidas	sistema	leitura
+contar_pacote_contador	fiscal	leitura
+contar_publico_da_promocao	marketing	leitura
+contar_publico_promocao	marketing	leitura
+converter_prospeccao_em_cliente	crm	grava
+copiar_metas_venda	vendas	grava
+copiar_pedido	vendas	grava
+cotar_frete	vendas	leitura
+credito_cliente	financeiro	leitura
+criar_atividade_servico	fiscal	grava
+criar_cargas	vendas	grava
+criar_cliente	cadastros	grava
+criar_compromisso	crm	grava
+criar_concorrente	canais	grava
+criar_cotacao	estoque	grava
+criar_entrega	vendas	grava
+criar_fornecedor	cadastros	grava
+criar_intermediador	fiscal	grava
+criar_lancamento	financeiro	grava
+criar_lancamento_linha_extrato	financeiro	grava
+criar_lead	crm	grava
+criar_lembrete	crm	grava
+criar_link_pagamento	financeiro	grava
+criar_loja	sistema	grava
+criar_meta_venda	vendas	grava
+criar_nota_fiscal	fiscal	grava
+criar_nota_servico	fiscal	grava
+criar_oportunidade	crm	grava
+criar_orcamento	vendas	grava
+criar_produto	itens	grava
+criar_rascunho_promocao	marketing	grava
+criar_revisao_orcamento	vendas	grava
+criar_servico	itens	grava
+criar_tarefa	crm	grava
+criar_transacao_pagamento	fiscal	grava
+criar_transportadora	cadastros	grava
+criar_vale_compra	vendas	grava
+criar_veiculo_entrega	vendas	grava
+criar_venda	vendas	grava
+criar_webhook	sistema	grava
+definir_metas_vendedor	vendas	grava
+definir_orcamento_despesas	financeiro	grava
+definir_preco_fornecedor_item	estoque	grava
+definir_regras_venda_funcionario	cadastros	grava
+definir_situacao_venda_cliente	cadastros	grava
+depositar_cheque	financeiro	grava
+desativar_jornada_email	marketing	grava
+descartar_envio_concorrente	canais	grava
+descartar_retorno_boleto	financeiro	grava
+desfazer_contagem	estoque	grava
+desfazer_fechamento_comissoes	vendas	grava
+desfazer_linha_extrato	financeiro	grava
+desfazer_lote_conciliacao	financeiro	grava
+desfazer_reajuste_preco	itens	grava
+desligar_webhook	sistema	grava
+devolucoes_da_venda	vendas	leitura
+devolver_adiantamento_cliente	financeiro	grava
+devolver_cheque	financeiro	grava
+diagnosticar_locais_nfe	fiscal	leitura
+disponibilidade_agenda	crm	leitura
+divergencias_taxa	financeiro	leitura
+dividir_linha_extrato	financeiro	grava
+documento_recibo	financeiro	leitura
+documento_vale	vendas	leitura
+duplicar_lancamento	financeiro	grava
+duplicar_promocao_email	marketing	grava
+editar_rota_visita	crm	grava
+editar_veiculo_entrega	vendas	grava
+emitir_boleto_bb	financeiro	grava
+emitir_boleto_bradesco	financeiro	grava
+emitir_boleto_c6	financeiro	grava
+emitir_boleto_inter	financeiro	grava
+emitir_boleto_itau	financeiro	grava
+emitir_boleto_sicoob	financeiro	grava
+emitir_boleto_sicredi	financeiro	grava
+emitir_mdfe	fiscal	grava
+emitir_nfe	fiscal	grava
+emitir_nfse	fiscal	grava
+emitir_nfse_de_recebimento	fiscal	grava
+emitir_pix_banco_api	financeiro	grava
+enviar_boleto_email	financeiro	grava
+enviar_cotacao	estoque	grava
+enviar_documento_lancamento	financeiro	grava
+enviar_mensagem_canal	canais	grava
+enviar_nfe_ao_canal	canais	grava
+enviar_nfse_email	fiscal	grava
+enviar_nota_fiscal_email	fiscal	grava
+enviar_pacote_contador	fiscal	grava
+enviar_pedido_compra	estoque	grava
+enviar_pedido_whatsapp	vendas	grava
+enviar_pedidos	vendas	grava
+enviar_pedidos_para_assinatura	vendas	grava
+enviar_pix_conta_a_receber	financeiro	grava
+enviar_portal_cliente	cadastros	grava
+enviar_promocao	marketing	grava
+enviar_teste_promocao_email	marketing	grava
+envios_lancamento	financeiro	leitura
+estado_mercado_pago	financeiro	leitura
+estado_telegram	sistema	leitura
+estornar_adiantamento_fornecedor	financeiro	grava
+estornar_recebimento_compra	estoque	grava
+eventos_boleto	financeiro	leitura
+eventos_cadastro	cadastros	leitura
+eventos_compra	estoque	leitura
+eventos_item	itens	leitura
+eventos_lancamento	financeiro	leitura
+eventos_pedido	vendas	leitura
+excluir_alternativo_item	itens	grava
+excluir_atividade_servico	fiscal	grava
+excluir_campo_extra	cadastros	grava
+excluir_canal_venda	vendas	grava
+excluir_categoria_dre	financeiro	grava
+excluir_centro_custo	estoque	grava
+excluir_compras	estoque	grava
+excluir_conta_bancaria	financeiro	grava
+excluir_conta_fixa	financeiro	grava
+excluir_conta_plano	financeiro	grava
+excluir_cotacoes	estoque	grava
+excluir_cupom	marketing	grava
+excluir_embalagem_produto	itens	grava
+excluir_etiqueta_cliente	marketing	grava
+excluir_extrato_bancario	financeiro	grava
+excluir_forma_financeiro	financeiro	grava
+excluir_forma_pagamento	vendas	grava
+excluir_grades	itens	grava
+excluir_grupo_produtos	itens	grava
+excluir_intermediador	fiscal	grava
+excluir_item_agenda	crm	grava
+excluir_lancamentos	financeiro	grava
+excluir_mensagem_venda	vendas	grava
+excluir_meta_venda	vendas	grava
+excluir_modelo_etiqueta	itens	grava
+excluir_modelo_pedido	vendas	grava
+excluir_motivo_perda	vendas	grava
+excluir_motivo_perda_estoque	estoque	grava
+excluir_natureza	fiscal	grava
+excluir_orcamento_despesas	financeiro	grava
+excluir_pedidos	vendas	grava
+excluir_produto	itens	grava
+excluir_promocao	marketing	grava
+excluir_promocao_email	marketing	grava
+excluir_regiao_carteira	crm	grava
+excluir_regra_conciliacao	financeiro	grava
+excluir_regra_frete	vendas	grava
+excluir_regra_preco	itens	grava
+excluir_relatorio_personalizado	relatorios	grava
+excluir_resposta_rapida_canal	canais	grava
+excluir_servico	itens	grava
+excluir_situacao_compra	estoque	grava
+excluir_situacao_financeiro	financeiro	grava
+excluir_situacao_pedido	vendas	grava
+excluir_tabela_preco	itens	grava
+excluir_tabela_rateio	financeiro	grava
+excluir_tag_item	itens	grava
+excluir_tipo_contato	cadastros	grava
+excluir_tipo_endereco	cadastros	grava
+excluir_transacao_pagamento	fiscal	grava
+excluir_transferencia_contas	financeiro	grava
+excluir_tributacao	fiscal	grava
+excluir_unidade	itens	grava
+explicar_ibscbs	fiscal	leitura
+explicar_rejeicao_sefaz	fiscal	leitura
+extrato_bancario_pendente	financeiro	leitura
+extrato_credito_cliente	financeiro	leitura
+extrato_pessoa	financeiro	leitura
+faturar_pedido_canal	canais	grava
+fazer_ajuste_estoque	estoque	grava
+fechar_comissoes	vendas	grava
+fechar_contagem	estoque	grava
+fiscal_divergencias_cadastro	fiscal	leitura
+gasto_ia_concorrentes	canais	leitura
+gerar_catalogo	itens	grava
+gerar_codigo_item	itens	grava
+gerar_compras_da_cotacao	estoque	grava
+gerar_compras_reposicao	estoque	grava
+gerar_etiquetas_canais	canais	grava
+gerar_fatura_conta_fixa	financeiro	grava
+gerar_faturas_contas_fixas	financeiro	grava
+gerar_nfe_de_transferencia	fiscal	grava
+gerar_nfe_devolucao	fiscal	grava
+gerar_nfse_de_venda	fiscal	grava
+gerar_nota_fiscal_de_venda	fiscal	grava
+gerar_notas_em_lote	fiscal	grava
+gerar_pacote_contador	fiscal	grava
+gerar_pix	financeiro	leitura
+gerar_relatorio	relatorios	leitura
+gerar_relatorio_personalizado	relatorios	leitura
+gerar_remessa_boleto	financeiro	grava
+gerar_roteiro_semana	crm	grava
+gerar_venda	vendas	grava
+gestao_grupo_economico	sistema	leitura
+giro_estoque	estoque	leitura
+grupos_compartilhar_relatorio	relatorios	leitura
+historico_agendamento_relatorio	crm	leitura
+historico_carteira	crm	leitura
+historico_valores_produto	itens	leitura
+historico_valores_servico	itens	leitura
+ia_resumo_ultimo	sistema	leitura
+ia_uso	sistema	leitura
+ignorar_linha_extrato	financeiro	grava
+implantacao_painel	relatorios	leitura
+importar_anuncios_canais	canais	grava
+importar_extrato_bb	financeiro	grava
+importar_extrato_bradesco	financeiro	grava
+importar_extrato_c6	financeiro	grava
+importar_extrato_inter	financeiro	grava
+importar_extrato_itau	financeiro	grava
+importar_extrato_sicoob	financeiro	grava
+importar_extrato_sicredi	financeiro	grava
+importar_liberacoes_canais	canais	grava
+importar_pedidos_canais	canais	grava
+importar_xml_nfse	fiscal	grava
+iniciar_conferencia_migracao	sistema	grava
+iniciar_migracao_gestaoclick_api	sistema	grava
+inscrever_em_cadencia	crm	grava
+interpretar_anotacao_agenda	crm	leitura
+item_para_venda	vendas	leitura
+julgar_visita_contestada	crm	grava
+lancar_compra	estoque	grava
+lancar_conta_pagar_nfse_recebida	fiscal	grava
+ler_avisos_email	sistema	leitura
+ler_codigo_barras_boleto	financeiro	leitura
+ler_pedido_de_arquivo	vendas	leitura
+ler_preferencias_notificacao	sistema	leitura
+ler_regua_cobranca	financeiro	leitura
+ler_xml_compra	estoque	leitura
+liberar_bloqueio_promocoes	marketing	grava
+ligar_produto_concorrente	canais	grava
+linha_do_tempo_cliente	crm	leitura
+linhas_repasse_cartao	financeiro	leitura
+lista_separacao_canais	canais	leitura
+lista_separacao_entrega	vendas	leitura
+listar_a_chegar	estoque	leitura
+listar_acoes_ia	sistema	leitura
+listar_agenda	crm	leitura
+listar_agendamentos_relatorio	crm	leitura
+listar_ajustes_estoque	estoque	leitura
+listar_alertas_seguranca	sistema	leitura
+listar_alternativos_item	itens	leitura
+listar_anexos_lancamento	financeiro	leitura
+listar_anotacoes_lancamento	financeiro	leitura
+listar_anotacoes_pedido	vendas	leitura
+listar_anuncios_canais	canais	leitura
+listar_aprovacoes	sistema	leitura
+listar_arquivos_cartao	financeiro	leitura
+listar_atividades_servico	fiscal	leitura
+listar_bancos_boleto	financeiro	leitura
+listar_bloqueios_promocoes	marketing	leitura
+listar_boletos	financeiro	leitura
+listar_cadencias	crm	leitura
+listar_campanhas_marketing	marketing	leitura
+listar_campos_extras	cadastros	leitura
+listar_canais_disponiveis	canais	leitura
+listar_canais_mensagem	sistema	leitura
+listar_canais_venda	vendas	leitura
+listar_cartas_correcao_nfe	fiscal	leitura
+listar_catalogos	itens	leitura
+listar_categorias_dre	financeiro	leitura
+listar_centros_custo	estoque	leitura
+listar_cheques	financeiro	leitura
+listar_compras	estoque	leitura
+listar_compras_atrasadas	estoque	leitura
+listar_comunicados	sistema	leitura
+listar_concorrentes	canais	leitura
+listar_condicoes_pagamento	vendas	leitura
+listar_consentimentos_mensagem	sistema	leitura
+listar_contagens	estoque	leitura
+listar_contagens_abertas	estoque	leitura
+listar_contas_a_pagar	financeiro	leitura
+listar_contas_a_receber	financeiro	leitura
+listar_contas_bancarias	financeiro	leitura
+listar_contas_canais	canais	leitura
+listar_contas_fixas	financeiro	leitura
+listar_contingencias_nfce	fiscal	leitura
+listar_conversas	sistema	leitura
+listar_conversas_canais	canais	leitura
+listar_cotacoes	estoque	leitura
+listar_cupons	marketing	leitura
+listar_custos_por_loja	estoque	leitura
+listar_desempenho_fornecedores	estoque	leitura
+listar_devolucoes	vendas	leitura
+listar_devolucoes_compra	estoque	leitura
+listar_duplicados_cadastro	cadastros	leitura
+listar_embalagens_produto	itens	leitura
+listar_empresas_do_grupo	sistema	leitura
+listar_entrada_xml_mensagens	estoque	leitura
+listar_entregas	vendas	leitura
+listar_entregas_webhook	sistema	leitura
+listar_envios_concorrentes	canais	leitura
+listar_envios_nota_fiscal	fiscal	leitura
+listar_envios_nota_servico	fiscal	leitura
+listar_envios_pedido	vendas	leitura
+listar_envios_pedido_compra	estoque	leitura
+listar_equipes	sistema	leitura
+listar_etapas_oportunidade	crm	leitura
+listar_etiquetas_clientes	marketing	leitura
+listar_eventos	sistema	leitura
+listar_eventos_nota_fiscal	fiscal	leitura
+listar_eventos_nota_servico	fiscal	leitura
+listar_execucoes_pdv	crm	leitura
+listar_extratos_bancarios	financeiro	leitura
+listar_faturas_cartao	financeiro	leitura
+listar_fechamentos_comissoes	vendas	leitura
+listar_fila_mensagens	sistema	leitura
+listar_fontes_relatorio_personalizado	relatorios	leitura
+listar_formas_financeiro	financeiro	leitura
+listar_formas_pagamento	vendas	leitura
+listar_funcionarios	cadastros	leitura
+listar_gatilhos_automacao	sistema	leitura
+listar_grades	itens	leitura
+listar_grupos_produtos	itens	leitura
+listar_historico_migracao_gestaoclick	sistema	leitura
+listar_inscricoes_cadencia	crm	leitura
+listar_integracoes	canais	leitura
+listar_intermediadores	fiscal	leitura
+listar_inutilizacoes_nota_fiscal	fiscal	leitura
+listar_itens_para_etiqueta	itens	leitura
+listar_jornadas_email	marketing	leitura
+listar_links_pagamento	financeiro	leitura
+listar_links_pagamento_venda	financeiro	leitura
+listar_lista_espera	estoque	leitura
+listar_lojas	sistema	leitura
+listar_lojas_gestao	sistema	leitura
+listar_lotes	estoque	leitura
+listar_lotes_conciliacao	financeiro	leitura
+listar_lotes_migracao	sistema	leitura
+listar_lotes_notas	fiscal	leitura
+listar_mensagens_venda	vendas	leitura
+listar_metas_venda	vendas	leitura
+listar_minhas_sessoes	sistema	leitura
+listar_modelos_email_compra	estoque	leitura
+listar_modelos_email_financeiro	financeiro	leitura
+listar_modelos_etiqueta	itens	leitura
+listar_modelos_pedido	vendas	leitura
+listar_motivos_perda	vendas	leitura
+listar_motivos_perda_estoque	estoque	leitura
+listar_naturezas	fiscal	leitura
+listar_notas_compras	fiscal	leitura
+listar_notas_fiscais	fiscal	leitura
+listar_notas_servico	fiscal	leitura
+listar_notificacoes	sistema	leitura
+listar_numeros_pulados_nota_fiscal	fiscal	leitura
+listar_obrigacoes_fiscais	fiscal	leitura
+listar_opcoes_ibscbs_nfse	fiscal	leitura
+listar_oportunidades	crm	leitura
+listar_orcamentos	vendas	leitura
+listar_orcamentos_para_retomar	vendas	leitura
+listar_pacotes_contador	fiscal	leitura
+listar_pedidos_aprovacao	sistema	leitura
+listar_pedidos_canais	canais	leitura
+listar_pedidos_etiquetas_canais	canais	leitura
+listar_perfis_percentuais	vendas	leitura
+listar_perguntas_canais	canais	leitura
+listar_permissoes	sistema	leitura
+listar_pix_banco_api	financeiro	leitura
+listar_pix_inter_pagos	fiscal	leitura
+listar_plano_contas	financeiro	leitura
+listar_portal_cliente	cadastros	leitura
+listar_precos_fornecedor_item	estoque	leitura
+listar_produtos_para_compra	itens	leitura
+listar_produtos_sem_ligacao_concorrentes	canais	leitura
+listar_promocoes	marketing	leitura
+listar_promocoes_email	marketing	leitura
+listar_prospeccoes	crm	leitura
+listar_provedores_ia	sistema	leitura
+listar_publicacoes_canais	canais	leitura
+listar_publicos_promocao	marketing	leitura
+listar_reajustes_preco	itens	leitura
+listar_recebimentos_compra	estoque	leitura
+listar_recebimentos_para_boleto	financeiro	leitura
+listar_regioes_carteira	crm	leitura
+listar_regras_conciliacao	financeiro	leitura
+listar_regras_frete	vendas	leitura
+listar_relatorios	relatorios	leitura
+listar_relatorios_personalizados	relatorios	leitura
+listar_remessas_boleto	financeiro	leitura
+listar_repasses_canais	canais	leitura
+listar_repasses_cartao	financeiro	leitura
+listar_respostas_rapidas_canais	canais	leitura
+listar_retornos_boleto	financeiro	leitura
+listar_revisoes_orcamento	vendas	leitura
+listar_rotas_visita	crm	leitura
+listar_situacoes_compra	estoque	leitura
+listar_situacoes_financeiro	financeiro	leitura
+listar_situacoes_pedido	vendas	leitura
+listar_solicitacoes_titular	cadastros	leitura
+listar_tabelas_preco	itens	leitura
+listar_tabelas_rateio	financeiro	leitura
+listar_tags_item	itens	leitura
+listar_tipos_contato	cadastros	leitura
+listar_tipos_endereco	cadastros	leitura
+listar_transacoes_pagamento	fiscal	leitura
+listar_transferencias	estoque	leitura
+listar_transferencias_a_caminho	estoque	leitura
+listar_transferencias_contas	financeiro	leitura
+listar_tributacoes	fiscal	leitura
+listar_unidades	itens	leitura
+listar_vales_compra	vendas	leitura
+listar_veiculos_entrega	vendas	leitura
+listar_vendas	vendas	leitura
+listar_vinculos_pagamento_nota	fiscal	leitura
+listar_visitas_contestadas	crm	leitura
+listar_webhooks	sistema	leitura
+listar_widgets_painel	relatorios	leitura
+lote_anuncios_canais	canais	grava
+manifestar_nota_compra	fiscal	grava
+marcar_avisado_lista_espera	estoque	grava
+marcar_conversa_canal_lida	canais	grava
+marcar_etiquetas_impressas_canais	canais	grava
+marcar_tags_em_massa_produtos	itens	grava
+marcar_tags_item	itens	grava
+melhor_preco_fornecedor_item	estoque	leitura
+mesclar_cadastros	cadastros	grava
+meu_perfil_ia	nucleo	leitura
+meus_campos_protegidos	nucleo	leitura
+meus_limites	nucleo	leitura
+minhas_leituras_contagem	estoque	leitura
+modelos_painel	relatorios	leitura
+montar_pedido_de_modelo	vendas	leitura
+montar_rota_visita	crm	grava
+mover_oportunidade	crm	grava
+obter_agendamento_relatorio	crm	leitura
+obter_alcada	sistema	leitura
+obter_avisos_entregas	vendas	leitura
+obter_config_emails	sistema	leitura
+obter_config_emissao_servicos	fiscal	leitura
+obter_config_estoque	estoque	leitura
+obter_config_financeiro	financeiro	leitura
+obter_config_gerais	sistema	leitura
+obter_config_leads	crm	leitura
+obter_config_vendas	vendas	leitura
+obter_dados_empresa	fiscal	leitura
+obter_entrega	vendas	leitura
+obter_entrega_webhook	sistema	leitura
+obter_equipe	sistema	leitura
+obter_item_para_operacao_estoque	itens	leitura
+obter_numeracao_estoque	estoque	leitura
+obter_numeracao_financeiro	financeiro	leitura
+obter_numeracao_vendas	vendas	leitura
+obter_numeracoes	sistema	leitura
+obter_regras_venda_funcionario	cadastros	leitura
+obter_relatorio_personalizado	relatorios	leitura
+obter_transporte_emails	sistema	leitura
+obter_webhook	sistema	leitura
+onboarding_status	sistema	leitura
+opcoes_agendamento_relatorio	crm	leitura
+opcoes_de_estoque	estoque	leitura
+opcoes_de_itens	itens	leitura
+opcoes_de_vendas	vendas	leitura
+opcoes_fiscais	fiscal	leitura
+opcoes_publicar_anuncio	canais	leitura
+ordenar_categorias_dre	financeiro	grava
+ordenar_fotos_item	itens	grava
+ordenar_regras_conciliacao	financeiro	grava
+ordenar_situacoes_compra	estoque	grava
+ordenar_situacoes_financeiro	financeiro	grava
+ordenar_situacoes_pedido	vendas	grava
+otimizar_rota_entrega	vendas	grava
+painel_inicial	relatorios	leitura
+painel_supervisor	crm	leitura
+pausar_anuncio_canal	canais	grava
+pausar_conta_fixa	financeiro	grava
+pausar_promocao_email	marketing	grava
+pedir_recontagem	estoque	grava
+pessoas_da_agenda	crm	leitura
+preco_resolvido	itens	leitura
+preparar_pedido_consentimento_whatsapp	marketing	leitura
+prever_reajuste_precos	itens	leitura
+previa_fechamento_comissoes	vendas	leitura
+previa_migracao_gestaoclick	sistema	leitura
+previa_migracao_gestaoclick_api	sistema	leitura
+previa_publicar_anuncio	canais	leitura
+previa_relatorio_personalizado	relatorios	leitura
+previa_transferencia_carteira	crm	leitura
+previsao_promocao_email	marketing	leitura
+projecao_financeira	financeiro	leitura
+prorrogar_vale	vendas	grava
+prospeccoes_proximas	crm	leitura
+protestar_boleto	financeiro	grava
+publicar_anuncio_canal	canais	grava
+publicar_comunicado	sistema	grava
+ranking_preco_item	canais	leitura
+rascunho_lancamento	financeiro	leitura
+rastrear_lote	estoque	leitura
+reabrir_item_agenda	crm	grava
+reapresentar_cheque	financeiro	grava
+reativar_conta_fixa	financeiro	grava
+reavaliar_custo_produto	estoque	grava
+reavaliar_custos_lote	estoque	grava
+receber_transferencia	estoque	grava
+receber_xml_nota_compra	fiscal	grava
+recebiveis_cartao	financeiro	leitura
+recompra_venda	vendas	grava
+reenviar_pacote_contador	fiscal	grava
+registrar_adiantamento_cliente	financeiro	grava
+registrar_adiantamento_fornecedor	financeiro	grava
+registrar_cheque	financeiro	grava
+registrar_consentimento_email	marketing	grava
+registrar_contato_cobranca	financeiro	grava
+registrar_devolucao	vendas	grava
+registrar_devolucao_compra	estoque	grava
+registrar_leitura_contagem	estoque	grava
+registrar_motivo_perda_orcamento	vendas	grava
+registrar_perda_estoque	estoque	grava
+registrar_precos_concorrente	canais	grava
+registrar_previsao_compra	estoque	grava
+registrar_recebimento_compra	estoque	grava
+registrar_resultado_visita	crm	grava
+registrar_sugestao_integracao	canais	grava
+registrar_visita	crm	grava
+regras_de_preco	itens	leitura
+regras_do_campo	crm	leitura
+relatorio_comissoes	vendas	leitura
+relatorio_lote_migracao	sistema	leitura
+relatorio_migracao_gestaoclick_api	sistema	leitura
+relatorio_promocao	marketing	leitura
+remover_veiculo_entrega	vendas	grava
+reordenar_entrega	vendas	grava
+repassar_cheque	financeiro	grava
+repetir_lote_notas	fiscal	grava
+resgatar_pontos_fidelidade	marketing	grava
+responder_conversa	sistema	grava
+responder_convite_agenda	crm	grava
+responder_pergunta_canal	canais	grava
+restaurar_revisao_orcamento	vendas	grava
+resultado_satisfacao	crm	leitura
+resumo_cadastros	cadastros	leitura
+resumo_cartoes	financeiro	leitura
+resumo_execucao_pdv	crm	leitura
+resumo_financeiro	financeiro	leitura
+resumo_itens	itens	leitura
+resumo_oportunidades	crm	leitura
+resumo_perguntas_canais	canais	leitura
+resumo_promocoes_email	marketing	leitura
+resumo_repasses_canais	canais	leitura
+retomar_migracao_gestaoclick_api	sistema	grava
+retomar_promocao_email	marketing	grava
+rfm_do_cliente	crm	leitura
+rodar_homologacao	fiscal	grava
+saldo_adiantamentos_fornecedor	financeiro	leitura
+saldo_fidelidade	marketing	leitura
+saldo_flex	vendas	leitura
+salvar_alternativo_item	itens	grava
+salvar_avisos_email	sistema	grava
+salvar_avisos_entregas	vendas	grava
+salvar_campanha_marketing	marketing	grava
+salvar_campo_extra	cadastros	grava
+salvar_canal_venda	vendas	grava
+salvar_categoria_dre	financeiro	grava
+salvar_centro_custo	estoque	grava
+salvar_condicao_pagamento	vendas	grava
+salvar_config_boleto	financeiro	grava
+salvar_config_contagem_ciclica	estoque	grava
+salvar_config_emissao_servicos	fiscal	grava
+salvar_config_estoque	estoque	grava
+salvar_config_financeiro	financeiro	grava
+salvar_config_vendas	vendas	grava
+salvar_conta_bancaria	financeiro	grava
+salvar_conta_fixa	financeiro	grava
+salvar_conta_plano	financeiro	grava
+salvar_cupom	marketing	grava
+salvar_embalagem_produto	itens	grava
+salvar_etiqueta_cliente	marketing	grava
+salvar_forma_financeiro	financeiro	grava
+salvar_forma_pagamento	vendas	grava
+salvar_grade	itens	grava
+salvar_grupo_produtos	itens	grava
+salvar_jornada_email	marketing	grava
+salvar_mapa_migracao_gestaoclick	sistema	grava
+salvar_mensagem_venda	vendas	grava
+salvar_modelo_email_compra	estoque	grava
+salvar_modelo_email_financeiro	financeiro	grava
+salvar_modelo_etiqueta	itens	grava
+salvar_modelo_pedido	vendas	grava
+salvar_motivo_perda	vendas	grava
+salvar_motivo_perda_estoque	estoque	grava
+salvar_natureza	fiscal	grava
+salvar_numeracao_estoque	estoque	grava
+salvar_numeracao_financeiro	financeiro	grava
+salvar_numeracao_vendas	vendas	grava
+salvar_preferencias_notificacao	sistema	grava
+salvar_promocao	marketing	grava
+salvar_publico_promocao	marketing	grava
+salvar_regiao_carteira	crm	grava
+salvar_regra_conciliacao	financeiro	grava
+salvar_regra_frete	vendas	grava
+salvar_regra_preco	itens	grava
+salvar_regras_anuncio_canal	canais	grava
+salvar_relatorio_personalizado	relatorios	grava
+salvar_resposta_rapida_canal	canais	grava
+salvar_separacao_entrega	vendas	grava
+salvar_simples_rtc	fiscal	grava
+salvar_situacao_compra	estoque	grava
+salvar_situacao_financeiro	financeiro	grava
+salvar_situacao_pedido	vendas	grava
+salvar_tabela_preco	itens	grava
+salvar_tabela_rateio	financeiro	grava
+salvar_tag_item	itens	grava
+salvar_tipo_contato	cadastros	grava
+salvar_tipo_endereco	cadastros	grava
+salvar_tributacao	fiscal	grava
+salvar_unidade	itens	grava
+selecionar_campanha_marketing	marketing	leitura
+servico_uso_consumo	estoque	grava
+simular_condicao_pagamento	vendas	leitura
+simular_conta_item	relatorios	leitura
+simular_cupom	marketing	leitura
+sincronizar_anuncio_canal	canais	grava
+sincronizar_conta_canal	canais	grava
+situacao_aprovacao	sistema	leitura
+situacao_publicacao_canal	canais	leitura
+solicitar_aprovacao	sistema	grava
+status_dados_exemplo	sistema	leitura
+status_integracao	canais	leitura
+status_integracao_google	canais	leitura
+status_link_pagamento	financeiro	leitura
+status_migracao_gestaoclick_api	sistema	leitura
+sugerir_cargas_do_dia	vendas	leitura
+sugerir_categoria_anuncio	canais	leitura
+sugerir_itens	itens	leitura
+sugerir_lotes	estoque	leitura
+sugerir_ordem_rota_visita	crm	leitura
+sugerir_permissoes_grupo	sistema	leitura
+sugestao_contagem_ciclica	estoque	leitura
+sugestao_pedido_cliente	crm	leitura
+sugestao_reposicao	estoque	leitura
+testar_conexao_migracao_gestaoclick	sistema	grava
+texto_whatsapp_venda	vendas	leitura
+tipos_evento_webhook	sistema	leitura
+transferir_carteira	crm	grava
+transferir_entre_contas	financeiro	grava
+transferir_estoque	estoque	grava
+trocar_situacao_compra	estoque	grava
+uso_ia	sistema	leitura
+vendas_para_entrega	vendas	leitura
+ver_adiantamento_fornecedor	financeiro	leitura
+ver_ajuste_estoque	estoque	leitura
+ver_anuncio_canal	canais	leitura
+ver_atividade_servico	fiscal	leitura
+ver_campanha_marketing	marketing	leitura
+ver_cheque	financeiro	leitura
+ver_cliente	cadastros	leitura
+ver_cliente_360	crm	leitura
+ver_cobranca_conta	financeiro	leitura
+ver_compra	estoque	leitura
+ver_condicao_pagamento	vendas	leitura
+ver_config_boleto	financeiro	leitura
+ver_config_campo	crm	leitura
+ver_config_conta_canal	canais	leitura
+ver_config_contagem_ciclica	estoque	leitura
+ver_config_entregas	vendas	leitura
+ver_config_rotas_visita	crm	leitura
+ver_consentimento_email	marketing	leitura
+ver_conta_bancaria	financeiro	leitura
+ver_conta_canal	canais	leitura
+ver_conta_fixa	financeiro	leitura
+ver_contagem	estoque	leitura
+ver_conversa	sistema	leitura
+ver_conversa_canal	canais	leitura
+ver_cotacao	estoque	leitura
+ver_custo_produto	estoque	leitura
+ver_devolucao	vendas	leitura
+ver_envio_concorrente	canais	leitura
+ver_estado_agenda_ical	crm	leitura
+ver_etiquetas_cliente	marketing	leitura
+ver_extrato_bancario	financeiro	leitura
+ver_financeiro_da_nota	fiscal	leitura
+ver_fornecedor	cadastros	leitura
+ver_funcionario	cadastros	leitura
+ver_homologacao	fiscal	leitura
+ver_intermediador	fiscal	leitura
+ver_item_agenda	crm	leitura
+ver_jornada_email	marketing	leitura
+ver_lancamento	financeiro	leitura
+ver_lote_migracao	sistema	leitura
+ver_lote_notas	fiscal	leitura
+ver_metas_ranking	vendas	leitura
+ver_metas_vendedor	vendas	leitura
+ver_minha_rota	crm	leitura
+ver_modelo_pedido	vendas	leitura
+ver_movimentacoes_produto	estoque	leitura
+ver_natureza	fiscal	leitura
+ver_nfse_do_recebimento	fiscal	leitura
+ver_nfse_recebida	fiscal	leitura
+ver_nota_compra	fiscal	leitura
+ver_nota_fiscal	fiscal	leitura
+ver_nota_servico	fiscal	leitura
+ver_orcamento	vendas	leitura
+ver_pacote_contador	fiscal	leitura
+ver_pedido_canal	canais	leitura
+ver_pergunta_canal	canais	leitura
+ver_plano_da_empresa	sistema	leitura
+ver_positivacao	crm	leitura
+ver_previsao_compra	estoque	leitura
+ver_produto	itens	leitura
+ver_promocao	marketing	leitura
+ver_promocao_email	marketing	leitura
+ver_prontidao_vinculo_pagamento	fiscal	leitura
+ver_prospeccao	crm	leitura
+ver_reajuste_preco	itens	leitura
+ver_remessa_boleto	financeiro	leitura
+ver_repasse_canal	canais	leitura
+ver_retorno_boleto	financeiro	leitura
+ver_revisao_orcamento	vendas	leitura
+ver_rota_visita	crm	leitura
+ver_roteiro_semana	crm	leitura
+ver_servico	itens	leitura
+ver_transferencia	estoque	leitura
+ver_transportadora	cadastros	leitura
+ver_tributacao	fiscal	leitura
+ver_vale_compra	vendas	leitura
+ver_venda	vendas	leitura
+verificar_orcamento_despesas	financeiro	leitura
+vincular_anuncio_canal	canais	grava
+vincular_etiquetas_cliente	marketing	grava
+vincular_pagamento_nota	fiscal	grava
+visto_orcamento	vendas	leitura
+visto_venda	vendas	leitura
+[assistente] ferramentas de leitura que o modelo recebe
+achar_produto_contagem
+acompanhamento_entregas_do_dia
+agenda_de_hoje
+agenda_por_origem
+aging_financeiro
+aliquotas_loja
+analise_despesas
+atividade_canais
+atividade_integracao
+baixar_danfe_pdf
+baixar_danfse_pdf
+buscar_clientes
+buscar_fornecedores
+buscar_item_por_codigo
+buscar_produtos
+buscar_servicos
+buscar_transportadoras
+buscar_venda_devolucao
+calcular_desconto_antecipacao
+calcular_encargos_atraso
+calcular_nota_fiscal
+calcular_nota_servico
+candidatos_conta_cartao
+candidatos_linha_extrato
+carteira_cheques
+carteira_do_cliente
+catalogo_eventos
+clientes_em_risco
+clientes_para_rota_visita
+cobertura_contagem_ciclica
+comparar_precos_concorrentes
+comparar_revisoes_orcamento
+conferir_migracao
+conferir_nota_antes_de_emitir
+conferir_pedido_campo
+conferir_recebimento_compra
+conferir_xml_com_pedido
+config_cartao
+consulta_automatica_compras
+consultar_adiantamentos_fornecedor
+consultar_boleto
+consultar_catalogo_campo
+consultar_cep
+consultar_cnpj
+consultar_desempenho_fornecedor
+consultar_devolucao_compra
+consultar_dre
+consultar_entrada_xml
+consultar_fechamento_periodo
+consultar_fluxo_de_caixa
+consultar_garantia
+consultar_mdfe_nao_encerrados
+consultar_metas
+consultar_municipio
+consultar_ncm
+consultar_orcamento_despesas
+consultar_painel
+consultar_pedido_aprovacao
+consultar_recebimento_compra
+consultar_roi
+consultar_vale_compra
+conta_da_venda
+contador_categorias_contribuicoes
+contador_checar_efd_contribuicoes
+contador_checar_sped
+contador_checklist_fechamento
+contador_conferencia_cfop
+contador_conferencia_icms
+contador_conferencia_pis_cofins
+contador_contar_pacotes
+contador_listar_arquivos
+contador_listar_carteira
+contador_listar_divergencias
+contador_listar_pacotes
+contador_listar_pendencias
+contador_regras_contribuicoes
+contador_resumo_competencia
+contador_ver_config_exportacao
+contador_ver_depara
+contador_ver_pacote
+contar_notificacoes_nao_lidas
+contar_pacote_contador
+contar_publico_da_promocao
+contar_publico_promocao
+cotar_frete
+credito_cliente
+devolucoes_da_venda
+diagnosticar_locais_nfe
+disponibilidade_agenda
+divergencias_taxa
+documento_recibo
+documento_vale
+envios_lancamento
+estado_mercado_pago
+estado_telegram
+eventos_boleto
+eventos_cadastro
+eventos_compra
+eventos_item
+eventos_lancamento
+eventos_pedido
+explicar_ibscbs
+explicar_rejeicao_sefaz
+extrato_bancario_pendente
+extrato_credito_cliente
+extrato_pessoa
+fiscal_divergencias_cadastro
+gasto_ia_concorrentes
+gerar_pix
+gerar_relatorio
+gerar_relatorio_personalizado
+gestao_grupo_economico
+giro_estoque
+grupos_compartilhar_relatorio
+historico_agendamento_relatorio
+historico_carteira
+historico_valores_produto
+historico_valores_servico
+ia_resumo_ultimo
+ia_uso
+implantacao_painel
+interpretar_anotacao_agenda
+item_para_venda
+ler_avisos_email
+ler_codigo_barras_boleto
+ler_pedido_de_arquivo
+ler_preferencias_notificacao
+ler_regua_cobranca
+ler_xml_compra
+linha_do_tempo_cliente
+linhas_repasse_cartao
+lista_separacao_canais
+lista_separacao_entrega
+listar_a_chegar
+listar_acoes_ia
+listar_agenda
+listar_agendamentos_relatorio
+listar_ajustes_estoque
+listar_alertas_seguranca
+listar_alternativos_item
+listar_anexos_lancamento
+listar_anotacoes_lancamento
+listar_anotacoes_pedido
+listar_anuncios_canais
+listar_aprovacoes
+listar_arquivos_cartao
+listar_atividades_servico
+listar_bancos_boleto
+listar_bloqueios_promocoes
+listar_boletos
+listar_cadencias
+listar_campanhas_marketing
+listar_campos_extras
+listar_canais_disponiveis
+listar_canais_mensagem
+listar_canais_venda
+listar_cartas_correcao_nfe
+listar_catalogos
+listar_categorias_dre
+listar_centros_custo
+listar_cheques
+listar_compras
+listar_compras_atrasadas
+listar_comunicados
+listar_concorrentes
+listar_condicoes_pagamento
+listar_consentimentos_mensagem
+listar_contagens
+listar_contagens_abertas
+listar_contas_a_pagar
+listar_contas_a_receber
+listar_contas_bancarias
+listar_contas_canais
+listar_contas_fixas
+listar_contingencias_nfce
+listar_conversas
+listar_conversas_canais
+listar_cotacoes
+listar_cupons
+listar_custos_por_loja
+listar_desempenho_fornecedores
+listar_devolucoes
+listar_devolucoes_compra
+listar_duplicados_cadastro
+listar_embalagens_produto
+listar_empresas_do_grupo
+listar_entrada_xml_mensagens
+listar_entregas
+listar_entregas_webhook
+listar_envios_concorrentes
+listar_envios_nota_fiscal
+listar_envios_nota_servico
+listar_envios_pedido
+listar_envios_pedido_compra
+listar_equipes
+listar_etapas_oportunidade
+listar_etiquetas_clientes
+listar_eventos
+listar_eventos_nota_fiscal
+listar_eventos_nota_servico
+listar_execucoes_pdv
+listar_extratos_bancarios
+listar_faturas_cartao
+listar_fechamentos_comissoes
+listar_fila_mensagens
+listar_fontes_relatorio_personalizado
+listar_formas_financeiro
+listar_formas_pagamento
+listar_funcionarios
+listar_gatilhos_automacao
+listar_grades
+listar_grupos_produtos
+listar_historico_migracao_gestaoclick
+listar_inscricoes_cadencia
+listar_integracoes
+listar_intermediadores
+listar_inutilizacoes_nota_fiscal
+listar_itens_para_etiqueta
+listar_jornadas_email
+listar_links_pagamento
+listar_links_pagamento_venda
+listar_lista_espera
+listar_lojas
+listar_lojas_gestao
+listar_lotes
+listar_lotes_conciliacao
+listar_lotes_migracao
+listar_lotes_notas
+listar_mensagens_venda
+listar_metas_venda
+listar_minhas_sessoes
+listar_modelos_email_compra
+listar_modelos_email_financeiro
+listar_modelos_etiqueta
+listar_modelos_pedido
+listar_motivos_perda
+listar_motivos_perda_estoque
+listar_naturezas
+listar_notas_compras
+listar_notas_fiscais
+listar_notas_servico
+listar_notificacoes
+listar_numeros_pulados_nota_fiscal
+listar_obrigacoes_fiscais
+listar_opcoes_ibscbs_nfse
+listar_oportunidades
+listar_orcamentos
+listar_orcamentos_para_retomar
+listar_pacotes_contador
+listar_pedidos_aprovacao
+listar_pedidos_canais
+listar_pedidos_etiquetas_canais
+listar_perfis_percentuais
+listar_perguntas_canais
+listar_permissoes
+listar_pix_banco_api
+listar_pix_inter_pagos
+listar_plano_contas
+listar_portal_cliente
+listar_precos_fornecedor_item
+listar_produtos_para_compra
+listar_produtos_sem_ligacao_concorrentes
+listar_promocoes
+listar_promocoes_email
+listar_prospeccoes
+listar_provedores_ia
+listar_publicacoes_canais
+listar_publicos_promocao
+listar_reajustes_preco
+listar_recebimentos_compra
+listar_recebimentos_para_boleto
+listar_regioes_carteira
+listar_regras_conciliacao
+listar_regras_frete
+listar_relatorios
+listar_relatorios_personalizados
+listar_remessas_boleto
+listar_repasses_canais
+listar_repasses_cartao
+listar_respostas_rapidas_canais
+listar_retornos_boleto
+listar_revisoes_orcamento
+listar_rotas_visita
+listar_situacoes_compra
+listar_situacoes_financeiro
+listar_situacoes_pedido
+listar_solicitacoes_titular
+listar_tabelas_preco
+listar_tabelas_rateio
+listar_tags_item
+listar_tipos_contato
+listar_tipos_endereco
+listar_transacoes_pagamento
+listar_transferencias
+listar_transferencias_a_caminho
+listar_transferencias_contas
+listar_tributacoes
+listar_unidades
+listar_vales_compra
+listar_veiculos_entrega
+listar_vendas
+listar_vinculos_pagamento_nota
+listar_visitas_contestadas
+listar_webhooks
+listar_widgets_painel
+melhor_preco_fornecedor_item
+meu_perfil_ia
+meus_campos_protegidos
+meus_limites
+minhas_leituras_contagem
+modelos_painel
+montar_pedido_de_modelo
+obter_agendamento_relatorio
+obter_alcada
+obter_avisos_entregas
+obter_config_emails
+obter_config_emissao_servicos
+obter_config_estoque
+obter_config_financeiro
+obter_config_gerais
+obter_config_leads
+obter_config_vendas
+obter_dados_empresa
+obter_entrega
+obter_entrega_webhook
+obter_equipe
+obter_item_para_operacao_estoque
+obter_numeracao_estoque
+obter_numeracao_financeiro
+obter_numeracao_vendas
+obter_numeracoes
+obter_regras_venda_funcionario
+obter_relatorio_personalizado
+obter_transporte_emails
+obter_webhook
+onboarding_status
+opcoes_agendamento_relatorio
+opcoes_de_estoque
+opcoes_de_itens
+opcoes_de_vendas
+opcoes_fiscais
+opcoes_publicar_anuncio
+painel_inicial
+painel_supervisor
+pessoas_da_agenda
+preco_resolvido
+preparar_pedido_consentimento_whatsapp
+prever_reajuste_precos
+previa_fechamento_comissoes
+previa_migracao_gestaoclick
+previa_migracao_gestaoclick_api
+previa_publicar_anuncio
+previa_relatorio_personalizado
+previa_transferencia_carteira
+previsao_promocao_email
+projecao_financeira
+prospeccoes_proximas
+ranking_preco_item
+rascunho_lancamento
+rastrear_lote
+recebiveis_cartao
+regras_de_preco
+regras_do_campo
+relatorio_comissoes
+relatorio_lote_migracao
+relatorio_migracao_gestaoclick_api
+relatorio_promocao
+resultado_satisfacao
+resumo_cadastros
+resumo_cartoes
+resumo_execucao_pdv
+resumo_financeiro
+resumo_itens
+resumo_oportunidades
+resumo_perguntas_canais
+resumo_promocoes_email
+resumo_repasses_canais
+rfm_do_cliente
+saldo_adiantamentos_fornecedor
+saldo_fidelidade
+saldo_flex
+selecionar_campanha_marketing
+simular_condicao_pagamento
+simular_conta_item
+simular_cupom
+situacao_aprovacao
+situacao_publicacao_canal
+status_dados_exemplo
+status_integracao
+status_integracao_google
+status_link_pagamento
+status_migracao_gestaoclick_api
+sugerir_cargas_do_dia
+sugerir_categoria_anuncio
+sugerir_itens
+sugerir_lotes
+sugerir_ordem_rota_visita
+sugerir_permissoes_grupo
+sugestao_contagem_ciclica
+sugestao_pedido_cliente
+sugestao_reposicao
+texto_whatsapp_venda
+tipos_evento_webhook
+uso_ia
+vendas_para_entrega
+ver_adiantamento_fornecedor
+ver_ajuste_estoque
+ver_anuncio_canal
+ver_atividade_servico
+ver_campanha_marketing
+ver_cheque
+ver_cliente
+ver_cliente_360
+ver_cobranca_conta
+ver_compra
+ver_condicao_pagamento
+ver_config_boleto
+ver_config_campo
+ver_config_conta_canal
+ver_config_contagem_ciclica
+ver_config_entregas
+ver_config_rotas_visita
+ver_consentimento_email
+ver_conta_bancaria
+ver_conta_canal
+ver_conta_fixa
+ver_contagem
+ver_conversa
+ver_conversa_canal
+ver_cotacao
+ver_custo_produto
+ver_devolucao
+ver_envio_concorrente
+ver_estado_agenda_ical
+ver_etiquetas_cliente
+ver_extrato_bancario
+ver_financeiro_da_nota
+ver_fornecedor
+ver_funcionario
+ver_homologacao
+ver_intermediador
+ver_item_agenda
+ver_jornada_email
+ver_lancamento
+ver_lote_migracao
+ver_lote_notas
+ver_metas_ranking
+ver_metas_vendedor
+ver_minha_rota
+ver_modelo_pedido
+ver_movimentacoes_produto
+ver_natureza
+ver_nfse_do_recebimento
+ver_nfse_recebida
+ver_nota_compra
+ver_nota_fiscal
+ver_nota_servico
+ver_orcamento
+ver_pacote_contador
+ver_pedido_canal
+ver_pergunta_canal
+ver_plano_da_empresa
+ver_positivacao
+ver_previsao_compra
+ver_produto
+ver_promocao
+ver_promocao_email
+ver_prontidao_vinculo_pagamento
+ver_prospeccao
+ver_reajuste_preco
+ver_remessa_boleto
+ver_repasse_canal
+ver_retorno_boleto
+ver_revisao_orcamento
+ver_rota_visita
+ver_roteiro_semana
+ver_servico
+ver_transferencia
+ver_transportadora
+ver_tributacao
+ver_vale_compra
+ver_venda
+verificar_orcamento_despesas
+visto_orcamento
+visto_venda
+[assistente] propostas
+propor_criar_lancamento
+propor_criar_orcamento
+propor_criar_cliente
+propor_criar_fornecedor
+propor_atualizar_cliente
+propor_criar_cotacao
+propor_fazer_ajuste_estoque
+[assistente] propostas no catálogo: nome	módulo	ação
+atualizar_cliente	cadastros	cadastros.clientes.editar
+baixar_lancamento	financeiro	financeiro.baixar
+criar_cliente	cadastros	cadastros.clientes.criar
+criar_compromisso	crm	agenda.editar
+criar_cotacao	estoque	estoque.cotacoes.criar
+criar_fornecedor	cadastros	cadastros.fornecedores.criar
+criar_lancamento	financeiro	financeiro.pagar.criar|financeiro.receber.criar
+criar_lembrete	crm	agenda.editar
+criar_orcamento	vendas	vendas.orcamentos.criar
+criar_tarefa	crm	agenda.editar
+fazer_ajuste_estoque	estoque	estoque.ajustes.criar
+lancar_compra	estoque	estoque.compras.criar
+transferir_estoque	estoque	estoque.transferencias.criar
+[conversa] comandos e ferramenta: nome	módulo	ação
+comando adicionar	vendas	vendas.orcamentos.criar
+comando cliente	vendas	vendas.orcamentos.criar
+comando condicao	vendas	vendas.orcamentos.criar
+comando costuma	vendas	vendas.orcamentos.criar
+comando desconto	vendas	vendas.orcamentos.criar
+comando devendo	financeiro	vendas.orcamentos.criar
+comando estoque	estoque	vendas.orcamentos.criar
+comando mostrar	vendas	vendas.orcamentos.criar
+comando remover	vendas	vendas.orcamentos.criar
+comando remover_ultimo	vendas	vendas.orcamentos.criar
+comando repetir	vendas	vendas.orcamentos.criar
+comando resumo	vendas	vendas.orcamentos.criar
+conversa traduzir_comandos	vendas	ia.usar
+[atendimento] ferramentas: nome	módulo	ação
+buscar_produtos	itens	*
+encaminhar_atendente	sistema	*
+informacoes_loja	sistema	*
+meus_pedidos	vendas	*
