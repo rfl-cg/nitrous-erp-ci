@@ -1,0 +1,61 @@
+# Casos de dados pessoais (DUP-113): entrada<TAB>saída esperada, com as marcas «[tipo]» das issues.
+# Lido por api/internal/platform/observ/pii_test.go (RedigirPII, Sentry) e por scripts/testes/sentry-issues.test.sh
+# (def limpar do jq, issues do GitHub): as duas listas têm de dar a mesma saída. Só dados fictícios.
+# Fica dentro de api/ porque os testes Go rodam em Docker só com api/ montado.
+contato fulano@exemplo.test	contato [email]
+jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc	jwt [jwt]
+chave ghp_abcdefghijklmnop e sk-abcdefghijkl	chave [segredo] e [segredo]
+Bearer abcdefghijklmnopqrstu	Bearer=[segredo]
+token=abcdefghijkl12/restOfSecretValueXYZ	token=[segredo]
+cnpj 12.345.678/0001-95 e 12345678000195	cnpj [cnpj] e [cnpj]
+cnpj 12.ABC.345/01DE-35 e 12ABC34501DE35	cnpj [cnpj] e [cnpj]
+cpf 123.456.789-09 e 12345678909	cpf [cpf] e [cpf]
+ip 10.0.0.1	ip [ip]
+ip 2001:db8:0:0:0:0:0:1	ip [ip]
+ip 2001:db8::1, fe80::1 e ::1	ip [ip], [ip] e [ip]
+std::vector Bad:: hora 12:29:26 e 12:29	std::vector Bad:: hora 12:29:26 e 12:29
+tel (11) 99999-0000	tel [telefone]
+tel +55 11 98888-0000	tel [telefone]
+tel 11 98765-4321	tel [telefone]
+# Fronteira (DUP-113): dígito colado antes ou depois não deixa mascarar; letra deixa.
++5511987654321x	[telefone]x
+(11)98765-4321_a	[telefone]_a
+ramal1+5511987654321	ramal1[telefone]
+12:34:56:78	[ip]
++551198765432109	+551198765432109
+(11)98765-43210	(11)98765-43210
+x11 98765-4321y	x[telefone]y
+111 98765-4321	111 98765-4321
+11 98765-43210	11 98765-43210
+12:34::1	[ip]
+_2001:db8::1_ e _1:2:3:4_	_[ip]_ e _1:2:3:4_
+x:1:2:3:4	x:[ip]
+(11) 99999-0000:::	[telefone]:::
+tel 11 98765-4321:a:b	tel [telefone]:a:b
+é2001:db8:0:0:0:0:0:1	é[ip]
+# Fronteira ASCII (ROB-47): letra acentuada colada não impede, como no `\b` do Go; e o «(?i)» não muda a fronteira («ſ», «K» Kelvin).
+é12345678909	é[cpf]
+12345678909ç	[cpf]ç
+ação 12.345.678/0001-95ã	ação [cnpj]ã
+é10.0.0.1	é[ip]
+éeyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc	é[jwt]
+çghp_abcdefghijklmnop	ç[segredo]
+ſ12ABC34501DE35 e 12ABC34501DE35K	ſ[cnpj] e [cnpj]K
+xK2abc34501de35	x[cnpj]
+# ROB-50: CNPJ com «ſ»/«K» (Kelvin, U+212A) no começo ou na 12ª posição do trecho e valor de bearer/token com «ſ»/«K»: o Go e o jq mascaram a união.
+cnpj ſ2ABC34501DE35	cnpj [cnpj]
+cnpj K2ABC34501DE35	cnpj [cnpj]
+cnpj 12ABC34501Dſ35	cnpj [cnpj]
+cnpj 12ABC34501DK35	cnpj [cnpj]
+token=aaaaaaaaaaaaſaaaaaaa	token=[segredo]
+token=aaaaaaaaaaaaKaaaaaaa	token=[segredo]
+# ROB-50: o ramo de «ſ»/«K» no começo só pega o que sobrou à vista; nunca come o começo de um CNPJ ou IP que já era mascarado inteiro.
+ſaaaaaaaaaaſ12.345.678/0001-95	ſaaaaaaaaaaſ[cnpj]
+tel ſabcdefghijK10.0.0.1	tel ſabcdefghijK[ip]
+tel ſabcdefghijK10.0.0.1	tel [cnpj].0.0.1
+saaaaaaaaaaaaſ12345678909 ſ2ABC34501DE35	saaaaaaaaaaaaſ[cpf] [cnpj]
+12.345.678/0001-95ſaaaaaaaaaaſ10.0.0.1	[cnpj]ſaaaaaaaaaaſ[ip]
+tel 12345678000195ſaaaaaaaaaaſ11 98765-4321	tel [cnpj]ſaaaaaaaaaaſ[telefone]
+12345678909ſ12.345.678/0001-95	[cpf]ſ[cnpj]
+731s9309276ſ23.465.425/9740-45	731s9309276ſ[cnpj]
+12.345.678/0001-95ſaaaaaaaaaaK12:34:56:78	[cnpj][cnpj]:34:56:78
