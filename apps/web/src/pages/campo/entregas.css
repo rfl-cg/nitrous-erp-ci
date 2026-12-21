@@ -1,0 +1,77 @@
+/* Entregas no Modo vendedor (LX-07). Tudo sob `.ent`; sem animação própria, só tokens do projeto. */
+.ent { display: flex; flex-direction: column; gap: 12px; padding-bottom: 96px; }
+.ent-nova { min-height: 48px; justify-content: center; font-weight: 600; }
+.ent-sub { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.ent-cab { display: flex; align-items: center; gap: 10px; }
+.ent-cab b { flex: 1; font-size: 17px; font-weight: 600; }
+.ent-voltar { min-height: 44px; display: inline-flex; align-items: center; color: var(--text-2); font-size: 14px; }
+.ent-passos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-2); }
+.ent-passos button { min-height: 44px; border: 0; border-radius: var(--radius-btn); background: transparent; color: var(--text-2); font: inherit; font-weight: 600; }
+.ent-passos button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm, 0 0 0 1px var(--border)); }
+.ent-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ent-acoes .btn, .ent-sair { min-height: 48px; justify-content: center; font-weight: 600; }
+.ent-prog { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.ent-grupo h3 { margin: 4px 0 6px; display: flex; flex-direction: column; font-size: 15px; font-weight: 600; }
+.ent-grupo h3 small { color: var(--text-2); font-size: 12.5px; font-weight: 500; }
+.ent-itens { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.ent-itens li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.ent-itens li:last-child { border-bottom: 0; }
+.ent-itens li.ok .ent-it-tx small { color: var(--success); font-weight: 600; }
+.ent-it-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ent-it-tx b { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.ent-it-tx small { color: var(--text-2); font-size: 12.5px; }
+.ent-stp { flex: none; }
+.ent-stp small { color: var(--text-3); font-weight: 500; }
+.ent-rodape { position: sticky; bottom: 76px; display: flex; }
+.ent-rodape .btn { flex: 1; min-height: 52px; justify-content: center; font-weight: 600; }
+.ent-total { margin: 0; font-size: 14px; }
+
+.ent-paradas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ent-parada { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.ent-parada.entregue { opacity: .78; }
+.ent-parada.nao_entregue { border-color: var(--warning); }
+.ent-parada-corpo { width: 100%; display: flex; align-items: flex-start; gap: 10px; min-height: 64px; padding: 12px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.ent-n { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface-2); font-size: 13px; font-weight: 700; }
+.entregue .ent-n { background: var(--success-bg); color: var(--success); }
+.ent-parada-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ent-parada-tx b { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.ent-parada-tx small { color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.ent-parada-ac { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 12px 50px; }
+.ent-parada-ac .btn { min-height: 44px; }
+
+.ent-ps { display: flex; flex-direction: column; gap: 12px; }
+.ent-ps-info { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.ent-ps-ac { display: flex; flex-direction: column; gap: 8px; }
+.ent-ps-ac .btn { min-height: 52px; justify-content: center; font-weight: 600; }
+.ent-receber-faixa { margin: 0; display: flex; justify-content: space-between; padding: 12px; border: 1px solid var(--accent); border-radius: var(--radius-card); background: var(--surface-2); }
+.ent-porta { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 13px; }
+
+.ent-prova { display: flex; flex-direction: column; gap: 14px; }
+.ent-foto { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ent-foto img { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--radius-card); border: 1px solid var(--border); }
+.ent-foto-vazia { width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-card); color: var(--text-2); }
+.ent-foto .btn, .ent-foto-btn { min-height: 44px; }
+.ent-rot { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; }
+.ent-campo { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.ent-campo input, .ent-campo select { min-height: 44px; font-size: 16px; font-weight: 400; }
+.ent-campo.f > span { font-size: inherit; font-weight: inherit; color: inherit; } /* ROB-99: o rótulo via `Field` fica como o dos outros campos da prova (o `.f > span` global o deixava menor e mais claro) */
+.ent-opcoes { display: grid; gap: 8px; }
+.ent-opcoes button { display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--text); font: inherit; text-align: left; }
+.ent-opcoes button.on { border-color: var(--accent); background: var(--surface-2); }
+.ent-opcoes small { color: var(--text-2); }
+
+.ent-escolher { display: flex; flex-direction: column; gap: 12px; }
+.ent-vendas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ent-vendas li { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.ent-vendas li.on { border-color: var(--accent); }
+.ent-venda { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px; }
+.ent-venda input { width: 22px; height: 22px; flex: none; }
+.ent-venda-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ent-venda-tx b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.ent-venda-tx small { color: var(--text-2); font-size: 12.5px; }
+.ent-receber { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 8px 44px; font-size: 13.5px; }
+.ent-fim { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.ent-rev { display: flex; flex-direction: column; gap: 8px; }
+
+/* ENT-03: o mapa da rota na carga. */
+.ent-rota-mapa { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); }
