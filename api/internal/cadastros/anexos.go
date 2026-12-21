@@ -1,0 +1,412 @@
+package cadastros
+
+import (
+	"context"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/fechamento"
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/audit"
+	"nitrous/api/internal/platform/authctx"
+	"nitrous/api/internal/platform/edicao"
+	"nitrous/api/internal/platform/perms"
+	"nitrous/api/internal/platform/storage"
+	"nitrous/api/internal/platform/texto"
+)
+
+const maxAnexo = 5 << 20
+
+// maxAnexosLancamento limita quantos arquivos um lançamento financeiro guarda (GAP-01).
+const maxAnexosLancamento = 20
+
+// mimesLancamento são os tipos aceitos nos anexos de lançamento, conferidos pelos bytes iniciais (não pelo nome).
+var mimesLancamento = map[string]bool{"application/pdf": true, "image/png": true, "image/jpeg": true, "image/gif": true, "image/webp": true}
+
+// conferirPedido vale só para entidade "pedido": o anexo segue a etapa do documento (orçamento pede vendas.orcamentos.*,
+// venda pede vendas.vendas.*); quem só tem orçamento não lê nem mexe em anexo de venda (SEG-15, auditoria L9).
+func conferirPedido(ctx context.Context, tx pgx.Tx, id uuid.UUID, acao string) error {
+	var etapa string
+	if err := tx.QueryRow(ctx, `SELECT etapa FROM pedidos WHERE id = $1 AND deleted_at IS NULL`, id).Scan(&etapa); err != nil {
+		if err == pgx.ErrNoRows {
+			return apperr.NotFound("Cadastro")
+		}
+		return err
+	}
+	dom, perm := acesso.DomVendas, "vendas.vendas."+acao
+	if etapa == "orcamento" {
+		dom, perm = acesso.DomOrcamentos, "vendas.orcamentos."+acao
+	}
+	if err := perms.Require(ctx, perm); err != nil {
+		return err
+	}
+	// PERM-05: o anexo do documento segue o escopo de registro dele (fora do escopo da pessoa, 404 como o documento).
+	return acesso.ExigirRegistro(ctx, tx, dom, operacaoDoAnexo(acao), id, "Cadastro")
+}
+
+// operacaoDoAnexo leva a ação do anexo («ver» ou «editar») à operação do escopo de registro (PERM-05).
+func operacaoDoAnexo(acao string) acesso.Operacao {
+	if acao == "ver" {
+		return acesso.OpVer
+	}
+	return acesso.OpEditar
+}
+
+// conferirLancamento vale só para entidade "lancamento": exige a permissão do lado do lançamento (pagar ou
+// receber), e, ao alterar, que o período financeiro da competência não esteja fechado (OE-01).
+func conferirLancamento(ctx context.Context, tx pgx.Tx, id uuid.UUID, acao string, altera bool) error {
+	var tipo string
+	var comp time.Time
+	if err := tx.QueryRow(ctx, `SELECT tipo, competencia FROM lancamentos WHERE id = $1 AND deleted_at IS NULL`, id).Scan(&tipo, &comp); err != nil {
+		if err == pgx.ErrNoRows {
+			return apperr.NotFound("Cadastro")
+		}
+		return err
+	}
+	if err := perms.Require(ctx, "financeiro."+tipo+"."+acao); err != nil {
+		return err
+	}
+	if tipo == "receber" { // PERM-05: o anexo da conta a receber segue o escopo dela
+		if err := acesso.ExigirRegistro(ctx, tx, acesso.DomReceber, operacaoDoAnexo(acao), id, "Cadastro"); err != nil {
+			return err
+		}
+	}
+	if altera {
+		return fechamento.Conferir(ctx, tx, fechamento.Financeiro, comp)
+	}
+	return nil
+}
+
+type Anexo struct {
+	ID       uuid.UUID `json:"id"`
+	Nome     string    `json:"nome"`
+	Mime     string    `json:"mime"`
+	Tamanho  int64     `json:"tamanho"`
+	CriadoEm time.Time `json:"criado_em"`
+}
+
+// entidades que aceitam anexos e a permissão de cada uma
+func permEntidade(entidade, acao string) (string, error) {
+	switch entidade {
+	case "cliente", "fornecedor", "transportadora":
+		return Papel(entidade).perm(acao), nil
+	case "funcionario":
+		return "cadastros.funcionarios." + acao, nil
+	case "produto":
+		return "itens.produtos." + acao, nil
+	case "servico":
+		return "itens.servicos." + acao, nil
+	case "comunicado":
+		// LX-12: quem recebeu o comunicado vê o anexo (o conferir é do «existe»); só quem publica anexa e remove
+		if acao == "ver" {
+			return "", nil
+		}
+		return "comunicados.publicar", nil
+	case "pedido":
+		if acao == "ver" {
+			return "vendas.vendas.ver|vendas.orcamentos.ver", nil
+		}
+		return "vendas.vendas.editar|vendas.orcamentos.editar", nil
+	case "compra":
+		return "estoque.compras." + acao, nil
+	case "lancamento":
+		if acao == "ver" {
+			return "financeiro.pagar.ver|financeiro.receber.ver", nil
+		}
+		return "financeiro.pagar.editar|financeiro.receber.editar", nil
+	}
+	return "", apperr.InvalidMsg("Entidade inválida para anexos.")
+}
+
+func tabelaEntidade(entidade string) string {
+	if entidade == "funcionario" {
+		return "funcionarios"
+	}
+	if entidade == "produto" || entidade == "servico" {
+		return "itens"
+	}
+	if entidade == "pedido" {
+		return "pedidos"
+	}
+	if entidade == "lancamento" {
+		return "lancamentos"
+	}
+	if entidade == "compra" {
+		return "compras"
+	}
+	return "pessoas"
+}
+
+// exigir confere a permissão de um anexo; vazia (anexo de comunicado) não exige permissão, só o que o «existe» confere.
+func exigir(ctx context.Context, perm string) error {
+	if perm == "" {
+		return nil
+	}
+	return perms.Require(ctx, perm)
+}
+
+func (s *Service) existe(ctx context.Context, tx pgx.Tx, entidade string, id uuid.UUID, acao string) error {
+	if entidade == "comunicado" {
+		// ver: quem recebeu o comunicado ou quem o gere dentro do alcance das suas lojas (Service.GestaoDeAnexo); anexar e remover: só
+		// quem o gere (ter recebido o comunicado de outra pessoa não dá o direito de mexer nos anexos dele)
+		pr := authctx.Atual(ctx)
+		var ok bool
+		var err error
+		if acao == "ver" {
+			err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM comunicado_destinatarios WHERE comunicado_id = $1 AND user_id = $2)`, id, pr.UserID).Scan(&ok)
+		}
+		if err == nil && !ok {
+			if gere := s.GestaoDeAnexo[entidade]; gere != nil {
+				ok, err = gere(ctx, tx, id)
+			}
+		}
+		if err == nil && !ok {
+			err = apperr.NotFound("Comunicado")
+		}
+		return err
+	}
+	var ok bool
+	q := `SELECT EXISTS(SELECT 1 FROM ` + tabelaEntidade(entidade) + ` WHERE id = $1 AND deleted_at IS NULL`
+	args := []any{id}
+	if entidade == "produto" || entidade == "servico" {
+		q += ` AND tipo = $2`
+		args = append(args, entidade)
+	} else if entidade != "funcionario" && entidade != "pedido" && entidade != "lancamento" && entidade != "compra" {
+		q += ` AND papel = $2`
+		args = append(args, entidade)
+	}
+	if err := tx.QueryRow(ctx, q+`)`, args...).Scan(&ok); err != nil {
+		return err
+	}
+	if !ok {
+		return apperr.NotFound("Cadastro")
+	}
+	// documentos de uma loja: só quem tem acesso a ela
+	if entidade == "pedido" || entidade == "lancamento" || entidade == "compra" || entidade == "os" {
+		var loja uuid.UUID
+		if err := tx.QueryRow(ctx, `SELECT loja_id FROM `+tabelaEntidade(entidade)+` WHERE id = $1`, id).Scan(&loja); err != nil {
+			return err
+		}
+		return perms.RequireLoja(ctx, tx, loja)
+	}
+	if entidade == "cliente" { // PERM-05: anexo (e foto) de cliente fora da carteira da pessoa: 404
+		return acesso.ExigirRegistro(ctx, tx, acesso.DomClientes, operacaoDoAnexo(acao), id, "Cadastro")
+	}
+	return nil
+}
+
+func (s *Service) ListarAnexos(ctx context.Context, entidade string, id uuid.UUID) ([]Anexo, error) {
+	p, err := permEntidade(entidade, "ver")
+	if err != nil {
+		return nil, err
+	}
+	if err := exigir(ctx, p); err != nil {
+		return nil, err
+	}
+	var out []Anexo
+	err = s.db.Tx(ctx, func(tx pgx.Tx) error {
+		if err := s.existe(ctx, tx, entidade, id, "ver"); err != nil {
+			return err
+		}
+		if entidade == "lancamento" {
+			if err := conferirLancamento(ctx, tx, id, "ver", false); err != nil {
+				return err
+			}
+		}
+		if entidade == "pedido" {
+			if err := conferirPedido(ctx, tx, id, "ver"); err != nil {
+				return err
+			}
+		}
+		rows, err := tx.Query(ctx, `SELECT id, nome, mime, tamanho, created_at FROM anexos WHERE entidade = $1 AND entidade_id = $2 ORDER BY created_at DESC`, entidade, id)
+		if err != nil {
+			return err
+		}
+		out, err = pgx.CollectRows(rows, pgx.RowToStructByPos[Anexo])
+		return err
+	})
+	if out == nil {
+		out = []Anexo{}
+	}
+	return out, err
+}
+
+// SalvarArquivo grava um anexo. Com foto=true, o arquivo vira a foto do cadastro (só imagens).
+func (s *Service) SalvarArquivo(ctx context.Context, st storage.Storage, entidade string, id uuid.UUID, nome string, data []byte, foto bool, versoes ...*time.Time) (Anexo, error) {
+	p, err := permEntidade(entidade, "editar")
+	if err != nil {
+		return Anexo{}, err
+	}
+	if err := perms.Require(ctx, p); err != nil {
+		return Anexo{}, err
+	}
+	if len(data) == 0 {
+		return Anexo{}, apperr.InvalidMsg("Arquivo vazio.")
+	}
+	if len(data) > maxAnexo {
+		return Anexo{}, apperr.InvalidMsg("O arquivo passa de 5 MB.")
+	}
+	mime := http.DetectContentType(data)
+	if entidade == "lancamento" && !mimesLancamento[mime] {
+		return Anexo{}, apperr.InvalidMsg("Envie um PDF ou uma imagem (JPG, PNG, GIF ou WebP).")
+	}
+	if foto && !strings.HasPrefix(mime, "image/") {
+		return Anexo{}, apperr.InvalidMsg("A foto precisa ser uma imagem (JPG, PNG ou GIF).")
+	}
+	pr := authctx.Atual(ctx)
+	a := Anexo{ID: uuid.Must(uuid.NewV7()), Nome: texto.NomeEnviado(nome), Mime: mime, Tamanho: int64(len(data)), CriadoEm: time.Now()}
+	key := pr.TenantID.String() + "/" + entidade + "/" + id.String() + "/" + a.ID.String()
+	err = s.db.Tx(ctx, func(tx pgx.Tx) error {
+		if err := s.existe(ctx, tx, entidade, id, "editar"); err != nil {
+			return err
+		}
+		if entidade == "lancamento" {
+			if err := conferirLancamento(ctx, tx, id, "editar", true); err != nil {
+				return err
+			}
+			var n int
+			if err := tx.QueryRow(ctx, `SELECT count(*) FROM anexos WHERE entidade = 'lancamento' AND entidade_id = $1`, id).Scan(&n); err != nil {
+				return err
+			}
+			if n >= maxAnexosLancamento {
+				return apperr.InvalidMsg("Este lançamento já tem 20 anexos. Exclua algum para enviar outro.")
+			}
+		}
+		if entidade == "pedido" {
+			if err := conferirPedido(ctx, tx, id, "editar"); err != nil {
+				return err
+			}
+		}
+		if foto && entidade == "funcionario" && len(versoes) > 0 {
+			if err := edicao.ConferirLinha(ctx, tx, versoes[0], "Funcionário", `SELECT updated_at FROM funcionarios WHERE id=$1 AND deleted_at IS NULL FOR NO KEY UPDATE`, id); err != nil {
+				return err
+			}
+		}
+		if err := st.Put(ctx, key, data); err != nil {
+			return err
+		}
+		ent := entidade
+		if foto {
+			ent = entidade + ":foto"
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO anexos (id, tenant_id, entidade, entidade_id, nome, mime, tamanho, storage_key, created_by) VALUES ($1, app_tenant(), $2, $3, $4, $5, $6, $7, $8)`,
+			a.ID, ent, id, a.Nome, a.Mime, a.Tamanho, key, pr.AtorID()); err != nil {
+			return err
+		}
+		if foto {
+			if _, err := tx.Exec(ctx, `UPDATE `+tabelaEntidade(entidade)+` SET foto_key = $2 WHERE id = $1`, id, a.ID.String()); err != nil {
+				return err
+			}
+			return audit.Log(ctx, tx, entidade, id, "foto_alterada", nil)
+		}
+		return audit.Log(ctx, tx, entidade, id, "anexo_adicionado", map[string]any{"arquivo": a.Nome})
+	})
+	return a, err
+}
+
+// BaixarArquivo devolve o conteúdo de um anexo ou foto (o RLS garante que é do tenant).
+func (s *Service) BaixarArquivo(ctx context.Context, st storage.Storage, id uuid.UUID) (Anexo, []byte, error) {
+	var a Anexo
+	var entidade, key string
+	err := s.db.Tx(ctx, func(tx pgx.Tx) error {
+		var eid uuid.UUID
+		if err := tx.QueryRow(ctx, `SELECT id, nome, mime, tamanho, created_at, entidade, entidade_id, storage_key FROM anexos WHERE id = $1`, id).
+			Scan(&a.ID, &a.Nome, &a.Mime, &a.Tamanho, &a.CriadoEm, &entidade, &eid, &key); err != nil {
+			if err == pgx.ErrNoRows {
+				return apperr.NotFound("Arquivo")
+			}
+			return err
+		}
+		base := strings.TrimSuffix(entidade, ":foto")
+		p, err := permEntidade(base, "ver")
+		if err != nil {
+			return err
+		}
+		if err := exigir(ctx, p); err != nil {
+			return err
+		}
+		if err := s.existe(ctx, tx, base, eid, "ver"); err != nil {
+			return err
+		}
+		if base == "lancamento" {
+			return conferirLancamento(ctx, tx, eid, "ver", false)
+		}
+		if base == "pedido" {
+			return conferirPedido(ctx, tx, eid, "ver")
+		}
+		return nil
+	})
+	if err != nil {
+		return a, nil, err
+	}
+	data, err := st.Get(ctx, key)
+	return a, data, err
+}
+
+func (s *Service) ExcluirAnexo(ctx context.Context, st storage.Storage, id uuid.UUID, versao *time.Time) (time.Time, error) {
+	var atualizado time.Time
+	var chave string // a chave do arquivo só é apagada depois do commit: se a transação desfizer, a linha volta e o arquivo continua (ROB-66)
+	err := s.db.Tx(ctx, func(tx pgx.Tx) error {
+		var entidade, key, nome string
+		var eid uuid.UUID
+		if err := tx.QueryRow(ctx, `SELECT entidade, entidade_id, storage_key, nome FROM anexos WHERE id = $1`, id).Scan(&entidade, &eid, &key, &nome); err != nil {
+			return apperr.NotFound("Arquivo")
+		}
+		base := strings.TrimSuffix(entidade, ":foto")
+		p, err := permEntidade(base, "editar")
+		if err != nil {
+			return err
+		}
+		if err := perms.Require(ctx, p); err != nil {
+			return err
+		}
+		if err := s.existe(ctx, tx, base, eid, "editar"); err != nil {
+			return err
+		}
+		if base == "lancamento" {
+			if err := conferirLancamento(ctx, tx, eid, "editar", true); err != nil {
+				return err
+			}
+		}
+		if base == "pedido" {
+			if err := conferirPedido(ctx, tx, eid, "editar"); err != nil {
+				return err
+			}
+		}
+		fotoItem := strings.HasSuffix(entidade, ":foto") && tabelaEntidade(base) == "itens"
+		if fotoItem {
+			var atual time.Time
+			var principal bool
+			if err := tx.QueryRow(ctx, `SELECT updated_at, coalesce(foto_key = $2, false) FROM itens WHERE id = $1 FOR UPDATE`, eid, id.String()).Scan(&atual, &principal); err != nil {
+				return err
+			}
+			if principal {
+				if err := edicao.Conferir(versao, atual); err != nil {
+					return err
+				}
+				if err := tx.QueryRow(ctx, `UPDATE itens SET foto_key = NULL WHERE id = $1 RETURNING updated_at`, eid).Scan(&atualizado); err != nil {
+					return err
+				}
+			}
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM anexos WHERE id = $1`, id); err != nil {
+			return err
+		}
+		if strings.HasSuffix(entidade, ":foto") && !fotoItem {
+			if _, err := tx.Exec(ctx, `UPDATE `+tabelaEntidade(base)+` SET foto_key = NULL WHERE id = $1 AND foto_key = $2`, eid, id.String()); err != nil {
+				return err
+			}
+		}
+		chave = key
+		return audit.Log(ctx, tx, base, eid, "anexo_removido", map[string]any{"arquivo": nome})
+	})
+	if err == nil {
+		storage.Remover(ctx, st, chave, "cadastros.anexo.excluir")
+	}
+	return atualizado, err
+}
