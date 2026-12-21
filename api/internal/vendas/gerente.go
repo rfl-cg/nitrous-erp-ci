@@ -1,0 +1,107 @@
+package vendas
+
+import (
+	"context"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/iam"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/authctx"
+	"nitrous/api/internal/platform/limite"
+)
+
+// Código de gerente: libera desconto acima do limite do vendedor. Três regras:
+//   - o código do próprio vendedor que pede o desconto não vale (ele não se autoriza);
+//   - erros seguidos travam o vendedor por um tempo (o código é curto, o limite impede adivinhar);
+//   - o Argon2id roda ANTES da transação (autorizacaoGerente), nunca segurando conexão do pool.
+const (
+	gerenteMaxErros = 5
+	gerenteJanela   = 15 * time.Minute
+)
+
+func novoLimiteGerente() *limite.Limitador {
+	return limite.NovoLimitador(gerenteMaxErros, gerenteJanela)
+}
+
+// codigoConferido é o veredito da conferência prévia, levado no contexto até o conferirDesconto.
+type codigoConferido struct {
+	codigo  string
+	ok      bool
+	gerente string // nome de quem tem o código (OE-06: vai para o registro da liberação do limite)
+	// funcionario é o gerente cujo hash conferiu (GER-01: «quem liberou»); lib acumula o que o código liberou nesta chamada.
+	funcionario uuid.UUID
+	lib         *liberacoesPendentes
+}
+
+type chaveGerente struct{}
+
+// autorizacaoGerente confere o código de gerente informado (se houver) fora de qualquer transação e devolve o
+// contexto com o veredito. Cada tentativa gasta uma vaga do limite do usuário; o acerto devolve todas.
+// Sem código, devolve o contexto como veio.
+func (s *Service) autorizacaoGerente(ctx context.Context, codigo string) (context.Context, error) {
+	codigo = strings.TrimSpace(codigo)
+	p := authctx.Atual(ctx)
+	if codigo == "" || p.UserID == uuid.Nil {
+		return ctx, nil
+	}
+	chave := p.UserID.String()
+	if espera, ok := s.gerenteErros.Permitir(chave); !ok {
+		// ROB-64: leva o código da exigência de gerente (a tela volta ao pagamento por ele, não pela frase)
+		return ctx, apperr.TooManyRequestsCode(apperr.CodigoGerenteExigido, "Muitas tentativas de código de gerente. Aguarde alguns minutos e tente de novo.", espera)
+	}
+	var hashes []struct {
+		hash, nome string
+		id         uuid.UUID
+	}
+	err := s.db.Tx(ctx, func(tx pgx.Tx) error {
+		rows, err := tx.Query(ctx, `SELECT codigo_gerente_hash, nome, id FROM funcionarios
+			WHERE codigo_gerente_hash IS NOT NULL AND deleted_at IS NULL AND ativo AND user_id IS DISTINCT FROM $1`, p.UserID)
+		if err != nil {
+			return err
+		}
+		hashes, err = pgx.CollectRows(rows, func(r pgx.CollectableRow) (h struct {
+			hash, nome string
+			id         uuid.UUID
+		}, err error) {
+			err = r.Scan(&h.hash, &h.nome, &h.id)
+			return
+		})
+		return err
+	})
+	if err != nil {
+		return ctx, err
+	}
+	ok, gerente, gerenteID := false, "", uuid.Nil
+	for _, h := range hashes {
+		certo, err := iam.ConfereSenha(ctx, h.hash, codigo)
+		if err != nil {
+			return ctx, err
+		}
+		if certo {
+			ok, gerente, gerenteID = true, h.nome, h.id
+			break
+		}
+	}
+	if ok {
+		s.gerenteErros.Zerar(chave)
+	}
+	return context.WithValue(ctx, chaveGerente{}, codigoConferido{codigo, ok, gerente, gerenteID, &liberacoesPendentes{}}), nil
+}
+
+// codigoGerenteValido diz se o código informado passou na conferência prévia. Sem conferência prévia, não vale.
+// pecaGerente é o fim da mensagem de violação: a chave de API não aceita código de gerente (SEG-20).
+func pecaGerente(ctx context.Context) string {
+	if authctx.Atual(ctx).Tipo == "chave_api" {
+		return "(a chave de API não aceita código de gerente)."
+	}
+	return "Peça o código de gerente."
+}
+
+func codigoGerenteValido(ctx context.Context, codigo string) bool {
+	v, ok := ctx.Value(chaveGerente{}).(codigoConferido)
+	return ok && v.ok && v.codigo == strings.TrimSpace(codigo)
+}
