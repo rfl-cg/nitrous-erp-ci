@@ -1,0 +1,1 @@
+./internal/app/ ./internal/aprovacao/ ./internal/vendas/ ./internal/relatorios/ ./internal/webhooks/ ./internal/notificacoes/ ./internal/arquitetura/ ./internal/aprovacaomcp/ ./internal/platform/idempotencia/
