@@ -1,0 +1,12 @@
+{
+  "anima-layout": {
+    "apps/web/src/pages/notificacoes-pagina.css": {
+      "max": 1,
+      "motivo": "Linha 6: o campo de busca dos filtros anima `box-shadow` no foco (junto de border-color). Candidato: anel numa camada ::after que muda só a opacity (DESIGN-UI §2.3)."
+    },
+    "apps/web/src/styles.css": {
+      "max": 5,
+      "motivo": "Linhas 180, 456, 458 e 482: foco de .filter-input, select, .f input/textarea/.mini e .crow input anima `box-shadow` (o anel de foco). Linha 405: o expansor .adv anima `grid-template-rows` 0fr para 1fr (abre e fecha o painel avançado; reflow a cada quadro). Candidatos: anel por ::after/opacity; expansor sem animar linhas. Não mudar o visual agora (regra 11). GUARD-01b: mantidos; não há equivalente só de transform/opacity com visual idêntico (o anel animado depende de box-shadow; o expansor depende da altura natural do conteúdo)."
+    }
+  }
+}
