@@ -1,0 +1,1 @@
+tests/mobile-whatsapp-oficial.spec.ts tests/mobile-conversas-whatsapp.spec.ts tests/mobile-canais-mensagem.spec.ts tests/mobile-canais-perguntas.spec.ts tests/mobile-atendimento-ia.spec.ts tests/boletos.spec.ts tests/mobile-boleto-email.spec.ts
