@@ -1,0 +1,204 @@
+import { empresaPorApi } from "./helpers/api-empresa";
+import { expect, test } from "@playwright/test";
+import { semRolagemLateral } from "./helpers/layout";
+import { contaBancaria, planoDeContas } from "./helpers/financeiro-api";
+import { hoje as hojeBR } from "./datas";
+import { entrar } from "./helpers/empresa";
+import { API_BASE as base } from "./helpers/ambiente";
+import { TEMPO } from "./helpers/tempos";
+import { esperarFechamentoDasFolhas } from "./helpers/esperas";
+
+// MP-01: Mercado Pago. Conectar pela autorização no site (o Mercado Pago é o falso montado em /v1/teste/mp), escolher a conta dos
+// repasses, gerar o link de pagamento de uma conta a receber, simular o pagamento (o falso entrega o aviso assinado) e ver a baixa
+// e o repasse na conciliação. Nenhuma chamada real. Roda no computador e nos perfis de toque (o nome mobile-*.spec.ts liga os cinco).
+
+test("Mercado Pago: conectar, gerar o link de pagamento, receber o pagamento e trazer o repasse", async ({ page, request }, info) => {
+  test.setTimeout(TEMPO.medio);
+  const toque = !!info.project.use.hasTouch;
+  const api = await empresaPorApi(request, { prefixo: "mp", empresa: "Mercado Pago E2E", nome: "Operador Mercado Pago", cnpj: "11222333000181", base: base }, info);
+
+  // preparo por API: a conta bancária do Mercado Pago, um cliente e uma conta a receber de R$ 500
+  const contaBanco = await contaBancaria(api);
+  await api.put(`/financeiro/contas-bancarias/${contaBanco}`, { nome: "Mercado Pago PJ", banco: "Mercado Pago", agencia: "0001", conta: "7654321-0" });
+  const receita = await planoDeContas(api, "receita");
+  const formas = (await api.get("/financeiro/formas-pagamento")) as { id: string; tipo: string }[];
+  const cliente = await api.post("/clientes", { tipo_pessoa: "PJ", nome: "Mercado Serra", razao_social: "Comercial Serra Ltda", documento: "11444777000161", email: "serra.mp@nitrous.test",
+    enderecos: [{ cep: "44001-000", logradouro: "Rua das Flores", numero: "120", bairro: "Centro", cidade: "Feira de Santana", uf: "BA" }] });
+  const hoje = hojeBR();
+  const conta = await api.post("/financeiro/contas-a-receber", { descricao: "Venda no link", competencia: hoje, vencimento: hoje, valor: "500,00", pessoa_id: cliente.id,
+    plano_conta_id: receita, forma_pagamento_id: formas[0].id, conta_bancaria_id: contaBanco });
+
+  await entrar(page, api.email, { exato: true, titulo: "Operador" });
+
+  // 1) conectar pela autorização no site do Mercado Pago (falso): volta à Central com a conta conectada
+  await page.goto("/configuracoes/integracoes?app=mp");
+  const gaveta = page.getByRole("dialog", { name: /Integração Mercado Pago/ }).or(page.getByRole("complementary", { name: /Integração Mercado Pago/ }));
+  await gaveta.getByRole("tab", { name: "Conexão" }).click();
+  await gaveta.getByTestId("int-token-avancado").waitFor();
+  await gaveta.getByTestId("int-conectar").click();
+  await expect(page).toHaveURL(/\/configuracoes\/integracoes/);
+  await expect(page.getByText("Conta conectada.")).toBeVisible();
+  await gaveta.getByRole("tab", { name: "Conexão" }).click();
+  await expect(gaveta).toContainText("Mercado Pago LOJATESTE");
+  expect(await page.evaluate(() => window.location.search)).not.toContain("mensagem");
+  // nenhuma credencial na tela
+  await expect(gaveta).not.toContainText("APP_USR");
+
+  // 2) a conta bancária dos repasses
+  const cfg = gaveta.getByTestId("mp-config");
+  await expect(cfg).toBeVisible();
+  await cfg.getByTestId("mp-conta").selectOption({ label: "Mercado Pago PJ" });
+  await cfg.getByTestId("mp-salvar-conta").click();
+  await expect(page.getByText("Conta dos repasses salva.")).toBeVisible();
+  if (toque) await semRolagemLateral(page);
+  await page.keyboard.press("Escape");
+  await esperarFechamentoDasFolhas(page);
+
+  // 3) o link de pagamento, no Pix da conta a receber
+  await page.goto("/financeiro/contas-a-receber");
+  await page.getByTestId("linha-lancamento").filter({ hasText: "Venda no link" }).getByRole("button", { name: /^Mais ações/ }).click();
+  await page.getByTestId("gerar-pix").click();
+  const bloco = page.getByTestId("mp-link");
+  await bloco.getByTestId("mp-link-gerar").click();
+  const url = bloco.getByTestId("mp-link-url");
+  await expect(url).toHaveValue(/\/checkout\//);
+  await expect(bloco.getByTestId("mp-link-situacao")).toContainText("Aguardando pagamento");
+  const preferencia = ((await url.inputValue()).match(/\/checkout\/([^?]+)/) ?? [])[1];
+  expect(preferencia).toBeTruthy();
+  await bloco.getByTestId("mp-link-consultar").click();
+  await expect(page.getByText("O Mercado Pago ainda não confirmou o pagamento")).toBeVisible();
+  // A consulta ainda atualiza a lista de links após o aviso. Só pague quando ela terminar.
+  await expect(bloco.getByTestId("mp-link-consultar")).toBeEnabled();
+  if (toque) await semRolagemLateral(page);
+
+  // 4) o cliente paga na página do Mercado Pago (simulado): o aviso assinado chega, o Nitrous confere no provedor e baixa
+  const pago = await request.post(base + "/v1/teste/mp/_pagar", { data: { preferencia } });
+  expect(pago.ok(), await pago.text()).toBeTruthy();
+  await expect.poll(async () => ((await api.get("/financeiro/lancamentos/" + conta.id + "/mercado-pago")) as { situacao: string }[])[0]?.situacao, { timeout: 15_000 }).toBe("paga");
+  const lanc = (await api.get("/financeiro/contas-a-receber/" + conta.id)) as { baixas: { valor: string; estornada_em: string | null }[] };
+  expect(lanc.baixas.filter((b) => !b.estornada_em)).toHaveLength(1);
+  await bloco.getByTestId("mp-link-consultar").click();
+  await expect(page.getByText("Pagamento confirmado e baixado no recebimento")).toBeVisible();
+  await expect(bloco.getByTestId("mp-link-situacao")).toContainText("Paga e baixada");
+
+  // 5) o repasse: o relatório de liberações vira extrato na conciliação (o falso gera na hora)
+  await page.goto("/configuracoes/integracoes?app=mp");
+  await gaveta.getByRole("tab", { name: "Conexão" }).click();
+  await gaveta.getByTestId("mp-buscar-repasses").click();
+  await expect(gaveta.getByTestId("mp-repasses-resultado")).toContainText("1 relatório importado");
+  const extratos = (await api.get("/financeiro/extratos")) as { items: { arquivo_nome: string }[] };
+  expect(extratos.items.some((x) => x.arquivo_nome.startsWith("Mercado Pago "))).toBe(true);
+  if (toque) await semRolagemLateral(page);
+});
+
+// MP-04: maquininha Point (falsa). Desligada por padrão; ligar na gaveta, cobrar o saldo de uma conta a receber, «pagar» no aparelho
+// simulado e ver a venda na conciliação de cartões, ligada à conta, sem baixa antes do repasse.
+test("Mercado Pago Point: ligar, cobrar na maquininha e conciliar", async ({ page, request }, info) => {
+  test.setTimeout(TEMPO.medio);
+  const toque = !!info.project.use.hasTouch;
+  const api = await empresaPorApi(request, { prefixo: "mpp", empresa: "Mercado Pago Point E2E", nome: "Operador Point", cnpj: "11222333000181", base: base }, info);
+  await api.post("/integracoes/provedores/mp/conexoes", { campos: { access_token: `TEST-point-${Date.now()}` } });
+  const receita = await planoDeContas(api, "receita");
+  const formas = (await api.get("/financeiro/formas-pagamento")) as { id: string }[];
+  const contaBanco = await contaBancaria(api);
+  const cliente = await api.post("/clientes", { tipo_pessoa: "PF", nome: "Cliente Point", email: "cliente.point@nitrous.test" });
+  // data-real: a venda no aparelho leva a data do servidor e a conciliação abre no período corrente; nada aqui confere data
+  const hoje = hojeBR();
+  const conta = await api.post("/financeiro/contas-a-receber", { descricao: "Venda na maquininha", competencia: hoje, vencimento: hoje, valor: "120,00", pessoa_id: cliente.id,
+    plano_conta_id: receita, forma_pagamento_id: formas[0].id, conta_bancaria_id: contaBanco });
+
+  await entrar(page, api.email, { exato: true, titulo: "Operador" });
+  const abrirPix = async () => {
+    await page.goto("/financeiro/contas-a-receber");
+    await page.getByTestId("linha-lancamento").filter({ hasText: "Venda na maquininha" }).getByRole("button", { name: /^Mais ações/ }).click();
+    await page.getByTestId("gerar-pix").click();
+    await expect(page.getByTestId("mp-link")).toBeVisible();
+  };
+
+  // 1) desligada por padrão: o bloco não aparece e a conciliação de cartões não oferece a adquirente
+  await abrirPix();
+  await expect(page.getByTestId("mp-point")).toHaveCount(0);
+  await page.goto("/financeiro/conciliacao/cartoes");
+  await expect(page.getByTestId("cartoes-adquirente")).toBeVisible();
+  await expect(page.getByTestId("cartoes-adquirente").locator('option[value="mercadopago_point"]')).toHaveCount(0);
+
+  // 2) ligar na gaveta da integração
+  await page.goto("/configuracoes/integracoes?app=mp");
+  const gaveta = page.getByRole("dialog", { name: /Integração Mercado Pago/ }).or(page.getByRole("complementary", { name: /Integração Mercado Pago/ }));
+  await gaveta.getByRole("tab", { name: "Conexão" }).click();
+  await gaveta.getByTestId("mp-point-ligar").click();
+  await expect(page.getByText("Maquininha ligada.")).toBeVisible();
+  await expect(gaveta.getByTestId("mp-point-aparelho")).toHaveCount(2);
+  if (toque) await semRolagemLateral(page);
+
+  // 3) cobrar o saldo
+  await abrirPix();
+  const bloco = page.getByTestId("mp-point");
+  await expect(bloco.getByTestId("mp-point-terminal")).toBeVisible();
+  await bloco.getByTestId("mp-point-cobrar").click();
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Na maquininha");
+  if (toque) await semRolagemLateral(page);
+  const ref = ((await api.get(`/financeiro/lancamentos/${conta.id}/mercado-pago/point`)) as { cobrancas: { id: string }[] }).cobrancas[0].id;
+
+  // 4) o cliente paga no aparelho (simulado): o aviso assinado chega e o Nitrous confere no provedor
+  const pago = await request.post(base + "/v1/teste/mp/_point", { data: { referencia: ref, acao: "pagar", taxa: "1.50" } });
+  expect(pago.ok(), await pago.text()).toBeTruthy();
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Paga na maquininha", { timeout: 15_000 });
+  await expect(bloco.getByTestId("mp-point-paga")).toContainText("A conta continua em aberto até o repasse ser conciliado");
+  const lanc = (await api.get("/financeiro/contas-a-receber/" + conta.id)) as { baixas: unknown[] };
+  expect(lanc.baixas).toHaveLength(0);
+
+  // 5) a venda aparece na conciliação de cartões, já ligada à conta
+  await page.goto("/financeiro/conciliacao/cartoes");
+  await page.getByTestId("cartoes-adquirente").selectOption("mercadopago_point");
+  await expect(page.getByTestId("cartoes-importar")).toHaveCount(0);
+  // a mesma quantia existe na linha secundária (escondida quando a coluna cabe): vale a cópia visível
+  await expect(page.getByText(/120,00/).filter({ visible: true }).first()).toBeVisible();
+  if (toque) await semRolagemLateral(page);
+});
+
+  // 6) recusa, cancelamento e cobrança sem confirmação, em outra conta
+  const outra = await api.post("/financeiro/contas-a-receber", { descricao: "Segunda venda na maquininha", competencia: hoje, vencimento: hoje, valor: "80,00", pessoa_id: cliente.id,
+    plano_conta_id: receita, forma_pagamento_id: formas[0].id, conta_bancaria_id: contaBanco });
+  const simular = async (modo: string) => {
+    const r = await request.post(base + "/v1/teste/mp/_point", { data: { referencia: modo, acao: "simular" } });
+    expect(r.ok(), await r.text()).toBeTruthy();
+  };
+  const abrirOutra = async () => {
+    await page.goto("/financeiro/contas-a-receber");
+    await page.getByTestId("linha-lancamento").filter({ hasText: "Segunda venda na maquininha" }).getByRole("button", { name: /^Mais ações/ }).click();
+    await page.getByTestId("gerar-pix").click();
+    await expect(page.getByTestId("mp-point")).toBeVisible();
+  };
+  const confirmar = (nome: string) => page.getByRole("dialog").last().getByRole("button", { name: nome, exact: true }).click();
+
+  await abrirOutra();
+  await simular("recusa");
+  await bloco.getByTestId("mp-point-cobrar").click();
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Não aprovada");
+  await expect(bloco.getByTestId("mp-point-erro")).toBeVisible();
+
+  await bloco.getByTestId("mp-point-cobrar").click();
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Na maquininha");
+  await bloco.getByTestId("mp-point-cancelar").click();
+  await confirmar("Cancelar cobrança");
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Cancelada");
+  if (toque) await semRolagemLateral(page);
+
+  // sem resposta: fica «sem confirmação»; a conta muda e o reenvio vira conferência; só a pessoa libera
+  await simular("nao_chegou");
+  await bloco.getByTestId("mp-point-cobrar").click();
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Sem confirmação");
+  await api.post(`/financeiro/contas-a-receber/${outra.id}/baixas`, { valor: "10,00" });
+  await abrirOutra();
+  await bloco.getByTestId("mp-point-cobrar").click();
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Pede conferência");
+  await expect(bloco.getByTestId("mp-point-mensagem")).toContainText("aplicativo do Mercado Pago");
+  await expect(bloco.getByTestId("mp-point-cobrar")).toHaveCount(0);
+  if (toque) await semRolagemLateral(page);
+  await bloco.getByTestId("mp-point-cancelar").click();
+  await confirmar("Já conferi, descartar");
+  await expect(bloco.getByTestId("mp-point-situacao")).toContainText("Cancelada");
+  await expect(bloco.getByTestId("mp-point-cobrar")).toContainText("70,00");
+  if (toque) await semRolagemLateral(page);
+});
