@@ -1,0 +1,171 @@
+import { AddressBook, ChatCenteredDots, FileArrowUp, GearSix, MagnifyingGlass, Package, PlugsConnected, Plus, Printer, Sparkle, Tag, Truck, User, UsersThree } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { api, useCan } from "../lib/session";
+import { useLayer } from "../ui/layers";
+import { TAMANHOS, type Tamanho } from "../lib/tamanho-tela";
+import { abrirAssistente } from "../assistente-ia/eventos";
+
+import { Sheet } from "../ui/Sheet";
+import { useModoUI } from "./modo-ui";
+import "./command-palette.css";
+import { useDebouncedValor } from "../lib/debounce";
+import { n2 } from "../lib/numeros";
+import { useReiniciarAoTrocar } from "../lib/useReiniciarAoTrocar";
+
+type Item = { id: string; grupo: string; label: string; detalhe?: string; icon: ReactNode; kbd?: string; go: () => void };
+export type TamanhoTelaPalavra = { definir: (t: Tamanho) => void; cabe: (t: Tamanho) => boolean };
+
+export function CommandPalette({ open, onClose, onReportar, tamanho }: { open: boolean; onClose: () => void; onReportar?: () => void; tamanho?: TamanhoTelaPalavra }) {
+  const touch = useModoUI() !== "desktop";
+  const [q, setQ] = useState("");
+  const debounced = useDebouncedValor(q.trim(), 200);
+  const [idx, setIdx] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const nav = useNavigate();
+  const can = useCan();
+  const raiz = useRef<HTMLDivElement>(null);
+  // Na pilha de camadas: o Esc fecha a que está na frente (a paleta, quando aberta por cima de um Drawer).
+  // No toque a folha (Sheet) já entra na pilha.
+  useLayer(open && !touch, raiz, onClose, false);
+
+  useEffect(() => {
+    if (open) {
+      setQ("");
+      setIdx(0);
+      setTimeout(() => input.current?.focus(), 20);
+    }
+  }, [open]);
+
+  const buscar = debounced.length >= 2;
+  // erro-silencioso: busca rápida que soma cadastros aos módulos e ações; se a API falhar, a paleta pode mostrar «Nada encontrado» para o cadastro, mas a lista completa está nas telas de cada cadastro e o resto da paleta segue
+  const clientes = useQuery({
+    queryKey: ["cmdk", "clientes", debounced],
+    enabled: open && buscar && can("cadastros.clientes.ver"),
+    queryFn: () => api.call(api.client.GET("/clientes", { params: { query: { q: debounced, per_page: 5 } } })),
+  });
+  // erro-silencioso: busca rápida que soma cadastros aos módulos e ações; se a API falhar, a paleta pode mostrar «Nada encontrado» para o cadastro, mas a lista completa está nas telas de cada cadastro e o resto da paleta segue
+  const fornecedores = useQuery({
+    queryKey: ["cmdk", "fornecedores", debounced],
+    enabled: open && buscar && can("cadastros.fornecedores.ver"),
+    queryFn: () => api.call(api.client.GET("/fornecedores", { params: { query: { q: debounced, per_page: 5 } } })),
+  });
+
+  // erro-silencioso: busca rápida que soma cadastros aos módulos e ações; se a API falhar, a paleta pode mostrar «Nada encontrado» para o cadastro, mas a lista completa está nas telas de cada cadastro e o resto da paleta segue
+  const produtos = useQuery({
+    queryKey: ["cmdk", "produtos", debounced],
+    enabled: open && buscar && can("itens.produtos.ver"),
+    queryFn: () => api.call(api.client.GET("/produtos", { params: { query: { q: debounced, per_page: 5 } } })),
+  });
+
+  const ir = (to: string, search?: Record<string, string>) => () => {
+    onClose();
+    nav({ to, search } as never);
+  };
+  const acoes: Item[] = [
+    { id: "novo-cliente", grupo: "Ações", label: "Novo cliente", icon: <Plus className="ic" />, kbd: "N", go: ir("/cadastros/clientes/novo") },
+    { id: "novo-fornecedor", grupo: "Ações", label: "Novo fornecedor", icon: <Plus className="ic" />, go: ir("/cadastros/fornecedores/novo") },
+    { id: "novo-funcionario", grupo: "Ações", label: "Novo funcionário", icon: <Plus className="ic" />, go: ir("/cadastros/funcionarios/novo") },
+    { id: "importar", grupo: "Ações", label: "Importar clientes de planilha", icon: <FileArrowUp className="ic" />, go: ir("/cadastros/clientes/importar") },
+    ...(can("integracoes.ver")
+      ? [
+          { id: "integracoes", grupo: "Ir para", label: "Central de integrações", icon: <PlugsConnected className="ic" />, go: ir("/configuracoes/integracoes") },
+          { id: "conectar-mp", grupo: "Ações", label: "Conectar Mercado Pago", detalhe: "Integrações", icon: <PlugsConnected className="ic" />, go: ir("/configuracoes/integracoes", { app: "mp" }) },
+        ]
+      : []),
+    { id: "clientes", grupo: "Ir para", label: "Clientes", icon: <AddressBook className="ic" />, go: ir("/cadastros/clientes") },
+    { id: "fornecedores", grupo: "Ir para", label: "Fornecedores", icon: <Truck className="ic" />, go: ir("/cadastros/fornecedores") },
+    { id: "funcionarios", grupo: "Ir para", label: "Funcionários", icon: <UsersThree className="ic" />, go: ir("/cadastros/funcionarios") },
+    ...(can("itens.produtos.criar") ? [{ id: "novo-produto", grupo: "Ações", label: "Novo produto", icon: <Plus className="ic" />, go: ir("/itens/produtos/novo") }] : []),
+    ...(can("itens.servicos.criar") ? [{ id: "novo-servico", grupo: "Ações", label: "Novo serviço", icon: <Plus className="ic" />, go: ir("/itens/servicos/novo") }] : []),
+    ...(can("itens.produtos.ver")
+      ? [
+          { id: "produtos", grupo: "Ir para", label: "Produtos", icon: <Tag className="ic" />, go: ir("/itens/produtos") },
+          { id: "etiquetas", grupo: "Ir para", label: "Imprimir etiquetas", icon: <Printer className="ic" />, go: ir("/itens/etiquetas") },
+        ]
+      : []),
+    { id: "config", grupo: "Ir para", label: "Chaves de API (MCP)", icon: <GearSix className="ic" />, go: ir("/configuracoes/chaves-api") },
+  ];
+
+  const itens = useMemo<Item[]>(() => {
+    const n = q.toLowerCase();
+    const reportar = onReportar ? [{
+      id: "reportar", grupo: "Ações", label: "Reportar problema", icon: <ChatCenteredDots className="ic" />,
+      go: () => { onClose(); onReportar(); },
+    }] : [];
+    // A-01: «Tamanho da tela» só aparece na busca (senão são 6 linhas a mais na lista de ações); «zoom» também acha
+    const aparencia: Item[] = tamanho && n ? TAMANHOS.filter((t) => tamanho.cabe(t)).map((t) => ({ id: "tam-" + t, grupo: "Tamanho da tela", label: `Tamanho da tela (zoom): ${t}%${t === 100 ? " (padrão)" : ""}`, kbd: t === 100 ? "Alt 0" : undefined, icon: <MagnifyingGlass className="ic" />, go: () => { onClose(); tamanho.definir(t); } })) : [];
+    const filtradas = [...acoes, ...reportar, ...aparencia].filter((a) => !n || a.label.toLowerCase().includes(n));
+    const pessoas: Item[] = [
+      ...(clientes.data?.items ?? []).map((c) => ({ id: "c" + c.id, grupo: "Clientes", label: c.nome, detalhe: c.documento_formatado, icon: <User className="ic" />, go: ir(`/cadastros/clientes/${c.id}`) })),
+      ...(fornecedores.data?.items ?? []).map((c) => ({ id: "f" + c.id, grupo: "Fornecedores", label: c.nome, detalhe: c.documento_formatado, icon: <Truck className="ic" />, go: ir(`/cadastros/fornecedores/${c.id}`) })),
+      ...(produtos.data?.items ?? []).map((p) => ({ id: "p" + p.id, grupo: "Produtos", label: p.nome, detalhe: `${p.codigo} · R$ ${n2(p.valor_venda)}`, icon: <Package className="ic" />, go: ir(`/itens/produtos/${p.id}`) })),
+    ];
+    // IA-01: toda frase digitada vira a ação «Pedir ao Assistente: …», sempre o último item da lista
+    const frase = q.trim();
+    const assistente: Item[] = frase.length >= 3 && can("ia.usar") ? [{ id: "assistente", grupo: "Assistente", label: `Pedir ao Assistente: ${frase.length > 60 ? frase.slice(0, 60) + "…" : frase}`, icon: <Sparkle className="ic" />, go: () => { onClose(); abrirAssistente({ pergunta: frase, enviar: true }); } }] : [];
+    return [...pessoas, ...filtradas, ...assistente];
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- acoes e ir mudam a cada render; a lista só muda com a busca e os dados
+  }, [q, clientes.data, fornecedores.data, produtos.data, onReportar, onClose, tamanho, can]);
+
+  useReiniciarAoTrocar(itens.length, () => { setIdx(0); });
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setIdx((i) => Math.min(i + 1, itens.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setIdx((i) => Math.max(i - 1, 0));
+    } else if (e.key === "Enter") {
+      itens[idx]?.go();
+    } else if (e.key === "Escape") {
+      onClose();
+    }
+  };
+
+  let ultimo = "";
+  const content = <>
+        <div className="cmdk-input">
+          <MagnifyingGlass className="ic" style={{ color: "var(--text-3)", width: 18, height: 18 }} />
+          <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder="Buscar cliente, fornecedor ou ação" aria-label="Busca global" />
+          <span className="kbd">Esc</span>
+        </div>
+        <div className="cmdk-list">
+          {itens.length === 0 && <div className="g">Nada encontrado para “{q}”.</div>}
+          {itens.map((it, i) => {
+            const header = it.grupo !== ultimo ? <div className="g">{it.grupo}</div> : null;
+            ultimo = it.grupo;
+            return (
+              <div key={it.id}>
+                {header}
+                <div role={touch ? "button" : undefined} tabIndex={touch ? 0 : undefined} onKeyDown={touch ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); it.go(); } } : undefined} className={`it ${i === idx ? "act" : ""}`} onMouseEnter={() => setIdx(i)} onClick={it.go}>
+                  {it.icon}
+                  {it.label}
+                  {it.detalhe && <small className="mono">{it.detalhe}</small>}
+                  {it.kbd && <span className="end kbd">{it.kbd}</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="cmdk-foot">
+          <span>
+            <span className="kbd">↑</span> <span className="kbd">↓</span> navegar
+          </span>
+          <span>
+            <span className="kbd">Enter</span> abrir
+          </span>
+          <span>
+            <span className="kbd">Esc</span> fechar
+          </span>
+        </div>
+      </>;
+  if (touch) return <Sheet open={open} onClose={onClose} title="Paleta de comandos"><div className="cmdk-mobile">{content}</div></Sheet>;
+  return (
+    <div ref={raiz} className={`cmdk-overlay ${open ? "open" : ""}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()} aria-hidden={!open}>
+      <div className="cmdk" role="dialog" aria-label="Paleta de comandos">{content}</div>
+    </div>
+  );
+}
