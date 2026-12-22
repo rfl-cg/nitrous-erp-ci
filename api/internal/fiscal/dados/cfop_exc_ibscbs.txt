@@ -1,0 +1,7 @@
+# CFOP autorizados na NF-e (modelo 55) do contribuinte exclusivo de IBS/CBS (coluna indExcIBSCBS = 1).
+# Origem: Informe Técnico 2023.002 v2.00 (06/08/2026; v2.10 só acrescenta título e descrição), Tabela de CFOP do Portal Nacional da NF-e
+# (Documentos > Diversos). Dá suporte à regra I08-191 / rejeição 159 da NT 2026.007 v1.11. Homologação 01/09/2026, produção 03/11/2026.
+# O IT informa 84 códigos com indExcIBSCBS=1; a tabela completa só está na planilha do Portal, que não pôde ser baixada
+# (o IT em PDF não traz os códigos). Enquanto este arquivo estiver sem os códigos, a regra 159 não bloqueia: vira aviso de prontidão.
+# Formato: um CFOP de 4 dígitos por linha; linhas com # são comentário.
+# Para preencher: copie da planilha os 84 CFOP com indExcIBSCBS=1 e acerte o total em cfopExclusivoIBSCBSEsperados.
