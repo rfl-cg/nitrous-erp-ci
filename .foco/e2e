@@ -1,0 +1,1 @@
+tests/mobile-mercadopago.spec.ts tests/mobile-cartoes-cielo.spec.ts tests/mobile-cartoes-getnet.spec.ts tests/mobile-cartoes-rede.spec.ts tests/mobile-cartoes-stone.spec.ts tests/mobile-lista-cartoes.spec.ts tests/mobile-tabelas-cartoes.spec.ts
