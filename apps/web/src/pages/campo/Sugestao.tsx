@@ -1,0 +1,150 @@
+import { ApiError, type Schemas } from "@nitrous/api-client";
+import { Minus, Plus, ShoppingCart, WifiSlash } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { msgErroSimples } from "../../lib/erro";
+import { brl, iniciais } from "../../lib/format";
+import { numeroAte } from "../../lib/numeros";
+import { escopoDe } from "../../lib/offline/armazem";
+import { api, useMe } from "../../lib/session";
+import { Empty, Spinner, useToast } from "../../ui/ui";
+import { consultarCatalogo } from "./catalogo-local";
+import { useCarrinho } from "./carrinho";
+import "./campo.css";
+import "./pedido.css";
+import "./crm-campo.css";
+import "./crm-campo-f2.css";
+
+type Item = Schemas["SugestaoItem"];
+type Origem = "" | Item["origem"];
+const ORIGENS: { v: Origem; l: string }[] = [{ v: "", l: "Todas" }, { v: "costuma_levar", l: "Costuma levar" }, { v: "faltou", l: "Faltou" }, { v: "parecidos", l: "Parecidos" }];
+const ROTULO: Record<Item["origem"], string> = { costuma_levar: "Costuma levar", faltou: "Faltou", parecidos: "Clientes parecidos" };
+const TONS = ["c1", "c3", "c4"] as const;
+// os números da sugestão vêm da API (ponto decimal), não de digitação
+const num = (s: string) => Number(s) || 0;
+const qtdTxt = (n: number) => numeroAte(n, 3);
+
+/**
+ * Sugestão de pedido (CRM de campo, fase 2): o que o cliente costuma levar, o que faltou e o que clientes parecidos levam, com a
+ * quantidade ajustada ao saldo da loja. «Adicionar» só preenche o carrinho que já existe (o pedido segue o fluxo do Modo vendedor).
+ */
+export function CampoSugestao() {
+  const c = useCarrinho();
+  const nav = useNavigate();
+  const toast = useToast();
+  const me = useMe().data;
+  const [origem, setOrigem] = useState<Origem>("");
+  const [qtd, setQtd] = useState<Record<string, number>>({});
+  const [ocupado, setOcupado] = useState(false);
+  const iniciado = useRef<string | null>(null);
+  const cliente = c.cliente;
+  const q = useQuery({
+    queryKey: ["crm", "sugestao", cliente?.id],
+    enabled: !!cliente,
+    retry: false,
+    staleTime: 30_000,
+    queryFn: () => api.call(api.client.GET("/crm-campo/clientes/{cliente_id}/sugestao-pedido", { params: { path: { cliente_id: cliente!.id } } })),
+  });
+  const todos = useMemo(() => q.data?.itens ?? [], [q.data]);
+  // vêm marcados todos os itens com saldo, na quantidade sugerida; o vendedor ajusta ou tira
+  useEffect(() => {
+    if (!q.data || iniciado.current === q.data.gerado_em) return;
+    iniciado.current = q.data.gerado_em;
+    setQtd(Object.fromEntries(q.data.itens.filter((i) => !i.sem_estoque && num(i.quantidade) > 0).map((i) => [i.item_id, num(i.quantidade)])));
+  }, [q.data]);
+  const lista = useMemo(() => todos.filter((i) => !origem || i.origem === origem), [todos, origem]);
+  const marcados = todos.filter((i) => (qtd[i.item_id] ?? 0) > 0);
+  const total = marcados.reduce((t, i) => t + (qtd[i.item_id] ?? 0) * num(i.preco), 0);
+  const conta = (o: Origem) => (o === "" ? q.data?.totais.todas : o === "costuma_levar" ? q.data?.totais.costuma_levar : o === "faltou" ? q.data?.totais.faltou : q.data?.totais.parecidos) ?? 0;
+
+  const mudar = (i: Item, d: number) => setQtd((m) => {
+    const saldo = i.saldo != null ? num(i.saldo) : Infinity;
+    const n = Math.min(Math.max(0, (m[i.item_id] ?? 0) + d), saldo);
+    const { [i.item_id]: _, ...resto } = m;
+    return n > 0 ? { ...resto, [i.item_id]: n } : resto;
+  });
+
+  const adicionar = async () => {
+    if (!me || marcados.length === 0) return;
+    setOcupado(true);
+    try {
+      const escopo = escopoDe(me);
+      let feitos = 0;
+      let falhas = 0;
+      for (const i of marcados) {
+        const r = await consultarCatalogo(escopo, { q: i.pai_codigo, per_page: 30 });
+        const prod = r.items.find((p) => p.id === i.pai_id);
+        const variacao = i.item_id !== i.pai_id ? prod?.variacoes.find((v) => v.item_id === i.item_id) : undefined;
+        if (!prod || (i.item_id !== i.pai_id && !variacao)) { falhas++; continue; }
+        c.adicionar(prod, { quantidade: qtd[i.item_id], variacao });
+        feitos++;
+      }
+      if (falhas > 0) toast(`${falhas} ${falhas === 1 ? "item não está" : "itens não estão"} mais no catálogo e ficou de fora.`, "erro");
+      if (feitos > 0) void nav({ to: "/campo/pedido" });
+    } catch (e) {
+      toast(msgErroSimples(e, "Sem sinal para conferir o catálogo. Tente de novo."), "erro");
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  if (!c.carregado) return <div className="cp-pg" />;
+  if (!cliente) {
+    return <div className="cp-pg"><Empty icon={<ShoppingCart className="ic lg" />} title="Escolha o cliente primeiro" text="A sugestão vem do histórico de compras do cliente do pedido." action={<button type="button" className="btn primary" onClick={() => void nav({ to: "/campo/pedido" })}>Abrir o pedido</button>} /></div>;
+  }
+  return (
+    <div className="cp-pg" data-testid="campo-sugestao">
+      <div className="sg-chips" role="group" aria-label="Origem da sugestão">
+        {ORIGENS.map((o) => <button type="button" key={o.v} className="sg-chip" aria-pressed={origem === o.v} onClick={() => setOrigem(o.v)} data-testid={`sugestao-chip-${o.v || "todas"}`}>{o.l}<span className="count num">{conta(o.v)}</span></button>)}
+      </div>
+      {q.isLoading && <div className="cp-centro"><Spinner /></div>}
+      {q.isError && <Empty icon={<WifiSlash className="ic lg" />} title="Sugestão indisponível" text={q.error instanceof ApiError ? q.error.message : "A sugestão precisa de sinal. Abra de novo quando voltar."} action={<button type="button" className="btn" onClick={() => void q.refetch()}>Tentar de novo</button>} />}
+      {q.data && (
+        <>
+          <p className="crm-aviso info" role="status">
+            <span>{q.data.compras > 0 ? `Montada com o histórico de ${q.data.compras} ${q.data.compras === 1 ? "compra" : "compras"}` : "Este cliente ainda não tem compras nos últimos 180 dias"}{q.data.parecidos > 0 ? ` e com ${q.data.parecidos} clientes parecidos da região` : ""}. Ajuste as quantidades e adicione.</span>
+          </p>
+          {lista.length === 0 ? <Empty title="Nada para sugerir" text="Sem histórico suficiente para sugerir itens deste cliente." /> : (
+            <ul className="sg-lista" data-testid="sugestao-lista">
+              {lista.map((i, k) => {
+                const n = qtd[i.item_id] ?? 0;
+                const tom = TONS[k % TONS.length]!;
+                return (
+                  <li key={i.item_id} className={`sg ${n > 0 ? "on" : ""} ${i.sem_estoque ? "sem" : ""}`} data-testid="sugestao-item" data-origem={i.origem}>
+                    <span className="tile" style={{ ["--c" as string]: `var(--${tom})`, ["--c-bg" as string]: `var(--${tom}-bg)` }} aria-hidden="true">{iniciais(i.nome)}</span>
+                    <div className="sg-tx">
+                      <b>{i.nome}</b>
+                      <small>{i.motivo}</small>
+                      <span className={`sg-why ${i.origem}`}>{ROTULO[i.origem]}</span>
+                      {i.sem_estoque && <small data-testid="sugestao-sem-estoque">Sem saldo na loja: não dá para adicionar agora.</small>}
+                      {i.limitado_pelo_estoque && <small>Quantidade limitada ao saldo da loja ({i.saldo}).</small>}
+                      {n > 0 && (
+                        <span className="sg-stp" role="group" aria-label={`Quantidade de ${i.nome}`}>
+                          <button type="button" aria-label={`Menos ${i.nome}`} onClick={() => mudar(i, -1)}><Minus className="ic" /></button>
+                          <b className="num" aria-live="polite">{qtdTxt(n)}</b>
+                          <button type="button" aria-label={`Mais ${i.nome}`} onClick={() => mudar(i, 1)}><Plus className="ic" /></button>
+                        </span>
+                      )}
+                    </div>
+                    <div className="sg-pz num">
+                      {i.preco ? brl(n > 0 ? n * num(i.preco) : num(i.preco)) : ""}
+                      {n === 0 && <button type="button" className="sg-add" aria-label={`Adicionar ${i.nome}`} disabled={i.sem_estoque} onClick={() => setQtd((m) => ({ ...m, [i.item_id]: Math.max(1, Math.min(num(i.quantidade) || 1, i.saldo != null ? num(i.saldo) : Infinity)) }))}><Plus className="ic" /></button>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <div className="sg-fim" aria-hidden="true" />
+          <div className="cp-sum" data-testid="sugestao-rodape">
+            <div className="cp-sum-tot"><span>{marcados.length} {marcados.length === 1 ? "item selecionado" : "itens selecionados"}</span><b className="num" data-testid="sugestao-total">{brl(total)}</b></div>
+            <button type="button" className="btn primary cp-cta-pedido" disabled={marcados.length === 0 || ocupado} onClick={() => void adicionar()} data-testid="sugestao-adicionar">
+              Adicionar {marcados.length} {marcados.length === 1 ? "item" : "itens"} ao pedido
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
