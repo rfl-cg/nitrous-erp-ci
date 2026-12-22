@@ -1,0 +1,14 @@
+{
+  "id": 1002,
+  "nickname": "FULANO.PF",
+  "registration_date": "2021-07-02T09:10:00.000-04:00",
+  "first_name": "Fulano",
+  "last_name": "Exemplo",
+  "country_id": "BR",
+  "email": "pf@nitrous.test",
+  "identification": { "type": "CPF", "number": "11144477735" },
+  "user_type": "normal",
+  "site_id": "MLB",
+  "tags": ["normal", "messages_as_seller"],
+  "status": { "site_status": "active" }
+}
