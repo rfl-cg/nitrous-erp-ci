@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { semEstouroEmTodas } from "./helpers/layout";
+import { apiLogada, cadastrarEmpresa, emailUnico } from "./helpers/empresa";
+import { TEMPO } from "./helpers/tempos";
+
+// R-07: cadastros e aniversariantes nos perfis desktop, celular e tablet.
+
+test("R-07 gera cadastros e aniversariantes", async ({ browser }) => {
+  test.setTimeout(TEMPO.fluxoLongo);
+  const page = await browser.newPage();
+  try {
+    const email = emailUnico("r07", test.info());
+    await cadastrarEmpresa(page, "Relatório Estoque", email, { nome: "Admin R07" });
+    const { get, post } = await apiLogada(page.request, email);
+    const me = await get("/auth/me");
+    await post("/produtos", { nome: "Produto R07", custo: "10,00", lojas: [{ loja_id: me.loja_atual.id }] });
+    await post("/clientes", { tipo_pessoa: "PF", nome: "Aniversariante R07", documento: "52998224725", data_nascimento: "2000-02-29" });
+    await page.goto("/relatorios/cadastros");
+    for (const id of ["fornecedores", "transportadoras", "funcionarios", "produtos", "servicos", "aniversariantes"]) await expect(page.getByTestId(`relatorio-${id}`)).toBeVisible();
+    await page.getByTestId("relatorio-produtos").click();
+    await expect(page.getByTestId("rel-tabela")).toContainText("Produto R07");
+    await page.getByTestId("rel-colunas").click();
+    await expect(page.getByTestId("rel-colunas-painel")).toContainText("CEST");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("rel-colunas-painel")).toBeHidden();
+    await page.getByTestId("rel-exportar").click();
+    const csv = page.waitForEvent("download");
+    await page.getByTestId("rel-exportar-csv").click();
+    expect((await csv).suggestedFilename()).toContain("relatorio-produtos");
+    await page.goto("/relatorios/cadastros/aniversariantes");
+    await page.getByTestId("rel-busca").click();
+    await page.getByTestId("filtro-mes").selectOption("2");
+    await page.getByTestId("rel-gerar").click();
+    await expect(page.getByTestId("rel-tabela")).toContainText("Aniversariante R07");
+    // Sem estouro horizontal em nenhuma largura, nos dois temas
+    await semEstouroEmTodas(page);
+  } finally {
+    await page.close();
+  }
+});
