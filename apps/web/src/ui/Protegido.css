@@ -1,0 +1,14 @@
+/* Campos sensíveis (PERM-17): valor mascarado com os botões ao lado; só tokens. */
+.protegido { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.protegido .btn { font-family: inherit; }
+/* na ficha, o rótulo acompanha a altura do valor com botão */
+.kv dt:has(+ dd > .protegido > .btn) { align-self: center; }
+.protegido-campo { display: flex; min-height: 36px; }
+@media (pointer: coarse) {
+  .protegido .btn { min-height: 44px; min-width: 44px; }
+  .protegido-campo { min-height: 44px; }
+}
+/* na linha de contato do celular o valor segue a coluna dos outros campos */
+@media (max-width: 700px) {
+  .crow .protegido-campo { grid-column: 1; }
+}
