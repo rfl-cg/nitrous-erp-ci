@@ -1,0 +1,788 @@
+// api:ok TEST-56: o cadastro por token usa o e-mail fixo por perfil (dono.<perfil>), que o console confere na tela e o mapa donos guarda
+import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { cadastrarConfirmado } from "./helpers/confirmacao-email";
+import { conferirAlturaDeToque, verificaLayout, semRolagemLateral, aplicarTema } from "./helpers/layout";
+import { perfil, contextoDoPerfil } from "./helpers/perfil";
+import { SENHA, entrar } from "./helpers/empresa";
+import { respostaProblema } from "./helpers/falhar-rota";
+import { proximoCodigoTOTP } from "./helpers/totp";
+import { apiUrl } from "./api-url";
+import { TEMPO } from "./helpers/tempos";
+import { destinatarioUnico, emailsPara, textoDoEmail } from "./helpers/mailpit";
+import { conexaoWhatsApp } from "./helpers/webhook-whatsapp";
+import { assentar } from "./helpers/esperas";
+
+// CD-00 a CD-20: console do dono (apps/console, outro host). Roda no computador e em todos os perfis de toque (nome `mobile-*`).
+// O dono de cada perfil é dono.<perfil>@nitrous.test (a CI local lista os seis em NITROUS_ADMIN_PRODUTO_EMAILS). Tudo de preparo vai pela API
+// (fixture `page`); o console é aberto pelo endereço próprio E2E_CONSOLE_URL.
+const CONSOLE = process.env.E2E_CONSOLE_URL ?? "http://localhost:5174";
+const run = Date.now().toString(36);
+
+async function cadastrar(request: APIRequestContext, empresa: string, email: string) {
+  const API = await apiUrl(request);
+  const r = await cadastrarConfirmado(request, API + "/v1/auth/cadastro?modo=token", { data: { empresa, nome: "Admin " + empresa, email, senha: SENHA } });
+  expect(r.ok(), await r.text()).toBeTruthy();
+  return (await r.json()).access_token as string;
+}
+
+/** Cria o dono do perfil, com a verificação em duas etapas ligada, e devolve o segredo (uma vez por perfil: o e-mail é único). */
+const donos = new Map<string, { email: string; segredo: string }>();
+async function criarDono(page: Page, request: APIRequestContext, info: TestInfo) {
+  const feito = donos.get(info.project.name);
+  if (feito) return feito;
+  const API = await apiUrl(request);
+  const email = `dono.${info.project.name}@nitrous.test`;
+  const token = await cadastrar(request, `Dono ${info.project.name} ${run}`, email);
+  const h = { Authorization: `Bearer ${token}` };
+  const ini = await request.post(API + "/v1/auth/2fa/iniciar", { headers: h, data: {} });
+  expect(ini.ok(), await ini.text()).toBeTruthy();
+  const segredo = (await ini.json()).segredo as string;
+  const ativ = await request.post(API + "/v1/auth/2fa/ativar", { headers: h, data: { codigo: await proximoCodigoTOTP(page, segredo) } });
+  expect(ativ.ok(), await ativ.text()).toBeTruthy();
+  donos.set(info.project.name, { email, segredo });
+  return { email, segredo };
+}
+
+const menuVisivel = (page: Page) => page.getByRole("button", { name: "Abrir menu" }).isVisible();
+async function irPara(page: Page, nome: RegExp | string) {
+  if (await menuVisivel(page)) await page.getByRole("button", { name: "Abrir menu" }).click();
+  await page.getByRole("navigation", { name: "Seções do console" }).getByRole("link", { name: nome }).click();
+}
+
+async function digitarCodigo(page: Page, codigo: string) {
+  const caixas = page.getByRole("textbox", { name: /Dígito/ });
+  for (let i = 0; i < 6; i++) await caixas.nth(i).fill(codigo[i]);
+}
+
+async function entrarNoConsole(page: Page, email: string, segredo: string) {
+  await page.goto(CONSOLE + "/");
+  await expect(page.getByRole("heading", { name: "Entrar no console" })).toBeVisible();
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha").fill(SENHA);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Falta o segundo fator")).toBeVisible();
+  await digitarCodigo(page, await proximoCodigoTOTP(page, segredo));
+  await page.getByRole("button", { name: "Verificar código" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
+}
+
+/** CNPJ numérico válido e único por chamada (os 12 primeiros dígitos vêm do relógio e do acaso; os dois últimos, do módulo 11). */
+function cnpjNovo(): string {
+  const base = (Date.now().toString().slice(-8) + String(Math.floor(Math.random() * 1e4)).padStart(4, "0")).split("").map(Number);
+  const dv = (d: number[]) => {
+    const pesos = d.length === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const r = d.reduce((a, n, i) => a + n * pesos[i], 0) % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  base.push(dv(base));
+  base.push(dv(base));
+  return base.join("");
+}
+
+async function conferirLayout(page: Page, info: TestInfo, nome: string) {
+  for (const tema of ["light", "dark"]) {
+    await aplicarTema(page, tema);
+    if (perfil(info).toque) await verificaLayout(page, { navegacao: ".top .icon-btn, .nav a, .main .btn, .main .icon-btn, .main .seg button", conteudo: ".main" });
+    else {
+      await semRolagemLateral(page, { mensagem: `${nome} (${tema}): rolagem horizontal da página` });
+    }
+  }
+  await aplicarTema(page, "light");
+}
+
+test.describe("Console do dono", () => {
+  test.describe.configure({ mode: "serial" });
+  test.setTimeout(TEMPO.fluxoMuitoLongo);
+
+  test("só o dono entra: senha, código de duas etapas, visão geral, telas e tema", async ({ page, request }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+
+    // quem não é dono não passa da porta (404 da API): «Sem acesso»
+    const comum = `comum.${info.project.name}.${run}@nitrous.test`;
+    await cadastrar(request, `Comum ${info.project.name} ${run}`, comum);
+    await page.goto(CONSOLE + "/");
+    await page.getByLabel("E-mail").fill(comum);
+    await page.getByLabel("Senha").fill(SENHA);
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect(page.getByRole("heading", { name: "Sem acesso" })).toBeVisible();
+    await conferirLayout(page, info, "sem-acesso");
+
+    // senha errada
+    await page.goto(CONSOLE + "/");
+    await page.getByLabel("E-mail").fill(email);
+    await page.getByLabel("Senha").fill("senha-errada-123");
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /./ }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toBeVisible();
+    await conferirLayout(page, info, "login");
+
+    // código errado, depois o certo
+    await page.getByLabel("Senha").fill(SENHA);
+    await page.getByLabel("E-mail").fill(email);
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await digitarCodigo(page, "000000");
+    await page.getByRole("button", { name: "Verificar código" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /código|tentativa/i }).first()).toBeVisible();
+    await digitarCodigo(page, await proximoCodigoTOTP(page, segredo));
+    await page.getByRole("button", { name: "Verificar código" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
+
+    // visão geral: semáforo, indicadores e alertas
+    // a visão geral soma todas as empresas da base, que na CI já são centenas: sob carga passa dos 10 s padrão
+    await expect(page.getByText("Empresas ativas", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText("Alertas pendentes").first()).toBeVisible();
+    await expect(page.getByRole("img", { name: /Semáforo/ })).toBeVisible();
+    await conferirLayout(page, info, "visao-geral");
+    // a sessão sobrevive a recarregar a página (cookie de renovação)
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
+
+    // ROB-45: servidor indisponível na renovação (503) não leva à entrada. O token é recusado (401) e o /auth/refresh responde 503:
+    // a tela mostra o aviso de servidor indisponível e a sessão continua; com o servidor de volta, «Tentar de novo» carrega
+    const recusa = respostaProblema(401, "Unauthorized", { type: null, detail: null });
+    await page.route("**/v1/plataforma/**", (r) => r.fulfill(recusa));
+    await page.route("**/v1/auth/refresh", (r) => r.fulfill(respostaProblema(503, "Service Unavailable", { type: null, detail: null, headers: { "Retry-After": "1" } })));
+    await irPara(page, /Banco e backups/);
+    await expect(page.getByRole("heading", { level: 1, name: "Banco e backups" })).toBeVisible();
+    await expect(page.locator(".err-box").getByText(/Servidor indisponível no momento/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toHaveCount(0);
+    await conferirLayout(page, info, "servidor-indisponivel");
+    await page.unrouteAll({ behavior: "wait" });
+    await page.locator(".err-box").getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.getByText("Tamanho do banco").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toHaveCount(0);
+
+    // ROB-88: o /auth/refresh responde 200 com HTML (portal de rede, proxy): também é «servidor indisponível», não «sessão acabou»
+    await page.route("**/v1/plataforma/**", (r) => r.fulfill(recusa));
+    await page.route("**/v1/auth/refresh", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<html><body>Entre na rede do hotel</body></html>" }));
+    await irPara(page, /VPS e serviços/);
+    await expect(page.getByRole("heading", { level: 1, name: "VPS e serviços" })).toBeVisible();
+    await expect(page.locator(".err-box").getByText(/Servidor indisponível no momento/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toHaveCount(0);
+    await page.unrouteAll({ behavior: "wait" });
+    await page.locator(".err-box").getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "VPS e serviços" })).toBeVisible();
+    await expect(page.getByText(/Servidor indisponível no momento/)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toHaveCount(0);
+
+    // ROB-46: servidor fora já na abertura (eu e refresh com 503): a entrada mostra o aviso e «Tentar de novo»; com o servidor de volta,
+    // o clique abre a visão geral sem pedir senha (o cookie de sessão continuou)
+    const fora = respostaProblema(503, "Service Unavailable", { type: null, detail: null, headers: { "Retry-After": "1" } });
+    await page.route("**/v1/plataforma/eu", (r) => r.fulfill(fora));
+    await page.route("**/v1/auth/refresh", (r) => r.fulfill(fora));
+    await page.goto(CONSOLE + "/");
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: /Servidor indisponível no momento/ })).toBeVisible();
+    const tentar = page.getByRole("button", { name: "Tentar de novo" });
+    await expect(tentar).toBeVisible();
+    await assentar(page); // a tela de entrada sobe 6 px (fadeUp): medir no meio da animação dá 43,99997 de altura
+    conferirAlturaDeToque((await tentar.boundingBox())?.height ?? 0);
+    await conferirLayout(page, info, "abertura-servidor-indisponivel");
+    await page.unrouteAll({ behavior: "wait" });
+    await tentar.click();
+    await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toHaveCount(0);
+
+    // as demais telas abrem e mostram o estado de «não configurado» sem erro
+    for (const [nome, titulo, texto] of [
+      [/VPS e serviços/, "VPS e serviços", /Leitura da VPS indisponível|CPU/],
+      [/Banco e backups/, "Banco e backups", /Tamanho do banco/],
+      [/Erros e desempenho/, "Erros e desempenho", /Sentry não configurado|Problemas abertos/],
+      [/^Fiscal$/, "Fiscal", /Notas hoje/],
+      [/IA e mensagens/, "IA e mensagens", /Custo DeepSeek hoje/],
+      [/^WhatsApp$/, "WhatsApp", /Estado do número/], // WA-03
+    ] as const) {
+      await irPara(page, nome);
+      await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
+      await expect(page.getByText(texto).first()).toBeVisible();
+      await expect(page.locator(".err-box")).toHaveCount(0);
+      await conferirLayout(page, info, titulo);
+    }
+
+    // sair volta para a entrada
+    await irPara(page, /^Sair$/);
+    await expect(page.getByRole("heading", { name: "Entrar no console" })).toBeVisible();
+  });
+
+  // WA-03: o sino do console. A queda do número do WhatsApp (webhook da Evolution) vira aviso não lido; «Marcar todos como lidos» zera o contador,
+  // e continua zerado depois de recarregar (a marcação é no servidor, não na tela). Só existe «marcar todos»: não há marcar um aviso só.
+  test("sino: a queda do WhatsApp vira aviso não lido e «marcar todos como lidos» zera, inclusive depois de recarregar", async ({ page, request }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const API = await apiUrl(request);
+    await conexaoWhatsApp(request, API, "open"); // o número já esteve conectado (sem isso, fechar é pareamento e não gera aviso)
+    await entrarNoConsole(page, email, segredo);
+
+    const sino = page.getByRole("button", { name: /^Avisos/ });
+    const gaveta = page.getByRole("dialog", { name: "Avisos" });
+    const marcar = gaveta.getByRole("button", { name: "Marcar todos como lidos" });
+    const alvoDeToque = async (b: typeof sino) => {
+      if (perfil(info).toque) conferirAlturaDeToque((await b.boundingBox())?.height ?? 0);
+    };
+
+    // ponto de partida limpo: os outros perfis deste servidor também deixam avisos
+    await sino.click();
+    await expect(gaveta).toBeVisible();
+    if (await marcar.isVisible()) await marcar.click();
+    await expect(marcar).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(gaveta).toBeHidden();
+    await expect(sino).toHaveAccessibleName("Avisos");
+
+    // a Evolution avisa que o número caiu e voltou: dois avisos novos (a janela de oscilação é 0 na pilha do E2E)
+    await conexaoWhatsApp(request, API, "close");
+    await conexaoWhatsApp(request, API, "open");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
+    await expect(sino).toHaveAccessibleName("Avisos: 2 não lidos"); // o selo aparece antes de abrir o sino
+    await expect(sino.locator(".ct")).toHaveText("2");
+    await alvoDeToque(sino);
+    await conferirLayout(page, info, "sino-com-avisos");
+
+    // a gaveta lista os dois, o mais recente primeiro; ao abrir nada é marcado sozinho
+    await sino.click();
+    await expect(gaveta).toBeVisible();
+    const itens = gaveta.getByRole("listitem"); // inclui os avisos antigos, já lidos, de outros perfis: confere só os dois mais recentes
+    await expect(itens.nth(1)).toBeVisible();
+    const total = await itens.count();
+    await expect(itens.nth(0)).toContainText("WhatsApp da plataforma voltou");
+    await expect(itens.nth(1)).toContainText("WhatsApp da plataforma caiu");
+    await expect(sino).toHaveAccessibleName("Avisos: 2 não lidos");
+    await alvoDeToque(marcar);
+    await conferirLayout(page, info, "sino-gaveta");
+
+    // marcar todos como lidos: o botão e o selo somem; os avisos continuam na lista (esmaecidos)
+    await marcar.click();
+    await expect(marcar).toHaveCount(0);
+    await expect(sino).toHaveAccessibleName("Avisos");
+    await expect(sino.locator(".ct")).toHaveCount(0);
+    await expect(itens).toHaveCount(total);
+    await page.keyboard.press("Escape");
+    await expect(gaveta).toBeHidden();
+
+    // depois de recarregar continua tudo lido
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Visão geral" })).toBeVisible();
+    await expect(sino).toHaveAccessibleName("Avisos");
+    await sino.click();
+    await expect(gaveta).toBeVisible();
+    await expect(itens).toHaveCount(total);
+    await expect(itens.nth(0)).toContainText("WhatsApp da plataforma voltou");
+    await expect(marcar).toHaveCount(0);
+    await expect(sino).toHaveAccessibleName("Avisos");
+  });
+
+  test("empresas: busca, ficha, suspender com motivo (o acesso cai na hora), reativar e auditoria", async ({ page, request }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const API = await apiUrl(request);
+    const nome = `Padaria Console ${info.project.name} ${run}`;
+    const emailEmpresa = `padaria.${info.project.name}.${run}@nitrous.test`;
+    const tokenEmpresa = await cadastrar(request, nome, emailEmpresa);
+    await entrarNoConsole(page, email, segredo);
+
+    await irPara(page, /^Empresas$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Empresas" })).toBeVisible();
+    await page.getByRole("searchbox", { name: "Buscar empresa" }).fill(`Padaria Console ${info.project.name} ${run}`);
+    const linha = page.getByRole("row", { name: new RegExp(`Abrir ${nome}`) });
+    await expect(linha).toBeVisible();
+    await conferirLayout(page, info, "empresas");
+
+    // busca sem resultado: estado vazio com «Limpar filtros»
+    // a busca é adiada em 300 ms e só então vai à API: espera a resposta desta busca (a lista sem filtro já estava na tela)
+    const buscaVazia = page.waitForResponse((r) => r.url().includes("/plataforma/empresas") && r.url().includes("zzz-nao-existe-"));
+    await page.getByRole("searchbox", { name: "Buscar empresa" }).fill("zzz-nao-existe-" + run);
+    expect((await buscaVazia).ok()).toBeTruthy();
+    await expect(page.getByText("Nenhuma empresa com esses filtros")).toBeVisible();
+    await page.getByRole("button", { name: "Limpar filtros" }).click();
+    await page.getByRole("searchbox", { name: "Buscar empresa" }).fill(`Padaria Console ${info.project.name} ${run}`);
+
+    // ficha com linha do tempo
+    await linha.click();
+    const ficha = page.getByRole("dialog", { name: new RegExp(nome) });
+    await expect(ficha).toBeVisible();
+    await expect(ficha.getByText("Linha do tempo")).toBeVisible();
+    await expect(ficha.getByText(emailEmpresa)).toBeVisible();
+    await conferirLayout(page, info, "ficha");
+
+    // suspender: o motivo é obrigatório
+    await ficha.getByRole("button", { name: "Suspender" }).click();
+    const modal = page.getByRole("dialog", { name: "Suspender empresa" });
+    await expect(modal).toBeVisible();
+    await modal.getByRole("button", { name: "Suspender" }).click();
+    await expect(modal.getByText(/pelo menos 10 caracteres/)).toBeVisible();
+    await modal.getByLabel(/Motivo/).fill("inadimplência de três meses seguidos");
+    await modal.getByRole("button", { name: "Suspender" }).click();
+    await expect(page.getByText("Empresa suspensa", { exact: true })).toBeVisible();
+    await expect(ficha.getByRole("button", { name: "Reativar" })).toBeVisible();
+
+    // o acesso da empresa caiu: a sessão aberta e o login novo
+    const me = await request.get(API + "/v1/auth/me", { headers: { Authorization: `Bearer ${tokenEmpresa}` } });
+    expect(me.status()).toBe(401);
+    const login = await request.post(API + "/v1/auth/login?modo=token", { data: { email: emailEmpresa, senha: SENHA } });
+    expect(login.status()).toBe(401);
+    expect(await login.text()).toContain("suspenso");
+
+    // reativar
+    await ficha.getByRole("button", { name: "Reativar" }).click();
+    const modal2 = page.getByRole("dialog", { name: "Reativar empresa" });
+    await modal2.getByLabel(/Motivo/).fill("regularizou o pagamento hoje cedo");
+    await modal2.getByRole("button", { name: "Reativar" }).click();
+    await expect(ficha.getByRole("button", { name: "Suspender" })).toBeVisible();
+    const volta = await request.post(API + "/v1/auth/login?modo=token", { data: { email: emailEmpresa, senha: SENHA } });
+    expect(volta.status()).toBe(200);
+
+    // estender o teste (empresa nova está em teste)
+    await ficha.getByRole("button", { name: "Estender teste" }).click();
+    const modal3 = page.getByRole("dialog", { name: "Estender o teste" });
+    await modal3.getByLabel("Dias a mais").selectOption("14");
+    await modal3.getByLabel(/Motivo/).fill("pediu mais duas semanas para importar");
+    await modal3.getByRole("button", { name: "Estender" }).click();
+    await expect(page.getByText("Teste estendido", { exact: true })).toBeVisible();
+    await conferirLayout(page, info, "ficha-depois");
+
+    // fecha com Esc e devolve o foco à linha
+    await page.keyboard.press("Escape");
+    await expect(ficha).toBeHidden();
+
+    // a auditoria mostra tudo o que foi feito
+    await irPara(page, /Registro de auditoria/);
+    await expect(page.getByRole("heading", { level: 1, name: "Registro de auditoria" })).toBeVisible();
+    for (const t of ["Empresa suspensa", "Empresa reativada", "Teste estendido", "Entrada no console"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("inadimplência de três meses seguidos").first()).toBeVisible();
+    await conferirLayout(page, info, "auditoria");
+  });
+
+  test("fase 2 (negócio): telas, custos, resposta de suporte por e-mail e aviso na faixa do ERP", async ({ page, request, browser }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const API = await apiUrl(request);
+    const empresa = `Suporte Console ${info.project.name} ${run}`;
+    const emailEmpresa = `suporte.${info.project.name}.${run}@nitrous.test`;
+    const token = await cadastrar(request, empresa, emailEmpresa);
+    const h = { Authorization: `Bearer ${token}` };
+    // a empresa reporta um problema (o que «Reportar problema» faz além do Sentry)
+    const assunto = `Cupom não imprime ${info.project.name} ${run}`;
+    const rel = await request.post(API + "/v1/suporte/chamados", { headers: h, data: { mensagem: assunto + "\nJá tentei duas vezes.", origem_id: `e2e${run}${info.project.name}`.replace(/\W/g, "").slice(0, 40) } });
+    expect(rel.status(), await rel.text()).toBe(201);
+    await entrarNoConsole(page, email, segredo);
+
+    // as telas novas abrem sem erro e sem rolagem lateral
+    for (const [nome, titulo, texto] of [
+      [/Funil de cadastro/, "Funil de cadastro", /Cadastros no período/],
+      [/Uso do produto/, "Uso do produto", /Usuários ativos hoje/],
+      [/Custos e margem/, "Custos e margem", /Custo mensal da plataforma/],
+      [/^Segurança$/, "Segurança", /Avisos de senha errada/],
+      [/^Integrações$/, "Integrações", /Tokens vencendo/],
+    ] as const) {
+      await irPara(page, nome);
+      await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
+      await expect(page.getByText(texto).first()).toBeVisible();
+      await expect(page.locator(".err-box")).toHaveCount(0);
+      await conferirLayout(page, info, titulo);
+    }
+
+    // custos: informar, com motivo
+    await irPara(page, /Custos e margem/);
+    await page.getByRole("button", { name: "Informar custos" }).click();
+    const editor = page.getByRole("dialog", { name: "Informar custos" });
+    await expect(editor).toBeVisible();
+    await editor.getByLabel("VPS", { exact: true }).fill("189");
+    await editor.getByRole("button", { name: "Salvar custos" }).click();
+    await expect(editor.getByText(/pelo menos 10 caracteres/)).toBeVisible();
+    await editor.getByLabel(/Motivo/).fill("valores da fatura de dezembro");
+    await editor.getByRole("button", { name: "Salvar custos" }).click();
+    await expect(page.getByText("Custos salvos", { exact: true })).toBeVisible();
+    await expect(page.getByText("R$ 189,00").first()).toBeVisible();
+    await conferirLayout(page, info, "custos-depois");
+
+    // suporte: abrir o chamado e responder
+    await irPara(page, /Suporte e avisos/);
+    await expect(page.getByRole("heading", { level: 1, name: "Suporte e avisos" })).toBeVisible();
+    await expect(page.getByText(assunto)).toBeVisible();
+    await conferirLayout(page, info, "suporte");
+    await page.locator("li", { hasText: assunto }).getByRole("button", { name: /Abrir chamado/ }).click();
+    const conversa = page.getByRole("dialog", { name: new RegExp(assunto) });
+    await expect(conversa.getByText("Já tentei duas vezes.")).toBeVisible();
+    await conversa.getByLabel(/Resposta/).fill("Reinicie a impressora e tente de novo, por favor.");
+    await conversa.getByRole("button", { name: "Responder", exact: true }).click();
+    await expect(page.getByText("Resposta enviada por e-mail", { exact: true })).toBeVisible();
+    await expect(conversa.getByText("Reinicie a impressora")).toBeVisible();
+    // depois de responder o foco pode ter saído da gaveta (o botão some do ar): fecha pelo botão, que não depende do foco
+    await conversa.getByRole("button", { name: "Fechar" }).click();
+    await expect(conversa).toBeHidden();
+    // a empresa recebeu a resposta
+    const meus = await request.get(API + "/v1/suporte/chamados", { headers: h });
+    expect(JSON.stringify(await meus.json())).toContain("Reinicie a impressora");
+
+    // aviso para todas as empresas
+    const titulo = `Manutenção ${info.project.name} ${run}`;
+    await page.getByRole("button", { name: "Novo aviso" }).click();
+    const aviso = page.getByRole("dialog", { name: "Novo aviso" });
+    await aviso.getByLabel("Título", { exact: true }).fill(titulo);
+    await aviso.getByLabel("Texto", { exact: true }).fill("O sistema fica fora do ar das 02h às 03h.");
+    await aviso.getByLabel("Tipo").selectOption("manutencao");
+    // o aviso vale para TODAS as empresas e a suíte roda em paralelo: dura só 15 min e é encerrado ao fim do teste
+    await aviso.getByLabel("Até", { exact: true }).fill(await page.evaluate(() => new Date(Date.now() + 15 * 60_000 - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)));
+    await aviso.getByRole("button", { name: "Publicar aviso" }).click();
+    await expect(aviso.getByText(/Preencha título/)).toBeVisible();
+    await aviso.getByLabel(/Motivo/).fill("janela de manutenção do banco");
+    await aviso.getByRole("button", { name: "Publicar aviso" }).click();
+    await expect(page.getByText("Aviso publicado", { exact: true })).toBeVisible();
+    await expect(page.getByText(titulo).first()).toBeVisible();
+
+    // a auditoria registra a leitura das telas com dados por empresa e as ações
+    await irPara(page, /Registro de auditoria/);
+    for (const t of ["Custos informados", "Chamado respondido", "Aviso publicado", "Tela aberta"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
+
+    // no ERP da empresa a faixa aparece e pode ser dispensada. Contexto próprio: o cookie de sessão do console (mesmo host, outra porta)
+    // já deixaria `page` logada no ERP como o dono, e o aviso, global, ficaria visível para os outros testes até vencer
+    const erp = await contextoDoPerfil(browser, info);
+    try {
+      const p2 = await erp.newPage();
+      await entrar(p2, emailEmpresa, { exato: true, aguardarSaida: true });
+      const faixa = p2.getByRole("region", { name: "Avisos da plataforma" });
+      await expect(faixa.getByText(titulo)).toBeVisible();
+      if (perfil(info).toque) await verificaLayout(p2, { navegacao: ".top .icon-btn", conteudo: ".page" });
+      await faixa.getByRole("button", { name: /Dispensar aviso/ }).click();
+      await expect(faixa).toBeHidden();
+    } finally {
+      await erp.close();
+      // encerra o aviso pelo console (também quando o ERP falhou): nenhum outro teste vê a faixa
+      await irPara(page, /Suporte e avisos/);
+      const linha = page.getByRole("listitem").filter({ hasText: titulo });
+      await linha.getByRole("button", { name: "Encerrar" }).click();
+      await linha.getByLabel("Motivo para encerrar").fill("fim do teste automatizado");
+      await linha.getByRole("button", { name: "Confirmar" }).click();
+      await expect(page.getByText("Aviso encerrado", { exact: true })).toBeVisible();
+    }
+  });
+
+  test("fase 3 (operação): filas, recurso em teste por empresa, resumo e alertas, pedido de LGPD e auditoria", async ({ page, request }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const API = await apiUrl(request);
+    const empresa = `Operacao Console ${info.project.name} ${run}`;
+    const token = await cadastrar(request, empresa, `operacao.${info.project.name}.${run}@nitrous.test`);
+    const h = { Authorization: `Bearer ${token}` };
+    await entrarNoConsole(page, email, segredo);
+
+    // as telas novas abrem sem erro e sem rolagem lateral
+    for (const [nome, titulo, texto] of [
+      [/Filas e tarefas/, "Filas e tarefas", /Coletor de métricas da VPS/],
+      [/Recursos em teste/, "Recursos em teste", /Recurso novo nasce desligado/],
+      [/Resumo e alertas/, "Resumo e alertas", /Alertas enviados/],
+      [/LGPD e dados/, "LGPD e dados", /Pedidos das empresas/],
+    ] as const) {
+      await irPara(page, nome);
+      await expect(page.getByRole("heading", { level: 1, name: titulo })).toBeVisible();
+      await expect(page.getByText(texto).first()).toBeVisible();
+      await expect(page.locator(".err-box")).toHaveCount(0);
+      await conferirLayout(page, info, titulo);
+    }
+
+    // recursos em teste: criar para uma empresa só, a empresa passa a enxergar a chave; desligar tira na hora
+    const chave = `e2e-${info.project.name.replace(/^mobile-/, "").slice(0, 10)}-${run}`;
+    await irPara(page, /Recursos em teste/);
+    await page.getByRole("button", { name: "Novo recurso" }).click();
+    const rec = page.getByRole("dialog", { name: "Novo recurso" });
+    await rec.getByLabel(/^Chave/).fill(chave);
+    await rec.getByLabel("Nome", { exact: true }).fill(`Recurso de teste ${run}`);
+    await rec.getByLabel("Para quem").selectOption("algumas");
+    await rec.getByRole("searchbox", { name: "Buscar empresa para o recurso" }).fill(empresa);
+    await rec.getByRole("checkbox", { name: empresa }).check();
+    await rec.getByRole("button", { name: "Salvar recurso" }).click();
+    await expect(rec.getByText(/pelo menos 10 caracteres/)).toBeVisible();
+    await rec.getByLabel(/Motivo/).fill("liberar o recurso só para a empresa piloto");
+    await rec.getByRole("button", { name: "Salvar recurso" }).click();
+    await expect(page.getByText("Recurso salvo", { exact: true })).toBeVisible();
+    await expect(page.getByText(chave, { exact: true })).toBeVisible();
+    await conferirLayout(page, info, "recursos-depois");
+    const ligados = async () => ((await (await request.get(API + "/v1/recursos-plataforma", { headers: h })).json()).ligados as string[]);
+    expect(await ligados()).toContain(chave);
+    await page.getByRole("button", { name: `Alterar Recurso de teste ${run}` }).click();
+    const alt = page.getByRole("dialog", { name: /^Alterar/ });
+    await alt.getByLabel("Para quem").selectOption("desligado");
+    await alt.getByLabel(/Motivo/).fill("encerrar o piloto do recurso de teste");
+    await alt.getByRole("button", { name: "Salvar recurso" }).click();
+    await expect(alt).toBeHidden(); // o aviso «Recurso salvo» da criação ainda pode estar na tela: a gravação acaba quando o diálogo fecha
+    await expect(page.getByText("Recurso salvo", { exact: true }).first()).toBeVisible();
+    await expect.poll(ligados).not.toContain(chave);
+
+    // resumo e alertas: ligar com motivo e desligar de novo (não deixa o resumo diário ligado no ambiente de teste)
+    await irPara(page, /Resumo e alertas/);
+    for (const ligar of [true, false]) {
+      const caixa = page.getByRole("checkbox", { name: /Mandar o resumo todo dia/ });
+      await (ligar ? caixa.check() : caixa.uncheck());
+      await page.getByRole("button", { name: "Salvar configuração" }).click();
+      const m = page.getByRole("dialog", { name: "Salvar configuração" });
+      await m.getByRole("button", { name: "Salvar", exact: true }).click();
+      await expect(m.getByText(/pelo menos 10 caracteres/)).toBeVisible();
+      await m.getByLabel(/Motivo/).fill(ligar ? "ligar o resumo diário para conferir" : "desligar de novo depois da conferência");
+      await m.getByRole("button", { name: "Salvar", exact: true }).click();
+      await expect(page.getByText("Configuração salva", { exact: true })).toBeVisible();
+      await expect(page.getByText(ligar ? "Ligado" : "Desligado", { exact: true }).first()).toBeVisible();
+    }
+    await conferirLayout(page, info, "resumo-depois");
+
+    // LGPD: registrar o pedido de exclusão e concluir
+    await irPara(page, /LGPD e dados/);
+    await page.getByRole("button", { name: "Registrar pedido" }).click();
+    const ped = page.getByRole("dialog", { name: "Registrar pedido de LGPD" });
+    await ped.getByRole("searchbox", { name: "Buscar empresa" }).fill(empresa);
+    await expect(ped.getByRole("option", { name: empresa })).toBeAttached();
+    await ped.getByRole("combobox", { name: "Empresa", exact: true }).selectOption({ label: empresa }); // o <label> envolve o select: o texto dele inclui as opções
+    await ped.getByLabel("Tipo").selectOption("exclusao");
+    await ped.getByLabel(/^Quem pediu/).fill("Administradora da empresa");
+    await ped.getByRole("button", { name: "Registrar pedido" }).click();
+    await expect(ped.getByText(/pelo menos 10 caracteres/)).toBeVisible();
+    await ped.getByLabel(/Motivo/).fill("pedido recebido por e-mail em 01/12");
+    await ped.getByRole("button", { name: "Registrar pedido" }).click();
+    await expect(page.getByText("Pedido registrado", { exact: true })).toBeVisible();
+    const linha = page.locator("li", { hasText: `Exclusão de dados · ${empresa}` });
+    await expect(linha).toBeVisible();
+    await expect(page.getByText("Pedido de LGPD registrado", { exact: true }).first()).toBeVisible();
+    await conferirLayout(page, info, "lgpd-depois");
+    await linha.getByRole("button", { name: `Concluir pedido de ${empresa}` }).click();
+    const fim = page.getByRole("dialog", { name: "Concluir pedido" });
+    await fim.getByLabel(/Motivo/).fill("dados tratados e confirmados com a empresa");
+    await fim.getByRole("button", { name: "Concluir pedido" }).click();
+    await expect(page.getByText("Pedido atualizado", { exact: true })).toBeVisible();
+    await expect(linha.getByText("Concluído", { exact: true })).toBeVisible();
+
+    // a auditoria registra as ações novas
+    await irPara(page, /Registro de auditoria/);
+    for (const t of ["Recurso em teste alterado", "Resumo e alertas configurados", "Pedido de LGPD registrado", "Pedido de LGPD atualizado"]) await expect(page.getByText(t, { exact: true }).first()).toBeVisible();
+  });
+
+  // EMP-04: o dono salva os dias de teste (o mesmo valor: o padrão das empresas novas não muda), muda o plano de uma empresa pelo console
+  // (auditado) e a empresa vê o plano novo e os limites. A contagem real do teste é do teste Go; aqui a faixa e a página usam /conta/plano simulado.
+  test("planos: dias de teste, mudar o plano de uma empresa, faixa de aviso e página Plano", async ({ page, request, browser }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const nome = `Plano E2E ${info.project.name} ${run}`;
+    const emailEmpresa = `plano.${info.project.name}.${run}@nitrous.test`;
+    await cadastrar(request, nome, emailEmpresa);
+    await entrarNoConsole(page, email, segredo);
+
+    await irPara(page, /^Planos$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Planos" })).toBeVisible();
+    for (const p of ["Essencial", "Pro", "Plus"]) await expect(page.getByRole("row", { name: new RegExp(p) }).first()).toBeVisible();
+    await conferirLayout(page, info, "planos");
+
+    // dias de teste: salva o valor que já está (não muda o padrão global) e confere o registro de auditoria
+    const dias = ((await page.getByTestId("teste-dias").innerText()).match(/\d+/) ?? ["14"])[0];
+    await page.getByRole("button", { name: "Mudar", exact: true }).click();
+    const diasModal = page.getByRole("dialog", { name: "Dias de teste" });
+    await diasModal.getByLabel("Dias").fill(dias);
+    await diasModal.getByLabel(/Motivo/).fill("conferência do E2E: mesmo valor de antes");
+    await diasModal.getByRole("button", { name: "Salvar" }).click();
+    await expect(page.getByText("Dias de teste salvos", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("teste-dias")).toContainText(dias);
+
+    // mudar o plano da empresa pelo console
+    await irPara(page, /^Empresas$/);
+    await page.getByRole("searchbox", { name: "Buscar empresa" }).fill(nome);
+    await page.getByRole("row", { name: new RegExp(`Abrir ${nome}`) }).click();
+    const ficha = page.getByRole("dialog", { name: new RegExp(nome) });
+    await ficha.getByRole("button", { name: "Mudar plano" }).click();
+    const modal = page.getByRole("dialog", { name: "Mudar o plano" });
+    await modal.getByLabel("Novo plano").selectOption({ label: "Pro" });
+    await modal.getByLabel(/Motivo/).fill("contratou o plano Pro por telefone");
+    await modal.getByRole("button", { name: "Mudar plano" }).click();
+    await expect(page.getByText("Plano alterado", { exact: true })).toBeVisible();
+    await expect(ficha.getByText("Pro", { exact: true }).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await irPara(page, /Registro de auditoria/);
+    await expect(page.getByText("Dias de teste alterados", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Plano alterado", { exact: true }).first()).toBeVisible();
+
+    // a empresa entra: a página mostra o plano real (Pro, limite de 10 usuários); a faixa vem do /conta/plano simulado a 5 dias do fim.
+    // Contexto próprio: o cookie de sessão do console (mesmo host, outra porta) já deixaria `page` logada no ERP como o dono
+    const erp = await contextoDoPerfil(browser, info);
+    try {
+      const p2 = await erp.newPage();
+      await p2.route("**/v1/conta/plano", async (route) => {
+        const real = await (await route.fetch()).json();
+        await route.fulfill({ json: { ...real, situacao: "teste", dias_restantes: 5, avisar_teste: true, teste_vencido: false, somente_leitura: false } });
+      });
+      await entrar(p2, emailEmpresa, { exato: true, aguardarSaida: true });
+      const faixa = p2.getByTestId("aviso-plano");
+      await expect(faixa).toContainText("O período de teste termina em 5 dias");
+      await faixa.getByRole("link", { name: "Ver plano" }).click();
+      await expect(p2.getByRole("heading", { level: 1, name: "Plano e período de teste" })).toBeVisible();
+      await expect(p2.getByTestId("plano-nome")).toHaveText("Pro");
+      await expect(p2.getByText("de 10")).toBeVisible();
+      await expect(p2.getByTestId("plano-teste-ate")).toContainText("faltam 5 dias");
+      for (const tema of ["light", "dark"]) {
+        await aplicarTema(p2, tema);
+        // alvos de 44 px só valem no toque; no computador confere que a tela não estoura na horizontal
+        if (perfil(info).toque) await verificaLayout(p2, { conteudo: ".plano-pagina, .aviso-plano" });
+        else await semRolagemLateral(p2, { mensagem: `Plano (${tema}): rolagem horizontal da página` });
+      }
+    } finally {
+      await erp.close();
+    }
+  });
+
+  // EMP-03: o dono cria uma empresa pelo console. O administrador recebe o convite por e-mail (Mailpit), define a senha e entra.
+  test("nova empresa: consulta do CNPJ, validações, criação com convite, auditoria e CNPJ repetido", async ({ page, request }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const cnpj = cnpjNovo();
+    const emailAdmin = destinatarioUnico("novaemp");
+    const API = await apiUrl(request);
+    await page.route("**/v1/consultas/cnpj/*", (route) => route.fulfill({ json: {
+      cnpj, razao_social: `MERCEARIA CONSOLE ${info.project.name} ${run}`.toUpperCase(), nome_fantasia: "Mercearia Console", situacao: "ATIVA", email: "", telefone: "",
+      endereco: { cep: "44001000", logradouro: "RUA DAS FLORES", numero: "120", complemento: "", bairro: "CENTRO", cidade: "Feira de Santana", uf: "BA", codigo_ibge: "2910800" } } }));
+    await entrarNoConsole(page, email, segredo);
+    await irPara(page, /^Empresas$/);
+
+    await page.getByRole("button", { name: "Nova empresa" }).click();
+    const modal = page.getByRole("dialog", { name: "Nova empresa" });
+    await expect(modal).toBeVisible();
+    await conferirLayout(page, info, "nova-empresa");
+
+    // criar sem preencher: as mensagens aparecem junto dos campos e nada é enviado
+    await modal.getByRole("button", { name: "Revisar e criar" }).click();
+    await expect(modal.getByText("Informe a razão social.")).toBeVisible();
+    await expect(modal.getByText("Informe um e-mail válido.")).toBeVisible();
+    await expect(modal.getByText("Escreva o motivo com pelo menos 10 caracteres.")).toBeVisible();
+
+    // consulta do CNPJ preenche razão social e endereço
+    await modal.getByLabel("CNPJ", { exact: true }).fill(cnpj);
+    await modal.getByRole("button", { name: "Consultar CNPJ" }).click();
+    await expect(modal.getByLabel("Razão social")).toHaveValue(new RegExp(`MERCEARIA CONSOLE`));
+    await expect(modal.getByLabel("Cidade")).toHaveValue("Feira de Santana");
+    await modal.getByLabel("Dias de teste").fill("10");
+    await modal.getByLabel("Nome", { exact: true }).fill("Ana Admin");
+    await modal.getByLabel(/E-mail/).fill(emailAdmin);
+    await modal.getByLabel(/Motivo/).fill("cliente fechou contrato por telefone");
+    await modal.getByRole("button", { name: "Revisar e criar" }).click();
+    // reconfirmação: resumo com os dados; voltar mantém o que foi digitado, confirmar cria
+    await expect(modal.getByTestId("resumo-nova-empresa")).toContainText("Ana Admin");
+    await conferirLayout(page, info, "nova-empresa-confirmar");
+    await modal.getByRole("button", { name: "Voltar e editar" }).click();
+    await expect(modal.getByLabel("Nome", { exact: true })).toHaveValue("Ana Admin");
+    await modal.getByRole("button", { name: "Revisar e criar" }).click();
+    await modal.getByRole("button", { name: "Confirmar criação" }).click();
+    await expect(page.getByText("Empresa criada e convite enviado", { exact: true })).toBeVisible();
+    const ficha = page.getByRole("dialog", { name: /MERCEARIA CONSOLE/ });
+    await expect(ficha).toBeVisible();
+    await expect(ficha.getByText(emailAdmin)).toBeVisible();
+    await expect(ficha.getByText("Empresa criada")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(ficha).toBeHidden();
+
+    // o convite chegou: o administrador escolhe a senha pelo link e entra
+    let corpo = "";
+    await expect.poll(async () => {
+      for (const { ID } of await emailsPara(request, emailAdmin)) {
+        const t = await textoDoEmail(request, ID);
+        if (t.includes("/redefinir-senha?token=")) { corpo = t; break; }
+      }
+      return corpo;
+    }, { timeout: 20_000 }).toContain("/redefinir-senha?token=");
+    const token = corpo.match(/token=([A-Za-z0-9_-]+)/)![1];
+    const def = await request.post(API + "/v1/auth/senha/redefinir", { data: { token, senha: SENHA } });
+    expect(def.status(), await def.text()).toBe(204);
+    const login = await request.post(API + "/v1/auth/login?modo=token", { data: { email: emailAdmin, senha: SENHA } });
+    expect(login.status()).toBe(200);
+
+    // o mesmo CNPJ não passa de novo: mensagem clara, nada criado
+    await page.getByRole("button", { name: "Nova empresa" }).click();
+    const modal2 = page.getByRole("dialog", { name: "Nova empresa" });
+    await modal2.getByLabel("CNPJ", { exact: true }).fill(cnpj);
+    await modal2.getByLabel("Razão social").fill("Outra Razão Ltda");
+    await modal2.getByLabel("Nome", { exact: true }).fill("Outro Admin");
+    await modal2.getByLabel(/E-mail/).fill(destinatarioUnico("novaemp2"));
+    await modal2.getByLabel(/Motivo/).fill("tentativa com o mesmo CNPJ");
+    await modal2.getByRole("button", { name: "Revisar e criar" }).click();
+    await modal2.getByRole("button", { name: "Confirmar criação" }).click();
+    await expect(modal2.getByRole("alert").filter({ hasText: "CNPJ já está cadastrado" })).toBeVisible();
+    // o foco continua no modal depois da recusa: o Esc fecha
+    await page.keyboard.press("Escape");
+    await expect(modal2).toBeHidden();
+
+    // a auditoria registra a criação
+    await irPara(page, /Registro de auditoria/);
+    await expect(page.getByText("Empresa criada", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("cliente fechou contrato por telefone").first()).toBeVisible();
+  });
+
+  test("melhorias (MEL-02): sem token do GitHub mostra «Configuração pendente», sem erro; quem não é dono não vê a API", async ({ page, request }, info) => {
+    // A CI não tem token do GitHub: a lista, o detalhe e a criação com GitHub falso são cobertos pelos testes Go (melhorias_console_test.go).
+    const { email, segredo } = await criarDono(page, request, info);
+    const API = await apiUrl(request);
+    const comum = await cadastrar(request, `Comum Melhorias ${info.project.name} ${run}`, `comum-mel.${info.project.name}.${run}@nitrous.test`);
+    const r = await request.get(API + "/v1/plataforma/melhorias", { headers: { Authorization: `Bearer ${comum}` } });
+    expect(r.status()).toBe(404);
+
+    await entrarNoConsole(page, email, segredo);
+    await irPara(page, /^Melhorias$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Melhorias" })).toBeVisible();
+    await expect(page.getByText("Configuração pendente")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Nova ideia" })).toBeDisabled();
+    await expect(page.locator(".err-box")).toHaveCount(0);
+    await conferirLayout(page, info, "melhorias");
+  });
+
+  test("acesso de suporte (CD-17): a empresa permite, o dono entra só para consulta, nada é gravado e a faixa encerra", async ({ page, request, browser }, info) => {
+    const { email, segredo } = await criarDono(page, request, info);
+    const empresa = `Suporte Console ${info.project.name} ${run}`;
+    const admin = `suporte.${info.project.name}.${run}@nitrous.test`;
+    await cadastrar(request, empresa, admin);
+    await entrarNoConsole(page, email, segredo);
+
+    // o dono liga o recurso na plataforma (nasce desligado)
+    await irPara(page, /Recursos em teste/);
+    await page.getByRole("button", { name: "Novo recurso" }).click();
+    const rec = page.getByRole("dialog", { name: "Novo recurso" });
+    await rec.getByLabel(/^Chave/).fill("acesso-suporte");
+    await rec.getByLabel("Nome", { exact: true }).fill("Acesso de suporte");
+    await rec.getByLabel("Para quem").selectOption("todas");
+    await rec.getByLabel(/Motivo/).fill("ligar o acesso de suporte para o teste");
+    await rec.getByRole("button", { name: "Salvar recurso" }).click();
+    await expect(page.getByText("Recurso salvo", { exact: true })).toBeVisible();
+
+    // a empresa permite em Configurações gerais
+    const erp = await contextoDoPerfil(browser, info);
+    const tela = await erp.newPage();
+    await entrar(tela, admin, { aguardarSaida: true });
+    await tela.goto("/configuracoes/gerais");
+    const cartao = tela.getByTestId("gerais-suporte");
+    await cartao.getByRole("switch", { name: "Permitir o acesso de suporte" }).click();
+    await expect(tela.getByText("Acesso de suporte permitido.")).toBeVisible();
+    await semRolagemLateral(tela, { mensagem: "gerais com o acesso de suporte" });
+
+    // o dono abre a ficha da empresa, informa o motivo e recebe o link de uso único
+    await irPara(page, /^Empresas$/);
+    await page.getByRole("searchbox", { name: "Buscar empresa" }).fill(empresa);
+    await page.getByRole("row", { name: new RegExp(`Abrir ${empresa}`) }).click();
+    const secao = page.getByTestId("console-suporte");
+    await secao.getByRole("button", { name: "Entrar como suporte" }).click();
+    const modal = page.getByRole("dialog", { name: "Entrar como suporte" });
+    await modal.getByLabel(/Motivo/).fill("ajudar a conferir um relatório com o cliente");
+    await modal.getByRole("button", { name: "Gerar acesso" }).click();
+    const href = await secao.getByRole("link", { name: "Abrir a conta" }).getAttribute("href");
+
+    const aba = await contextoDoPerfil(browser, info);
+    const sup = await aba.newPage();
+    await sup.goto("/suporte-entrar" + new URL(href!).hash);
+    const faixa = sup.getByTestId("faixa-suporte");
+    await expect(faixa).toContainText("Somente leitura");
+    await expect(faixa).toContainText(empresa);
+    await sup.goto("/configuracoes/gerais");
+    await expect(faixa).toBeVisible();
+    await sup.getByLabel("Registros por página").selectOption("50");
+    await sup.getByRole("button", { name: "Salvar configurações" }).click();
+    await expect(sup.getByText("Acesso de suporte: somente leitura. Nada foi alterado.").first()).toBeVisible();
+    for (const tema of ["light", "dark"]) {
+      await aplicarTema(sup, tema);
+      await semRolagemLateral(sup, { mensagem: `faixa do suporte (${tema})` });
+      if (perfil(info).toque) conferirAlturaDeToque((await faixa.getByRole("button", { name: "Sair" }).boundingBox())!.height, `«Sair» da faixa (${tema})`);
+    }
+    await faixa.getByRole("button", { name: "Sair" }).click();
+    await expect(sup.getByText("Acesso de suporte encerrado. Pode fechar esta aba.")).toBeVisible();
+
+    // a empresa vê quem entrou e o motivo
+    await tela.reload();
+    await expect(tela.getByTestId("gerais-suporte")).toContainText("ajudar a conferir um relatório com o cliente");
+    await aba.close();
+    await erp.close();
+  });
+});
