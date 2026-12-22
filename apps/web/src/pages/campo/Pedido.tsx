@@ -1,0 +1,291 @@
+import { CaretDown, CaretRight, Check, Plus, ShoppingCart, Sparkle, Trash, User, Warning, X } from "@phosphor-icons/react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { brl } from "../../lib/format";
+import { useCan } from "../../lib/session";
+import { Empty, useConfirm } from "../../ui/ui";
+import { ErroOpcoes } from "../../ui/ErroCarregar";
+import { sub } from "../vendas/blocos";
+import { hoje } from "../vendas/comum";
+import { entregarInicial } from "../vendas/inicial";
+import { hojeISO } from "../../lib/datas";
+import { saldoVendavel } from "./alternativas-regras";
+import { useCarrinho, type LinhaCampo } from "./carrinho";
+import { EscolherCliente } from "./EscolherCliente";
+import { Margem } from "./Margem";
+import { PagamentoSheet } from "./Pagamento";
+import { feitos, pagamentoResumo, parcelasDe, PASSOS, pendencia, type ChavePasso } from "./passos";
+import { textoArmazemIndisponivel } from "../../lib/offline/armazem-erro";
+import { useSemArmazem } from "../../lib/offline/use-sem-armazem";
+import { faixaNaoGuardadoVisivel } from "./carrinho-gravacao";
+import { useRegrasCampo } from "./regras";
+import { Stepper } from "./Stepper";
+import { parseNum, virgula } from "../../lib/numeros";
+import "./pedido.css";
+import { radiosTeclado } from "../../ui/useAbasTeclado";
+import "./crm-campo-f2.css";
+
+
+/** Trilha dos 4 passos: toque num passo concluído volta a ele; os que ainda não chegaram ficam travados. */
+export function Trilha({ passos, atual, onIr }: { passos: boolean[]; atual: number; onIr: (c: ChavePasso) => void }) {
+  return (
+    <ol className="cp-trilha" aria-label="Passos do pedido" data-testid="campo-trilha">
+      {PASSOS.map((p, i) => {
+        const feito = passos[i];
+        const agora = i === atual - 1;
+        return (
+          <li key={p.chave}>
+            <button type="button" className={`cp-st ${feito ? "feito" : ""} ${agora ? "agora" : ""}`} disabled={!feito && !agora} aria-current={agora ? "step" : undefined} onClick={() => onIr(p.chave)} data-testid={`campo-passo-${p.chave}`}>
+              <span className="cp-st-c">{feito ? <Check className="ic" weight="bold" /> : i + 1}</span>
+              {p.nome}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Total, margem (só com permissão de custo) e o botão único «Passo N de 4: …», fixos acima da barra do campo. */
+export function Rodape({ children, itens, unidades, total }: { children: React.ReactNode; itens: number; unidades: number; total: number }) {
+  return (
+    <div className="cp-sum" data-testid="campo-rodape">
+      <div className="cp-sum-tot">
+        <span>Total · {itens} {itens === 1 ? "item" : "itens"} · {virgula(String(unidades))} un</span>
+        <b className="num" data-testid="campo-total">{brl(total)}</b>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function LinhaPedido({ l, teto, onQtd, onDesc, onRemover }: { l: LinhaCampo; teto: number | null; onQtd: (q: number) => void; onDesc: (v: string) => void; onRemover: () => void }) {
+  const q = parseNum(l.quantidade) || 0;
+  const unit = parseNum(l.valor_unit) || 0;
+  const bruto = q * unit;
+  const liquido = sub(l);
+  const estoque = saldoVendavel(l, hojeISO()); // ALT-01b: o mesmo saldo do catálogo; só o aviso muda
+  const faltaEstoque = l.tipo === "produto" && q > estoque;
+  const nome = l.variacao ? `${l.nome} ${l.variacao}` : l.nome;
+  const tabela = l.precos.find((p) => p.tabela_id === l.tabela_id)?.nome;
+  const digitado = l.desconto_tipo === "percentual" ? l.desconto : "";
+  const mudou = (v: string) => {
+    const t = v.replace(/[^\d,]/g, "");
+    const n = parseNum(t);
+    onDesc(Number.isFinite(n) && teto !== null && n > teto ? virgula(String(teto)) : Number.isFinite(n) && n > 100 ? "100" : t);
+  };
+  return (
+    <li className="cp-ln" data-testid="campo-linha">
+      <div className="cp-ln-t">
+        <div className="cp-ln-nm">
+          <b>{nome}</b>
+          <span className="cp-mt">
+            <span className="mono">{l.codigo}</span>
+            <span>{tabela ? `${tabela} · ` : ""}{brl(unit)}{l.unidade && ` /${l.unidade}`}</span>
+          </span>
+          {faltaEstoque && (
+            <span className="cp-wn" data-testid="campo-linha-estoque">
+              <Warning className="ic" />Pedindo {virgula(String(q))} e há {virgula(String(estoque))} em estoque
+            </span>
+          )}
+        </div>
+        <button type="button" className="cp-ib-rm" aria-label={`Remover ${nome}`} onClick={onRemover}>
+          <Trash className="ic" />
+        </button>
+      </div>
+      <div className="cp-ln-c">
+        <Stepper nome={nome} valor={q} onMenos={() => onQtd(q - 1)} onMais={() => onQtd(q + 1)} />
+        <label className="cp-pct">
+          <input inputMode="decimal" value={digitado} placeholder="Desc." onChange={(e) => mudou(e.target.value)} aria-label={`Desconto % de ${nome}`} autoComplete="off" />
+          <span aria-hidden>%</span>
+        </label>
+        <div className="cp-ln-tot num">
+          {liquido < bruto - 0.004 && <small>{brl(bruto)}</small>}
+          {brl(liquido)}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Pedido em andamento do Modo vendedor (VC-04), em 4 passos: cliente, produtos, pagamento e revisar. A trilha no topo e o
+ * botão único do pé leem a mesma função (`pendencia`): o botão trava no primeiro passo que falta. Desconto, estoque e crédito
+ * aparecem como aviso aqui e são conferidos de verdade pelo servidor na revisão (`POST /campo/conferir`).
+ * `painel` (VC-11): o mesmo pedido fixo à direita do catálogo no tablet na horizontal; sem os atalhos de voltar ao catálogo.
+ */
+export function CampoPedido({ painel }: { painel?: boolean } = {}) {
+  const c = useCarrinho();
+  const can = useCan();
+  const nav = useNavigate();
+  const { confirm, node } = useConfirm();
+  const regras = useRegrasCampo();
+  const semArmazem = useSemArmazem();
+  const [clienteAberto, setClienteAberto] = useState(false);
+  const [pagAberto, setPagAberto] = useState(false);
+  const [mais, setMais] = useState(false);
+
+  if (!c.carregado) return <div className="cp-pg" />;
+
+  const r = c.rascunho;
+  const f = feitos(r);
+  const falta = pendencia(r);
+  const temLinhas = c.linhas.length > 0;
+  const ir = (chave: ChavePasso) => {
+    if (chave === "cliente") setClienteAberto(true);
+    else if (chave === "produtos") void nav({ to: "/campo" });
+    else if (chave === "pagamento") setPagAberto(true);
+    else void nav({ to: "/campo/revisar" });
+  };
+  const descartar = async () => {
+    if (await confirm("Descartar o pedido?", "O pedido em andamento será apagado deste aparelho.", "Descartar", true)) c.descartar();
+  };
+  const formularioCompleto = () => {
+    const pag = c.pagamento;
+    entregarInicial({
+      cliente: c.cliente ? { id: c.cliente.id, nome: c.cliente.nome } : null,
+      linhas: c.linhas,
+      desconto: c.desconto,
+      desconto_tipo: c.descontoTipo,
+      observacoes: c.observacoes,
+      pagamento: pag?.confirmado
+        ? { condicao: pag.quando === "parcelado" ? "parcelado" : "avista", parcelas: parcelasDe(pag, c.totalFinal, hoje()).map((p) => ({ vencimento: p.vencimento, valor: p.valor, forma_id: p.forma_id, observacao: "" })) }
+        : { condicao: "avista", parcelas: [] },
+    });
+    void nav({ to: "/orcamentos/novo", search: { de: "campo" } as never });
+  };
+  const teto = regras.descontoMax;
+
+  return (
+    <div className={`cp-pg cp-pedido ${painel ? "cp-pedido-painel" : ""}`} data-testid="campo-pedido">
+      <Trilha passos={f} atual={falta.passo} onIr={ir} />
+      {faixaNaoGuardadoVisivel(c.naoGuardado, semArmazem) && (
+        <div className="cp-strip w" role="status" data-testid="campo-pedido-nao-guardado">
+          <Warning className="ic" />
+          <span>{textoArmazemIndisponivel("o pedido")}</span>
+        </div>
+      )}
+      {c.parado && (
+        <div className="cp-aviso" role="status" data-testid="campo-parado">
+          <b>Pedido parado</b>
+          <span>Ele está guardado, mas não é mexido há mais de 8 horas.</span>
+          <div className="cp-aviso-ac">
+            <button type="button" className="btn primary" onClick={c.retomar}>Continuar este pedido</button>
+            <button type="button" className="btn" onClick={() => void descartar()}>Descartar</button>
+          </div>
+        </div>
+      )}
+
+      <button type="button" className={`cp-cd ${c.cliente ? "" : "falta"}`} onClick={() => setClienteAberto(true)} data-testid="campo-cliente-card">
+        <span className="cp-av" aria-hidden><User className="ic" /></span>
+        <span className="cp-cd-t">
+          <small>Cliente</small>
+          <b>{c.cliente ? c.cliente.nome : "Toque para escolher"}</b>
+          {c.cliente && (c.cliente.documentoFormatado || c.cliente.cidade) && <small>{[c.cliente.documentoFormatado, c.cliente.cidade].filter(Boolean).join(" · ")}</small>}
+        </span>
+        <span className="cp-go">{c.cliente ? "Trocar" : "Escolher"}<CaretRight className="ic" /></span>
+      </button>
+
+      {c.cliente && (can("rotas.visitar") || can("rotas.ver")) && (
+        <Link to="/campo/sugestao" className="sg-ped-link" data-testid="campo-sugestao-link"><Sparkle className="ic" />Sugestão de pedido para {c.cliente.nome}</Link>
+      )}
+
+      <h2 className="cp-lab">Produtos{temLinhas ? ` · ${c.itens} ${c.itens === 1 ? "item" : "itens"} · ${virgula(String(c.unidades))} un` : ""}</h2>
+      {temLinhas ? (
+        <>
+          <ul className="cp-linhas" aria-label="Linhas do pedido">
+            {c.linhas.map((l) => (
+              <LinhaPedido key={l.item_id + l.variacao} l={l} teto={teto} onQtd={(q) => c.mudarQtd(l.item_id, l.variacao, q)} onDesc={(v) => c.mudarLinha(l.item_id, l.variacao, { desconto: v, desconto_tipo: "percentual" })} onRemover={() => c.mudarQtd(l.item_id, l.variacao, 0)} />
+            ))}
+          </ul>
+          {teto !== null && (
+            <p className="cp-nota">
+              Teto de desconto do seu perfil: {virgula(String(teto))}%.{" "}
+              {regras.saldoFlex !== null ? `Acima disso, o desconto sai do seu saldo flex (${brl(regras.saldoFlex)} na última sincronização; o sistema confere no envio); sem saldo, só com o código do gerente.` : "Acima disso, só com o código do gerente."}
+            </p>
+          )}
+          {!painel && <Link to="/campo" className="cp-mais-prod" data-testid="campo-mais-produtos"><Plus className="ic" />Adicionar mais produtos</Link>}
+        </>
+      ) : (
+        <Empty icon={<ShoppingCart className="ic" />} title="Nenhum item no pedido" text={painel ? "Toque em + nos produtos ao lado para começar." : "Abra o catálogo e toque em + para começar."} action={painel ? undefined : <Link className="btn primary" to="/campo">Abrir o catálogo</Link>} />
+      )}
+
+      <button type="button" className={`cp-cd ${c.pagamento?.confirmado ? "" : "falta"}`} disabled={!temLinhas} onClick={() => setPagAberto(true)} data-testid="campo-pagamento-card">
+        <span className="cp-cd-t">
+          <small>Pagamento</small>
+          <b>{c.pagamento?.confirmado ? pagamentoResumo(c.pagamento) : temLinhas ? "Toque para escolher" : "Escolha os produtos primeiro"}</b>
+        </span>
+        <span className="cp-go">{c.pagamento?.confirmado ? "Alterar" : "Escolher"}<CaretRight className="ic" /></span>
+      </button>
+
+      <button type="button" className="cp-mais-op" aria-expanded={mais} onClick={() => setMais(!mais)} data-testid="campo-mais-opcoes">
+        <span>Mais opções: desconto e observações</span>
+        <CaretDown className="ic" style={{ transform: mais ? "rotate(180deg)" : undefined }} />
+      </button>
+      {mais && (
+        <div className="cp-mais-box">
+          <div className="cp-fld">
+            <label htmlFor="cp-desc-geral">Desconto no pedido</label>
+            <div className="cp-qrow">
+              <input id="cp-desc-geral" inputMode="decimal" value={c.desconto} placeholder="0" aria-label="Desconto no pedido" autoComplete="off" data-testid="campo-desconto-geral"
+                onChange={(e) => {
+                  const t = e.target.value.replace(/[^\d,]/g, "");
+                  const n = parseNum(t);
+                  const max = c.descontoTipo === "percentual" ? (teto !== null ? teto : 100) : Infinity;
+                  c.definirMais({ desconto: Number.isFinite(n) && n > max ? virgula(String(max)) : t });
+                }} />
+              <span className="cp-seg" role="radiogroup" aria-label="Tipo do desconto" {...radiosTeclado(!!c.desconto)}>
+                <button type="button" role="radio" aria-checked={c.descontoTipo === "valor"} onClick={() => c.definirMais({ desconto_tipo: "valor", desconto: "" })}>R$</button>
+                <button type="button" role="radio" aria-checked={c.descontoTipo === "percentual"} onClick={() => c.definirMais({ desconto_tipo: "percentual", desconto: "" })}>%</button>
+              </span>
+            </div>
+            {teto === null && regras.erro ? (
+              <ErroOpcoes q={regras.erro} oque="o teto de desconto do seu perfil" />
+            ) : (
+              <small>{teto !== null ? `Teto do seu perfil: ${virgula(String(teto))}%. Acima disso pede o código do gerente.` : "Sem teto de desconto no seu perfil."}</small>
+            )}
+          </div>
+          <div className="cp-fld">
+            <label htmlFor="cp-obs">Observações</label>
+            <textarea id="cp-obs" rows={3} value={c.observacoes} placeholder="Ex.: entregar pela manhã, falar com o Sr. João" onChange={(e) => c.definirMais({ observacoes: e.target.value })} />
+          </div>
+          <button type="button" className="cp-link" onClick={formularioCompleto} disabled={!temLinhas} data-testid="campo-formulario-completo">
+            Ver formulário completo<CaretRight className="ic" />
+          </button>
+        </div>
+      )}
+
+      <button type="button" className="btn ghost danger cp-descartar" onClick={() => void descartar()} disabled={!r}>
+        <X className="ic" />Descartar pedido
+      </button>
+
+      <Rodape itens={c.itens} unidades={c.unidades} total={c.totalFinal}>
+        <Margem linhas={c.linhas} totalFinal={c.totalFinal} />
+        <button type="button" className="btn primary cp-cta-pedido" onClick={() => ir(falta.chave)} data-testid="campo-passo-cta">
+          {falta.texto}<CaretRight className="ic" />
+        </button>
+      </Rodape>
+
+      <EscolherCliente
+        aberto={clienteAberto}
+        onFechar={() => setClienteAberto(false)}
+        selecionadoId={c.cliente?.id}
+        onEscolher={(cl) => {
+          c.definirCliente(cl);
+          setClienteAberto(false);
+        }}
+      />
+      <PagamentoSheet
+        aberto={pagAberto}
+        onFechar={() => setPagAberto(false)}
+        total={c.totalFinal}
+        atual={c.pagamento}
+        onConfirmar={(p) => {
+          c.definirPagamento(p);
+          setPagAberto(false);
+        }}
+      />
+      {node}
+    </div>
+  );
+}
