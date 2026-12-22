@@ -1,0 +1,1 @@
+tests/mobile-campo-offline-venda.spec.ts tests/mobile-campo-offline.spec.ts tests/mobile-campo-sessao-encerrada.spec.ts tests/mobile-sessao-armazenamento-bloqueado.spec.ts tests/mobile-sessao-recarga.spec.ts tests/mobile-sessao-resposta-abortada.spec.ts tests/mobile-sessao-servidor-fora.spec.ts
