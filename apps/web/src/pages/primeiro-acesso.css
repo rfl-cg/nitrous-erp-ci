@@ -1,0 +1,17 @@
+/* Primeiro acesso (E-04): só o que o Assistente ainda não traz. */
+.pa-bloco .s4 { grid-column: 1 / -1; }
+.pa-logo { display: block; max-width: 100%; width: 240px; height: 120px; object-fit: contain; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.pa-depois { margin: 22px 0 0; font-size: 13px; color: var(--text-2); }
+.pa-convidados { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.pa-convidados li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.pa-convidados li > svg { flex: none; margin-top: 2px; color: var(--success); }
+.pa-convidados small { display: block; color: var(--text-3); }
+.pa-lojas { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 4px; align-content: start; }
+.pa-lojas legend { padding: 0; font-size: 12.5px; color: var(--text-2); margin-bottom: 6px; }
+.pa-bloco .type-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pa-bloco .type-pick button { grid-template-columns: 1fr; }
+.pa-bloco .type-pick button.on { border-color: var(--accent, var(--text)); background: var(--surface-2); }
+@media (max-width: 767px) {
+  .pa-bloco .type-pick { grid-template-columns: 1fr; }
+  .pa-logo { width: 100%; }
+}
