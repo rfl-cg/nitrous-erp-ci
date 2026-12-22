@@ -1,0 +1,109 @@
+package mcpserver
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"nitrous/api/internal/financeiro"
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/num"
+)
+
+type CriarLinkPagamentoIn struct {
+	LancamentoID string `json:"lancamento_id,omitempty" jsonschema:"id (uuid) da conta a receber em aberto: o link sai com o saldo dela"`
+	PedidoID     string `json:"pedido_id,omitempty" jsonschema:"id (uuid) da venda: usa a parcela em aberto dela (se houver mais de uma, informe também lancamento_id). Informe lancamento_id ou pedido_id"`
+	ExpiraHoras  int    `json:"expira_horas,omitempty" minimum:"1" maximum:"720" jsonschema:"validade do link em horas (1 a 720); padrão 168 (7 dias)"`
+}
+
+type LinksPagamentoOut struct {
+	Links []financeiro.MPLink `json:"links"`
+}
+
+// addMercadoPago registra o link de pagamento do Mercado Pago (MP-01). Mesmo service do HTTP; o cliente paga na página do
+// Mercado Pago (Pix ou cartão): nenhum dado de cartão passa pelo Nitrous nem pelo agente. Conectar a conta fica só na tela.
+type pendenciasLinkOut struct {
+	Links []financeiro.MPLinkPendente `json:"links"`
+}
+
+type pendenciasPointOut struct {
+	Cobrancas []financeiro.MPPointPendente `json:"cobrancas"`
+}
+
+func addMercadoPago(b *builder, d Deps) {
+	b.em(acesso.IAFinanceiro)
+	escrita := &mcp.ToolAnnotations{DestructiveHint: num.Ptr(false)}
+	def(b, &mcp.Tool{Name: "criar_link_pagamento", Description: "Cria um link de pagamento do Mercado Pago (Pix e cartão, página do próprio Mercado Pago) para o saldo de uma conta a receber (lancamento_id) ou da parcela em aberto de uma venda (pedido_id). O pagamento aprovado é conferido no Mercado Pago e baixa o recebimento sozinho; valor diferente ou reembolso vão para conferência. Pedir de novo com o link ainda ativo devolve o mesmo. Exige integracoes.mercadopago.cobrar e financeiro.receber.ver; pela chave de API (mcp:write) vira pedido de aprovação humana.", Annotations: escrita},
+		func(ctx context.Context, in CriarLinkPagamentoIn) (financeiro.MPLink, error) {
+			if in.PedidoID != "" {
+				pid, err := uid(in.PedidoID, "pedido_id")
+				if err != nil {
+					return financeiro.MPLink{}, err
+				}
+				var alvo *uuid.UUID
+				if in.LancamentoID != "" {
+					l, err := uid(in.LancamentoID, "lancamento_id")
+					if err != nil {
+						return financeiro.MPLink{}, err
+					}
+					alvo = &l
+				}
+				return d.Financeiro.CriarLinkMPDaVenda(ctx, pid, financeiro.MPLinkVendaInput{LancamentoID: alvo, ExpiraHoras: in.ExpiraHoras})
+			}
+			id, err := uid(in.LancamentoID, "lancamento_id")
+			if err != nil {
+				return financeiro.MPLink{}, err
+			}
+			return d.Financeiro.CriarLinkMP(ctx, financeiro.MPLinkInput{LancamentoID: id, ExpiraHoras: in.ExpiraHoras})
+		})
+	def(b, &mcp.Tool{Name: "status_link_pagamento", Description: "Mostra um link de pagamento do Mercado Pago: situação (ativa, paga, conferência, expirada, cancelada), valor pago, reembolso, taxa e o motivo da conferência. Só leitura; exige financeiro.receber.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in IDIn) (financeiro.MPLink, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return financeiro.MPLink{}, err
+			}
+			return d.Financeiro.ObterLinkMP(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "listar_links_pagamento", Description: "Lista os links de pagamento do Mercado Pago de uma conta a receber, do mais novo para o mais antigo. Só leitura; exige financeiro.receber.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in struct {
+			LancamentoID string `json:"lancamento_id" jsonschema:"id (uuid) da conta a receber"`
+		}) (LinksPagamentoOut, error) {
+			id, err := uid(in.LancamentoID, "lancamento_id")
+			if err != nil {
+				return LinksPagamentoOut{}, err
+			}
+			l, err := d.Financeiro.ListarLinksMP(ctx, id)
+			return LinksPagamentoOut{Links: l}, err
+		})
+	def(b, &mcp.Tool{Name: "listar_links_pagamento_pendentes", Description: "Lista os links de pagamento com dinheiro recebido e ainda sem baixa (inclusive de conta cancelada ou excluída), com o número da conta. Marcar como resolvido é só de uma pessoa, na tela. Só leitura; exige financeiro.receber.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, _ struct{}) (pendenciasLinkOut, error) {
+			r, err := d.Financeiro.PendenciasLinkMP(ctx)
+			return pendenciasLinkOut{Links: r}, err
+		})
+	def(b, &mcp.Tool{Name: "listar_links_pagamento_venda", Description: "Lista as parcelas da venda com o saldo, se está em aberto e o link de pagamento do Mercado Pago mais recente de cada uma (MP-02b). Serve para achar o lancamento_id da parcela antes de criar_link_pagamento com pedido_id. Só leitura; exige financeiro.receber.ver e vendas.vendas.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in struct {
+			PedidoID string `json:"pedido_id" jsonschema:"id (uuid) da venda"`
+		}) (financeiro.MPVenda, error) {
+			id, err := uid(in.PedidoID, "pedido_id")
+			if err != nil {
+				return financeiro.MPVenda{}, err
+			}
+			return d.Financeiro.LinksMPDaVenda(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "listar_cobrancas_point", Description: "Mostra as cobranças na maquininha Point (Mercado Pago) de uma conta a receber: situação (aberta, paga, conferência, falhou, cancelada, expirada, estornada), valor, motivo e quando o dinheiro foi liberado. Enviar ou cancelar cobrança é só de uma pessoa, na tela. Só leitura; exige financeiro.receber.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, in struct {
+			LancamentoID string `json:"lancamento_id" jsonschema:"id (uuid) da conta a receber"`
+		}) (financeiro.MPPointLancamento, error) {
+			id, err := uid(in.LancamentoID, "lancamento_id")
+			if err != nil {
+				return financeiro.MPPointLancamento{}, err
+			}
+			return d.Financeiro.PointDoLancamento(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "listar_cobrancas_point_pendentes", Description: "Mostra as cobranças na maquininha Point que ainda dependem de alguém ou do Mercado Pago (sendo enviadas, abertas, em conferência, ou pagas de uma conta que foi excluída), com o número da conta. Resolver é só de uma pessoa, na tela. Só leitura; exige financeiro.receber.ver.", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true}},
+		func(ctx context.Context, _ struct{}) (pendenciasPointOut, error) {
+			r, err := d.Financeiro.PendenciasPointMP(ctx)
+			return pendenciasPointOut{Cobrancas: r}, err
+		})
+}
