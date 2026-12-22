@@ -1,0 +1,1 @@
+tests/mobile-mercadopago.spec.ts tests/mobile-mercadopago-venda.spec.ts tests/conciliacao.spec.ts tests/mobile-conciliacao-lote.spec.ts tests/mobile-cheques.spec.ts tests/financeiro.spec.ts tests/mobile-cartoes-cielo.spec.ts tests/mobile-cartoes-getnet.spec.ts tests/mobile-cartoes-rede.spec.ts tests/mobile-cartoes-stone.spec.ts
