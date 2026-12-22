@@ -1,0 +1,10 @@
+/* PERM-25: delegação temporária. Reaproveita fechamento.css (cartões e ações). */
+.delegacoes .del-lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.delegacoes .del-item { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.delegacoes .del-item small { color: var(--muted); overflow-wrap: anywhere; }
+.delegacoes .del-modulo { display: grid; gap: 4px; margin: 0 0 10px; padding: 0; border: 0; }
+.delegacoes .del-modulo legend { font-weight: 600; padding: 0; }
+.delegacoes .del-acoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 12px; }
+.delegacoes .del-acoes label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.delegacoes .del-acoes input { width: 20px; height: 20px; flex: none; }
+@media (max-width: 900px) { .delegacoes .fech-acoes .btn { flex: 1 1 100%; } }
