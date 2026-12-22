@@ -1,0 +1,11 @@
+.empresa-form fieldset { border: 0; padding: 0; min-width: 0; }
+.empresa-form section { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.empresa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; margin-bottom: 16px; }
+.empresa-acoes { display: flex; justify-content: space-between; padding: 20px 0; }
+.empresa-form input, .empresa-form select { max-width: 100%; }
+.empresa-isenta { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 1000px) { .empresa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 550px) { .empresa-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Toque (celular e tablet): alvos de 44 px pelos tokens da M-01 (mobile.css); fonte de 16 px já vem de lá. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.empresa-form :is(input:not([type="checkbox"]), select, button), .empresa-isenta) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .empresa-isenta input { width: 20px; height: 20px; }
