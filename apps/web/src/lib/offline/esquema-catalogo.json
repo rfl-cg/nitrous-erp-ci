@@ -1,0 +1,199 @@
+{
+  "2": {
+    "CampoItem": [
+      "atualizado_em",
+      "codigo",
+      "codigo_barras",
+      "composicao",
+      "custo",
+      "embalagens",
+      "estoque",
+      "foto_id",
+      "foto_url",
+      "grupo_id",
+      "grupo_nome",
+      "id",
+      "nome",
+      "possui_variacoes",
+      "precos",
+      "sem_saldo_ok",
+      "tipo",
+      "unidade",
+      "variacoes"
+    ],
+    "CampoVariacao": [
+      "codigo",
+      "embalagens",
+      "estoque",
+      "item_id",
+      "precos",
+      "variacao"
+    ],
+    "CampoEmbalagem": [
+      "codigo_barras",
+      "fator",
+      "id",
+      "nome",
+      "preco",
+      "sigla"
+    ],
+    "PrecoTabelaVenda": [
+      "nome",
+      "padrao",
+      "tabela_id",
+      "valor"
+    ]
+  },
+  "3": {
+    "CampoItem": [
+      "atualizado_em",
+      "codigo",
+      "codigo_barras",
+      "composicao",
+      "custo",
+      "embalagens",
+      "estoque",
+      "foto_id",
+      "foto_url",
+      "grupo_id",
+      "grupo_nome",
+      "id",
+      "nome",
+      "possui_variacoes",
+      "precos",
+      "sem_saldo_ok",
+      "tipo",
+      "unidade",
+      "variacoes"
+    ],
+    "CampoVariacao": [
+      "codigo",
+      "codigo_barras",
+      "embalagens",
+      "estoque",
+      "item_id",
+      "precos",
+      "variacao"
+    ],
+    "CampoEmbalagem": [
+      "codigo_barras",
+      "fator",
+      "id",
+      "nome",
+      "preco",
+      "sigla"
+    ],
+    "PrecoTabelaVenda": [
+      "nome",
+      "padrao",
+      "tabela_id",
+      "valor"
+    ]
+  },
+  "4": {
+    "CampoItem": [
+      "atualizado_em",
+      "busca_extra",
+      "codigo",
+      "codigo_barras",
+      "composicao",
+      "custo",
+      "embalagens",
+      "estoque",
+      "foto_id",
+      "foto_url",
+      "grupo_id",
+      "grupo_nome",
+      "id",
+      "nome",
+      "possui_variacoes",
+      "precos",
+      "sem_saldo_ok",
+      "tipo",
+      "unidade",
+      "variacoes"
+    ],
+    "CampoVariacao": [
+      "codigo",
+      "codigo_barras",
+      "embalagens",
+      "estoque",
+      "item_id",
+      "precos",
+      "variacao"
+    ],
+    "CampoEmbalagem": [
+      "codigo_barras",
+      "fator",
+      "id",
+      "nome",
+      "preco",
+      "sigla"
+    ],
+    "PrecoTabelaVenda": [
+      "nome",
+      "padrao",
+      "tabela_id",
+      "valor"
+    ]
+  },
+  "5": {
+    "CampoItem": [
+      "alternativas",
+      "atualizado_em",
+      "busca_extra",
+      "codigo",
+      "codigo_barras",
+      "composicao",
+      "custo",
+      "embalagens",
+      "estoque",
+      "foto_id",
+      "foto_url",
+      "grupo_id",
+      "grupo_nome",
+      "id",
+      "nome",
+      "possui_variacoes",
+      "precos",
+      "sem_saldo_ok",
+      "tipo",
+      "unidade",
+      "validades",
+      "variacoes"
+    ],
+    "CampoVariacao": [
+      "alternativas",
+      "codigo",
+      "codigo_barras",
+      "embalagens",
+      "estoque",
+      "item_id",
+      "precos",
+      "validades",
+      "variacao"
+    ],
+    "CampoEmbalagem": [
+      "codigo_barras",
+      "fator",
+      "id",
+      "nome",
+      "preco",
+      "sigla"
+    ],
+    "CampoAlternativa": [
+      "item_id",
+      "observacao"
+    ],
+    "CampoValidade": [
+      "saldo",
+      "validade"
+    ],
+    "PrecoTabelaVenda": [
+      "nome",
+      "padrao",
+      "tabela_id",
+      "valor"
+    ]
+  }
+}
