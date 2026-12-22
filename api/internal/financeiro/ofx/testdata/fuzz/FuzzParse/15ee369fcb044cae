@@ -1,0 +1,2 @@
+go test fuzz v1
+[]byte("<OFX <STMTTRN><DTPOSTED>00000101<TRNAMT>,001")
