@@ -1,0 +1,40 @@
+/* Comunicados da equipe (LX-12): card em destaque, lista e formulário. Mesmos tokens do sino; sem gradiente nem animação nova. */
+.com-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.com-card.pendente { border-color: var(--warning); background: var(--warning-bg); }
+.com-corpo { min-width: 0; flex: 1; }
+.com-corpo h3 { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.com-meta { display: block; margin-top: 2px; color: var(--text-2); font-size: 12.5px; }
+.com-texto { margin: 8px 0 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.com-texto.resumo { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.com-anexos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.com-anexo { max-width: 100%; }
+.com-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.com-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-size: 12.5px; }
+.com-destaque { display: grid; gap: 10px; margin: 0 0 16px; }
+.com-mais { justify-self: start; font-size: 13px; color: var(--accent-text); }
+.com-lista { display: grid; gap: 10px; }
+.com-tabs { margin: 14px 0 12px; }
+.com-gestao { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.com-gestao-topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.com-gestao-topo h3 { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.com-numeros { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--text-2); font-size: 12.5px; }
+.com-numeros b { color: var(--text); font-weight: 600; }
+.com-leituras { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.com-leituras li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.com-leituras li:last-child { border-bottom: 0; }
+.com-leituras small { color: var(--text-2); }
+.com-leituras .pend { color: var(--warning); }
+.com-form { display: grid; gap: 12px; min-width: 0; }
+.com-form textarea { width: 100%; min-height: 120px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; resize: vertical; }
+.com-form textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.com-form-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.com-destinos { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow: auto; padding: 2px; }
+.com-destinos .chip { height: auto; min-height: 32px; padding: 4px 12px; text-align: left; }
+.com-destinos .chip.on { border-color: var(--accent); background: var(--accent-bg); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .com-card .btn, :is(html[data-ui="celular"], html[data-ui="tablet"]) .com-gestao .btn, :is(html[data-ui="celular"], html[data-ui="tablet"]) .com-destinos .chip, :is(html[data-ui="celular"], html[data-ui="tablet"]) .com-anexo { min-height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .com-form :is(input, select, textarea) { font-size: 16px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .com-form input:not([type="file"]), :is(html[data-ui="celular"], html[data-ui="tablet"]) .com-form select { min-height: 44px; }
+@media (max-width: 640px) {
+  .com-card { padding: 12px; }
+  .com-acoes .btn { flex: 1 1 100%; justify-content: center; }
+}
