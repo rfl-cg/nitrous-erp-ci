@@ -1,0 +1,20 @@
+.plataforma-wa { min-width: 0; max-width: 760px; }
+.plataforma-wa .pwa-intro { margin: 0 0 16px; font-size: 13.5px; }
+.plataforma-wa .pwa-card { display: grid; gap: 14px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.plataforma-wa .pwa-card p { margin: 0; font-size: 13.5px; }
+.plataforma-wa .pwa-estado { display: flex; align-items: center; gap: 12px; }
+.plataforma-wa .pwa-estado small { display: block; }
+.plataforma-wa .pwa-bolinha { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--text-3, var(--text-2)); }
+.plataforma-wa .pwa-bolinha.on { background: var(--success); }
+.plataforma-wa .pwa-bolinha.warn { background: var(--warn, var(--danger)); }
+.plataforma-wa .pwa-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.plataforma-wa .pwa-qr { justify-items: start; }
+.plataforma-wa .pwa-qr ol { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--text-2); display: grid; gap: 4px; }
+.plataforma-wa .pwa-qr img { max-width: 100%; height: auto; background: #fff; border-radius: 10px; padding: 8px; border: 1px solid var(--border); }
+.plataforma-wa .pwa-erro { padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.pwa-passo { display: grid; gap: 14px; }
+.pwa-passo input { font-size: 16px; }
+@media (max-width: 900px) {
+  .plataforma-wa .page-head { align-items: stretch; flex-direction: column; gap: 16px; }
+  .plataforma-wa .pwa-acoes .btn { flex: 1 1 100%; min-height: 44px; }
+}
