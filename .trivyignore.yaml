@@ -1,0 +1,19 @@
+# Riscos aceitos do Trivy (SEG-02). Cada item tem id, escopo, justificativa (statement) e, nas CVEs, validade (expired_at):
+# vencido, o achado volta a reprovar a CI e precisa ser reavaliado. Formato: https://trivy.dev/docs/latest/configuration/filtering/
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - deploy/postgres/Dockerfile
+      - deploy/test-go.Dockerfile
+    statement: >-
+      Sem USER de propósito. deploy/postgres/Dockerfile parte da imagem oficial postgres:17, cujo entrypoint inicia como root só para
+      ajustar o dono do volume e então abandona para o usuário postgres (gosu); trocar o USER quebra a criação do volume.
+      deploy/test-go.Dockerfile é a imagem de TESTE local (golang + xmllint), nunca vai a produção. As imagens de produção
+      (deploy/Dockerfile e api/Dockerfile) têm USER não root e passam.
+  - id: DS-0031
+    paths:
+      - deploy/postgres/Dockerfile
+    statement: >-
+      Falso positivo: WALG_LIBSODIUM_KEY_TRANSFORM=base64 só diz ao WAL-G em que formato a chave será entregue; o valor da chave
+      (WALG_LIBSODIUM_KEY) nunca entra na imagem, vem do ambiente em tempo de execução (docs/PRODUCAO.md §9).
+vulnerabilities: []
