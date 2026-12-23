@@ -1,0 +1,227 @@
+package relatorios
+
+import (
+	"math"
+	"time"
+
+	"github.com/shopspring/decimal"
+
+	"nitrous/api/internal/financeiro"
+	"nitrous/api/internal/platform/br"
+)
+
+// Projeções (LX-14f): as contas desta página não leem o banco. Recebem o saldo das contas, o que está em aberto a receber e a pagar
+// por vencimento (financeiro.LerCaixaBase), o atraso médio de pagamento do aging (LX-14b) e o histórico de vendas, e devolvem o
+// fechamento do mês, o caixa de 90 dias em três cenários e o ponto de equilíbrio. Tudo em decimal, sem relógio: a data de partida
+// vem de quem chama.
+
+const (
+	// projecaoDias é o horizonte do caixa.
+	projecaoDias = 90
+	// projecaoMesesVendas é a janela, em meses, das vendas que dão a margem e a receita média do ponto de equilíbrio (90 dias).
+	projecaoMesesVendas = 3
+	// pessimistaAtrasoMinimo é o atraso a mais, em dias, do cenário pessimista sobre o esperado (e o piso dele quando o histórico é pontual).
+	pessimistaAtrasoMinimo = 7
+	// pessimistaPerdaPct é a parte do que deveria entrar que o cenário pessimista dá por perdida (inadimplência), em %.
+	pessimistaPerdaPct = 5
+	// limitePctHipotese é o intervalo aceito nos parâmetros do «E se», em %.
+	pctHipoteseMin = -100
+	pctHipoteseMax = 500
+)
+
+// Cenários do caixa (a ordem das colunas: do pior para o melhor).
+const (
+	CenarioPessimista = "pessimista"
+	CenarioEsperado   = "esperado"
+	CenarioOtimista   = "otimista"
+)
+
+// CenarioCaixa é uma maneira de a empresa receber: quantos dias os clientes atrasam e que parte do que vence não chega.
+type CenarioCaixa struct {
+	ID         string
+	Rotulo     string
+	AtrasoDias int             // dias que cada recebimento demora além do vencimento
+	PerdaPct   decimal.Decimal // % dos recebimentos que não chega no horizonte (inadimplência)
+}
+
+// CenariosCaixa devolve os três cenários, do pessimista ao otimista, a partir do atraso médio histórico dos clientes (LX-14b, em dias,
+// com sinal: negativo = paga antes do vencimento).
+//   - Otimista: todo mundo paga no vencimento, e o vencido entra hoje.
+//   - Esperado: cada recebimento demora o atraso médio histórico (nunca antes do vencimento).
+//   - Pessimista: o atraso é o dobro do esperado (ao menos 7 dias a mais) e 5% do que deveria entrar não entra.
+//
+// As saídas não mudam de cenário: contas a pagar vencem na data (o vencido sai hoje).
+func CenariosCaixa(atrasoMedio decimal.Decimal) [3]CenarioCaixa {
+	esperado := max(0, int(atrasoMedio.Round(0).IntPart()))
+	pessimista := max(esperado*2, esperado+pessimistaAtrasoMinimo)
+	return [3]CenarioCaixa{
+		{ID: CenarioPessimista, Rotulo: "Pessimista", AtrasoDias: pessimista, PerdaPct: decimal.NewFromInt(pessimistaPerdaPct)},
+		{ID: CenarioEsperado, Rotulo: "Esperado", AtrasoDias: esperado},
+		{ID: CenarioOtimista, Rotulo: "Otimista"},
+	}
+}
+
+// EntradaCaixa é o que a projeção de caixa precisa.
+type EntradaCaixa struct {
+	Hoje         time.Time // data de partida (o dia 0 do caixa)
+	Dias         int
+	SaldoInicial decimal.Decimal
+	Abertos      []financeiro.CaixaAbertoDia
+	// VendasPct e DespesasPct são o «E se»: variação, em %, sobre o que entra e o que sai (0 = sem hipótese).
+	VendasPct, DespesasPct decimal.Decimal
+}
+
+// PontoCaixa é um dia do caixa projetado.
+type PontoCaixa struct {
+	Data             time.Time
+	Entradas, Saidas decimal.Decimal
+	Saldo            decimal.Decimal // no fim do dia
+}
+
+// diaUTC é o dia civil de t, à meia-noite UTC: as datas do banco e a de partida só se comparam assim, sem fuso.
+func diaUTC(t time.Time) time.Time {
+	return br.DiaCivil(t)
+}
+
+// diasEntre conta os dias civis de a até b (negativo se b vem antes).
+func diasEntre(a, b time.Time) int { return int(math.Round(diaUTC(b).Sub(diaUTC(a)).Hours() / 24)) }
+
+// fatorPct é o multiplicador de uma variação em % (10 → 1,10), sem passar de zero (−100% ou menos zera, não inverte).
+func fatorPct(pct decimal.Decimal) decimal.Decimal {
+	f := decimal.NewFromInt(1).Add(pct.Div(decimal.NewFromInt(100)))
+	if f.IsNegative() {
+		return decimal.Zero
+	}
+	return f
+}
+
+// ProjetarCaixa distribui o que está em aberto pelos dias do horizonte e acumula o saldo.
+//   - A receber: no vencimento mais o atraso do cenário; o que já estava vencido entra hoje mais o atraso. Passou do horizonte, fica de fora.
+//     A perda do cenário reduz o valor; o «E se» de vendas multiplica o que entra.
+//   - A pagar (inclusive as faturas de cartão abertas): no vencimento, e o vencido sai hoje. O «E se» de despesas multiplica o que sai.
+func ProjetarCaixa(e EntradaCaixa, c CenarioCaixa) []PontoCaixa {
+	n := max(e.Dias, 0)
+	pontos := make([]PontoCaixa, n)
+	for i := range pontos {
+		pontos[i].Data = diaUTC(e.Hoje).AddDate(0, 0, i)
+	}
+	entra := fatorPct(e.VendasPct).Mul(decimal.NewFromInt(100).Sub(c.PerdaPct).Div(decimal.NewFromInt(100)))
+	sai := fatorPct(e.DespesasPct)
+	for _, a := range e.Abertos {
+		base := 0 // vencido (Data zero ou antes da partida): conta do dia 0
+		if !a.Data.IsZero() {
+			base = max(diasEntre(e.Hoje, a.Data), 0)
+		}
+		if a.Receber.IsPositive() {
+			if i := base + c.AtrasoDias; i >= 0 && i < n {
+				pontos[i].Entradas = pontos[i].Entradas.Add(a.Receber.Mul(entra))
+			}
+		}
+		if a.Pagar.IsPositive() && base < n {
+			pontos[base].Saidas = pontos[base].Saidas.Add(a.Pagar.Mul(sai))
+		}
+	}
+	saldo := e.SaldoInicial
+	for i := range pontos {
+		pontos[i].Entradas, pontos[i].Saidas = pontos[i].Entradas.Round(2), pontos[i].Saidas.Round(2)
+		saldo = saldo.Add(pontos[i].Entradas).Sub(pontos[i].Saidas)
+		pontos[i].Saldo = saldo
+	}
+	return pontos
+}
+
+// MenorSaldo devolve o ponto de menor saldo do caixa (o primeiro, se houver empate) e se existe algum.
+func MenorSaldo(pontos []PontoCaixa) (PontoCaixa, bool) {
+	if len(pontos) == 0 {
+		return PontoCaixa{}, false
+	}
+	menor := pontos[0]
+	for _, p := range pontos[1:] {
+		if p.Saldo.LessThan(menor.Saldo) {
+			menor = p
+		}
+	}
+	return menor, true
+}
+
+// Fechamento é a projeção do fim do mês da data de partida: o que já aconteceu, o que falta (o que está lançado até o último dia) e a soma.
+type Fechamento struct {
+	DiaDoMes, DiasNoMes int
+	ReceitasAteHoje     decimal.Decimal
+	DespesasAteHoje     decimal.Decimal
+	ReceitasFalta       decimal.Decimal
+	DespesasFalta       decimal.Decimal
+	ReceitasProjetadas  decimal.Decimal
+	DespesasProjetadas  decimal.Decimal
+	ResultadoAteHoje    decimal.Decimal
+	ResultadoProjetado  decimal.Decimal
+	// ReceitaPeloRitmo é a receita do mês se o ritmo dos dias já passados se mantiver até o fim (receita até hoje ÷ dias passados × dias do mês).
+	ReceitaPeloRitmo decimal.Decimal
+}
+
+// FecharMes junta o que já entrou e saiu no mês (recebido, pago) com o que o caixa projetado ainda traz até o último dia do mês.
+func FecharMes(hoje time.Time, recebido, pago decimal.Decimal, pontos []PontoCaixa) Fechamento {
+	h := diaUTC(hoje)
+	f := Fechamento{DiaDoMes: h.Day(), DiasNoMes: h.AddDate(0, 1, -h.Day()).Day(), ReceitasAteHoje: recebido, DespesasAteHoje: pago}
+	fim := h.AddDate(0, 0, f.DiasNoMes-f.DiaDoMes)
+	for _, p := range pontos {
+		if p.Data.After(fim) {
+			break
+		}
+		f.ReceitasFalta, f.DespesasFalta = f.ReceitasFalta.Add(p.Entradas), f.DespesasFalta.Add(p.Saidas)
+	}
+	f.ReceitasProjetadas, f.DespesasProjetadas = recebido.Add(f.ReceitasFalta), pago.Add(f.DespesasFalta)
+	f.ResultadoAteHoje, f.ResultadoProjetado = recebido.Sub(pago), f.ReceitasProjetadas.Sub(f.DespesasProjetadas)
+	f.ReceitaPeloRitmo = recebido.Mul(decimal.NewFromInt(int64(f.DiasNoMes))).Div(decimal.NewFromInt(int64(f.DiaDoMes))).Round(2)
+	return f
+}
+
+// EntradaEquilibrio é o histórico de vendas e os custos fixos do ponto de equilíbrio.
+type EntradaEquilibrio struct {
+	// Receita e Sobra são os totais das vendas dos últimos Meses meses (a sobra já desconta custo, impostos, comissão e taxas).
+	Receita, Sobra decimal.Decimal
+	Meses          int
+	// CustosFixosMes são os custos que se repetem todo mês, em reais.
+	CustosFixosMes decimal.Decimal
+	// VendasPct e DespesasPct são o «E se»: variação, em %, sobre a receita média e sobre os custos fixos.
+	VendasPct, DespesasPct decimal.Decimal
+}
+
+// Equilibrio é o ponto de equilíbrio mensal: a receita em que a sobra das vendas paga os custos fixos.
+type Equilibrio struct {
+	Possivel          bool
+	Motivo            string          // por que não dá para calcular (quando Possivel é falso)
+	ReceitaMes        decimal.Decimal // receita média mensal do histórico (com o «E se»)
+	MargemPct         decimal.Decimal // sobra ÷ receita, em %
+	CustosFixosMes    decimal.Decimal // com o «E se»
+	ReceitaEquilibrio decimal.Decimal
+	Folga             decimal.Decimal // receita média − receita de equilíbrio (negativa = abaixo do equilíbrio)
+	FolgaPct          decimal.Decimal // folga ÷ receita de equilíbrio, em %
+}
+
+// PontoDeEquilibrio calcula o faturamento mensal em que a empresa empata: custos fixos ÷ (sobra ÷ receita).
+//   - Sem vendas no histórico não há margem para calcular.
+//   - Sobra zero ou negativa: cada venda a mais aumenta o prejuízo, e o equilíbrio não existe.
+//   - Sem custos fixos, o equilíbrio é zero (qualquer venda com sobra dá lucro).
+func PontoDeEquilibrio(e EntradaEquilibrio) Equilibrio {
+	meses := decimal.NewFromInt(int64(max(e.Meses, 1)))
+	r := Equilibrio{CustosFixosMes: e.CustosFixosMes.Mul(fatorPct(e.DespesasPct)).Round(2)}
+	r.ReceitaMes = e.Receita.Div(meses).Mul(fatorPct(e.VendasPct)).Round(2)
+	if !e.Receita.IsPositive() {
+		r.Motivo = "Sem vendas nos últimos 90 dias: não há margem para calcular."
+		return r
+	}
+	margem := e.Sobra.Div(e.Receita)
+	r.MargemPct = margem.Mul(decimal.NewFromInt(100)).Round(2)
+	if !margem.IsPositive() {
+		r.Motivo = "A sobra das vendas é zero ou negativa: cada venda a mais aumenta o prejuízo e o equilíbrio não existe."
+		return r
+	}
+	r.Possivel = true
+	r.ReceitaEquilibrio = r.CustosFixosMes.Div(margem).Round(2)
+	r.Folga = r.ReceitaMes.Sub(r.ReceitaEquilibrio)
+	if r.ReceitaEquilibrio.IsPositive() {
+		r.FolgaPct = r.Folga.Mul(decimal.NewFromInt(100)).Div(r.ReceitaEquilibrio).Round(1)
+	}
+	return r
+}
