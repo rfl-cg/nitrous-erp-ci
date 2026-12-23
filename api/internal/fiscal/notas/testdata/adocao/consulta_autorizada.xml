@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<retConsSitNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <tpAmb>2</tpAmb>
+  <verAplic>TESTE_1.0</verAplic>
+  <cStat>100</cStat>
+  <xMotivo>Autorizado o uso da NF-e</xMotivo>
+  <cUF>29</cUF>
+  <chNFe>29250111222333000181550010000001231123456785</chNFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>2</tpAmb>
+      <verAplic>TESTE_1.0</verAplic>
+      <chNFe>29250111222333000181550010000001231123456785</chNFe>
+      <dhRecbto>2025-01-15T10:00:05-03:00</dhRecbto>
+      <nProt>129250000000001</nProt>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</retConsSitNFe>
