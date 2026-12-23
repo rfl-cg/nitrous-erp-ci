@@ -1,0 +1,1 @@
+tests/mobile-console-dono.spec.ts tests/mobile-reportar-problema.spec.ts tests/mobile-campo-catalogo.spec.ts tests/mobile-campo-offline.spec.ts tests/mobile-campo-alternativas.spec.ts tests/mobile-campo-desempenho.spec.ts tests/mobile-teclado-linhas.spec.ts tests/mobile-sair-sem-salvar.spec.ts
