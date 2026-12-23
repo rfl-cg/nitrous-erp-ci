@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+<infNFSe Id="NFS35503082211444777000161000000000000126110123456789">
+<xLocEmi>Sao Paulo</xLocEmi>
+<xLocPrestacao>Sao Paulo</xLocPrestacao>
+<nNFSe>12</nNFSe>
+<cLocIncid>3550308</cLocIncid>
+<xLocIncid>Sao Paulo</xLocIncid>
+<xTribNac>Servicos de informatica e congeneres</xTribNac>
+<verAplic>Sefin-Teste_1.0</verAplic>
+<ambGer>2</ambGer>
+<tpEmis>1</tpEmis>
+<procEmi>1</procEmi>
+<cStat>100</cStat>
+<dhProc>2026-11-20T10:15:30-03:00</dhProc>
+<nDFSe>1234567</nDFSe>
+<emit>
+<CNPJ>11444777000161</CNPJ>
+<IM>123456</IM>
+<xNome>Comercial Serra Ltda</xNome>
+<enderNac><xLgr>Rua das Flores</xLgr><nro>100</nro><xBairro>Centro</xBairro><cMun>3550308</cMun><UF>SP</UF><CEP>01001000</CEP></enderNac>
+<fone>11999990000</fone>
+<email>fiscal@nitrous.test</email>
+</emit>
+<valores>
+<vBC>1000.00</vBC>
+<pAliqAplic>2.00</pAliqAplic>
+<vISSQN>20.00</vISSQN>
+<vTotalRet>0.00</vTotalRet>
+<vLiq>1000.00</vLiq>
+</valores>
+<IBSCBS>
+<cLocalidadeIncid>3550308</cLocalidadeIncid>
+<xLocalidadeIncid>Sao Paulo</xLocalidadeIncid>
+<valores>
+<vBC>1000.00</vBC>
+<uf><pIBSUF>0.10</pIBSUF><pAliqEfetUF>0.10</pAliqEfetUF></uf>
+<mun><pIBSMun>0.00</pIBSMun><pAliqEfetMun>0.00</pAliqEfetMun></mun>
+<fed><pCBS>0.90</pCBS><pAliqEfetCBS>0.90</pAliqEfetCBS></fed>
+</valores>
+<totCIBS>
+<vTotNF>1010.00</vTotNF>
+<gIBS><vIBSTot>1.00</vIBSTot><gIBSUFTot><vIBSUF>1.00</vIBSUF></gIBSUFTot><gIBSMunTot><vIBSMun>0.00</vIBSMun></gIBSMunTot></gIBS>
+<gCBS><vCBS>9.00</vCBS></gCBS>
+</totCIBS>
+</IBSCBS>
+<DPS versao="1.01">
+<infDPS Id="DPS355030821144477700016100001000000000000012">
+<tpAmb>2</tpAmb>
+<dhEmi>2026-11-20T10:15:00-03:00</dhEmi>
+<verAplic>Nitrous</verAplic>
+<serie>1</serie>
+<nDPS>12</nDPS>
+<dCompet>2026-11-20</dCompet>
+<tpEmit>1</tpEmit>
+<cLocEmi>3550308</cLocEmi>
+<prest><CNPJ>11444777000161</CNPJ><regTrib><opSimpNac>3</opSimpNac><regApTribSN>1</regApTribSN><regEspTrib>0</regEspTrib></regTrib></prest>
+<toma>
+<CNPJ>11222333000181</CNPJ>
+<xNome>Cliente Exemplo Ltda</xNome>
+<end><endNac><cMun>3304557</cMun><CEP>20040020</CEP></endNac><xLgr>Avenida Central</xLgr><nro>50</nro><xCpl>Sala 2</xCpl><xBairro>Centro</xBairro></end>
+<fone>2133334444</fone>
+<email>compras@nitrous.test</email>
+</toma>
+<interm>
+<CNPJ>45723174000110</CNPJ>
+<xNome>Intermediadora Exemplo S.A.</xNome>
+<end><endNac><cMun>3550308</cMun><CEP>01310100</CEP></endNac><xLgr>Avenida Paulista</xLgr><nro>1000</nro><xBairro>Bela Vista</xBairro></end>
+</interm>
+<serv>
+<locPrest><cLocPrestacao>3550308</cLocPrestacao></locPrest>
+<cServ><cTribNac>010101</cTribNac><cTribMun>001</cTribMun><xDescServ>Analise e desenvolvimento de sistemas sob demanda.</xDescServ><cNBS>115021000</cNBS></cServ>
+<infoCompl><xInfComp>Documento emitido por ME ou EPP optante pelo Simples Nacional.</xInfComp><xPed>PED-77</xPed></infoCompl>
+</serv>
+<valores>
+<vServPrest><vServ>1000.00</vServ></vServPrest>
+<trib>
+<tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>1</tpRetISSQN></tribMun>
+<tribFed><piscofins><vPis>0.00</vPis><vCofins>0.00</vCofins><tpRetPisCofins>2</tpRetPisCofins></piscofins></tribFed>
+<totTrib><vTotTrib><vTotTribFed>100.00</vTotTribFed><vTotTribEst>0.00</vTotTribEst><vTotTribMun>20.00</vTotTribMun></vTotTrib></totTrib>
+</trib>
+</valores>
+<IBSCBS>
+<finNFSe>0</finNFSe>
+<cIndOp>100301</cIndOp>
+<valores><trib><gIBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib></gIBSCBS></trib></valores>
+</IBSCBS>
+</infDPS>
+</DPS>
+</infNFSe>
+</NFSe>
