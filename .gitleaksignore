@@ -1,0 +1,2 @@
+# Segredo fixo só de desenvolvimento (JWT do container de teste do ZAP), trocado por um gerado na hora em b833d9aa; nunca foi usado em produção.
+0657ad86673f57dcf4903f56f66975c80999a5bc:deploy/seguranca/zap-baseline.sh:generic-api-key:47
