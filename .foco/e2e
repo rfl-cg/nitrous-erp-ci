@@ -1,0 +1,1 @@
+tests/mobile-fiscal-config-etapas.spec.ts tests/mobile-erro-apoio-fiscal.spec.ts tests/mobile-erro-listas-fiscal.spec.ts tests/mobile-danfe-pdf.spec.ts tests/mobile-itens-ajuste-massa.spec.ts tests/mobile-cadastros-itens.spec.ts tests/mobile-teclado-linhas.spec.ts tests/mobile-sair-sem-salvar.spec.ts tests/mobile-acessibilidade.spec.ts
