@@ -1,0 +1,1 @@
+tests/mobile-regras-fiscais-item.spec.ts tests/itens.spec.ts tests/mobile-cadastros-itens.spec.ts tests/mobile-versao-auxiliares.spec.ts tests/mobile-duas-etapas.spec.ts tests/mobile-erro-apoio-itens.spec.ts
