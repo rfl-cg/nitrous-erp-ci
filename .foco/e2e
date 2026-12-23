@@ -1,0 +1,1 @@
+tests/mobile-configurar.spec.ts tests/mobile-primeiro-acesso.spec.ts tests/mobile-ajuda-implantacao.spec.ts tests/mobile-erro-consultas-casca.spec.ts tests/mobile-config-inicio.spec.ts tests/mobile-ir-para-erro.spec.ts tests/mobile-config-email.spec.ts tests/mobile-canais-mensagem.spec.ts
