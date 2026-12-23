@@ -1,0 +1,21 @@
+.fechamento { min-width: 0; max-width: 860px; }
+.fechamento .fech-intro { margin: 0 0 16px; font-size: 13.5px; }
+.fechamento .fech-card { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.fechamento .fech-card > div:first-child { flex: 1 1 280px; min-width: 0; }
+.fechamento .fech-card b { display: block; font-weight: 600; font-size: 14px; }
+.fechamento small { display: block; color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.fechamento .fech-estado { margin-top: 6px; font-weight: 600; color: var(--text); }
+.fechamento .fech-acoes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; min-width: 0; }
+.fechamento .fech-data, .fechamento .fech-min { max-width: 180px; }
+.fechamento .fech-motivo { min-width: 220px; flex: 1 1 220px; }
+.fechamento .btn { min-height: 44px; }
+.fechamento input, .fechamento select { font-size: 16px; min-height: 44px; }
+.fechamento .fech-sub { margin: 24px 0 10px; font-size: 15px; }
+.fechamento .fech-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fechamento .fech-exc { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); }
+.fechamento .fech-erro { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+@media (max-width: 900px) {
+  .fechamento .fech-acoes { width: 100%; }
+  .fechamento .fech-acoes .btn { flex: 1 1 100%; }
+  .fechamento .fech-data, .fechamento .fech-min { max-width: none; flex: 1 1 100%; }
+}
