@@ -1,0 +1,257 @@
+package financeiro
+
+import (
+	"cmp"
+	"context"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/shopspring/decimal"
+
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/db"
+	"nitrous/api/internal/platform/num"
+)
+
+// LX-14a: a lista por trás de cada valor da DRE. Os filtros são os da DRE; `linha` e `mes` escolhem a célula. A conta é a
+// própria DRE (`s.dre`), então permissão, lojas, rateio e arredondamento são os dela.
+
+const (
+	origemDRELancamento = "lancamento"
+	origemDREBaixa      = "baixa"
+	origemDRECartao     = "cartao"
+)
+
+type FiltroDRELancamentos struct {
+	FiltroDRE
+	Linha    string `query:"linha" doc:"Categoria da DRE da linha (grupo, conta ou totalizador). Vazio = o resultado inteiro"`
+	Proprias bool   `query:"proprias" doc:"Com o id de um grupo: só a linha «Outras contas ligadas ao grupo»"`
+	Fora     bool   `query:"fora" doc:"A linha «Fora da DRE»"`
+	Mes      string `query:"mes" doc:"Coluna (AAAA-MM). Vazio = o total do período"`
+	Page     int    `query:"page" default:"1" minimum:"1"`
+	PerPage  int    `query:"per_page" minimum:"1" maximum:"500"`
+}
+
+type DREParcela struct {
+	Origem       string     `json:"origem" enum:"lancamento,baixa,cartao" doc:"lancamento = pela competência; baixa = pagamento ou recebimento; cartao = item de fatura do cartão"`
+	Componente   string     `json:"componente" enum:"valor,juros,desconto,tarifa"`
+	LancamentoID *uuid.UUID `json:"lancamento_id" doc:"Vazio no item de cartão e no que está fora do seu alcance"`
+	Tipo         string     `json:"tipo" enum:"pagar,receber"`
+	Numero       int64      `json:"numero" doc:"Número do lançamento; 0 no item de cartão"`
+	Descricao    string     `json:"descricao"`
+	EntidadeNome string     `json:"entidade_nome"`
+	ContaPlano   string     `json:"conta_plano" doc:"Conta do plano (código e nome) em que o valor entrou"`
+	Data         string     `json:"data" doc:"Competência do lançamento ou item, ou data da baixa"`
+	LojaNome     string     `json:"loja_nome"`
+	Valor        string     `json:"valor" doc:"Com o sinal da DRE"`
+}
+
+type DRELancamentos struct {
+	Items   []DREParcela `json:"items"`
+	Total   int          `json:"total"`
+	Page    int          `json:"page"`
+	PerPage int          `json:"per_page"`
+	Soma    string       `json:"soma" doc:"Soma de todos os lançamentos da célula (igual ao valor da DRE)"`
+}
+
+// categoriasDaLinha diz quais categorias somam numa linha, a partir da própria DRE montada: o grupo soma ele e as linhas dele;
+// o totalizador, todos os grupos acima.
+func categoriasDaLinha(linhas []DRELinha, linha uuid.UUID, proprias bool) (map[uuid.UUID]bool, bool) {
+	acima := map[uuid.UUID]bool{}
+	for i, l := range linhas {
+		sintetica := l.Sintetica && l.GrupoID != nil && *l.GrupoID == linha
+		if proprias {
+			if sintetica {
+				return map[uuid.UUID]bool{linha: true}, true
+			}
+			continue
+		}
+		do := map[uuid.UUID]bool{}
+		switch {
+		case l.Nivel == 1 && l.Tipo == "totalizador":
+			if l.ID != nil && *l.ID == linha {
+				return acima, true
+			}
+			continue
+		case l.Nivel == 1 && l.ID != nil:
+			do[*l.ID] = true
+			for _, f := range linhas[i+1:] {
+				if f.Nivel == 1 {
+					break
+				}
+				if f.ID != nil {
+					do[*f.ID] = true
+				}
+			}
+			for id := range do {
+				acima[id] = true
+			}
+		case l.ID != nil:
+			do[*l.ID] = true
+		}
+		if l.ID != nil && *l.ID == linha {
+			return do, true
+		}
+	}
+	return nil, false
+}
+
+func (s *Service) DRELancamentos(ctx context.Context, fl FiltroDRELancamentos) (DRELancamentos, error) {
+	f := apperr.Fields{}
+	var linha uuid.UUID
+	if v := strings.TrimSpace(fl.Linha); v != "" {
+		id, err := uuid.Parse(v)
+		if err != nil {
+			f.Add("linha", "Identificador inválido.")
+		}
+		linha = id
+	}
+	jan := s.db.Janela(ctx, fl.Page, fl.PerPage, 500)
+	out := DRELancamentos{Items: []DREParcela{}, Page: jan.Page, PerPage: jan.Per, Soma: "0.00"}
+	_, err := s.dre(ctx, fl.FiltroDRE, func(tx pgx.Tx, d DRE, parcelas []parcelaDRE) error {
+		mes := -1
+		if v := strings.TrimSpace(fl.Mes); v != "" {
+			mes = slices.IndexFunc(d.Meses, func(m DREMes) bool { return m.Chave == v })
+			if mes < 0 {
+				f.Add("mes", "Escolha um mês do período (AAAA-MM).")
+			}
+		}
+		var cats map[uuid.UUID]bool // nil = o resultado inteiro
+		switch {
+		case fl.Fora:
+			cats = map[uuid.UUID]bool{uuid.Nil: true}
+		case linha != uuid.Nil:
+			var ok bool
+			if cats, ok = categoriasDaLinha(d.Linhas, linha, fl.Proprias); !ok {
+				f.Add("linha", "Essa linha não está na DRE.")
+			}
+		}
+		if err := f.Err(); err != nil {
+			return err
+		}
+
+		type chave struct {
+			origem, componente string
+			id, plano          uuid.UUID
+		}
+		soma := map[chave]decimal.Decimal{}
+		total := decimal.Zero
+		for _, p := range parcelas {
+			if (mes >= 0 && p.mes != mes) || (cats == nil && p.cat == uuid.Nil) || (cats != nil && !cats[p.cat]) {
+				continue
+			}
+			k := chave{p.origem, p.componente, p.id, p.plano}
+			soma[k] = soma[k].Add(p.v)
+			total = total.Add(p.v)
+		}
+		out.Soma, out.Total = num.S2(total), len(soma)
+		if len(soma) == 0 {
+			return nil
+		}
+
+		ids := map[string][]uuid.UUID{}
+		for k := range soma {
+			ids[k.origem] = append(ids[k.origem], k.id)
+		}
+		base, err := origensDRE(ctx, tx, ids[origemDRELancamento], ids[origemDREBaixa], ids[origemDRECartao])
+		if err != nil {
+			return err
+		}
+		planos := map[uuid.UUID]string{}
+		rows, err := tx.Query(ctx, `SELECT id, codigo || ' ' || nome FROM plano_contas`)
+		if err != nil {
+			return err
+		}
+		var pid uuid.UUID
+		var nome string
+		if _, err := pgx.ForEachRow(rows, []any{&pid, &nome}, func() error { planos[pid] = nome; return nil }); err != nil {
+			return err
+		}
+
+		type item struct {
+			k chave
+			p DREParcela
+		}
+		itens := make([]item, 0, len(soma))
+		for k, v := range soma {
+			p := base[k.id]
+			p.Origem, p.Componente, p.ContaPlano, p.Valor = k.origem, k.componente, planos[k.plano], num.S2(v)
+			itens = append(itens, item{k, p})
+		}
+		slices.SortFunc(itens, func(a, b item) int {
+			return cmp.Or(cmp.Compare(a.p.Data, b.p.Data), cmp.Compare(a.p.Numero, b.p.Numero), cmp.Compare(a.k.id.String(), b.k.id.String()),
+				cmp.Compare(a.k.componente, b.k.componente), cmp.Compare(a.p.ContaPlano, b.p.ContaPlano))
+		})
+		de := min(jan.Offset(), len(itens))
+		for _, it := range itens[de:min(de+jan.Per, len(itens))] {
+			out.Items = append(out.Items, it.p)
+		}
+		return ocultarForaDoAlcance(ctx, tx, out.Items)
+	})
+	return out, err
+}
+
+// origensDRE lê o que identifica cada origem (lançamento, baixa e item de cartão), pelo id da origem.
+func origensDRE(ctx context.Context, tx pgx.Tx, lancamentos, baixas, cartao []uuid.UUID) (map[uuid.UUID]DREParcela, error) {
+	const doLancamento = `l.id, l.tipo, l.numero, l.descricao, coalesce(p.razao_social, p.nome, fu.nome, ''), lj.nome`
+	const juncoes = ` JOIN lojas lj ON lj.id = l.loja_id LEFT JOIN pessoas p ON p.id = l.pessoa_id LEFT JOIN funcionarios fu ON fu.id = l.funcionario_id`
+	out := map[uuid.UUID]DREParcela{}
+	rows, err := tx.Query(ctx, `SELECT l.id, `+doLancamento+`, l.competencia FROM lancamentos l`+juncoes+` WHERE l.id = ANY($1)
+		UNION ALL SELECT b.id, `+doLancamento+`, b.data FROM lancamento_baixas b JOIN lancamentos l ON l.id = b.lancamento_id`+juncoes+` WHERE b.id = ANY($2)
+		UNION ALL SELECT i.id, NULL, CASE i.natureza WHEN 'estorno' THEN 'receber' ELSE 'pagar' END, 0, i.descricao, coalesce(p.razao_social, p.nome, c.nome, ''), lj.nome, i.competencia
+			FROM cartao_itens i JOIN cartoes c ON c.id = i.cartao_id JOIN lojas lj ON lj.id = i.loja_id LEFT JOIN pessoas p ON p.id = i.pessoa_id WHERE i.id = ANY($3)`,
+		lancamentos, baixas, cartao)
+	if err != nil {
+		return nil, err
+	}
+	var id uuid.UUID
+	var p DREParcela
+	var data time.Time
+	_, err = pgx.ForEachRow(rows, []any{&id, &p.LancamentoID, &p.Tipo, &p.Numero, &p.Descricao, &p.EntidadeNome, &p.LojaNome, &data}, func() error {
+		p.Data = data.Format("2006-01-02")
+		out[id] = p
+		p = DREParcela{}
+		return nil
+	})
+	return out, err
+}
+
+// ocultarForaDoAlcance: a DRE soma a empresa (ou as lojas) inteira, mas quem só vê a própria carteira em Contas a receber
+// (PERM-05) não vê de quem é o que está fora dela. O valor continua, para a soma bater.
+func ocultarForaDoAlcance(ctx context.Context, tx pgx.Tx, itens []DREParcela) error {
+	pred, err := acesso.Escopo(ctx, tx, acesso.DomReceber, acesso.OpVer)
+	if err != nil {
+		return err
+	}
+	var ids []uuid.UUID
+	for _, p := range itens {
+		if p.Tipo == Receber && p.LancamentoID != nil {
+			ids = append(ids, *p.LancamentoID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	c := db.NovasCondicoes()
+	c.Add("l.id = ANY(?)", ids)
+	pred.Aplicar(c, "l")
+	rows, err := tx.Query(ctx, `SELECT l.id FROM lancamentos l WHERE `+strings.Join(c.Onde, " AND "), c.Args...)
+	if err != nil {
+		return err
+	}
+	vistos := map[uuid.UUID]bool{}
+	var id uuid.UUID
+	if _, err := pgx.ForEachRow(rows, []any{&id}, func() error { vistos[id] = true; return nil }); err != nil {
+		return err
+	}
+	for i := range itens {
+		if p := &itens[i]; p.Tipo == Receber && p.LancamentoID != nil && !vistos[*p.LancamentoID] {
+			p.LancamentoID, p.Numero, p.Descricao, p.EntidadeNome = nil, 0, "Fora do seu alcance", ""
+		}
+	}
+	return nil
+}
