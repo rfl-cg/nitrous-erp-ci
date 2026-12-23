@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "paths": {
+      "/src/router.tsx": ["./tests/tipos-navegador/router.d.ts"],
+      "/src/*": ["../apps/web/src/*"]
+    }
+  },
+  "include": ["tests/**/*.ts", "playwright.config.ts", "rede-retry.ts"]
+}
