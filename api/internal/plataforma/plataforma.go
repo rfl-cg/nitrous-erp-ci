@@ -1,0 +1,438 @@
+// Package plataforma é o console do dono do ERP (CD-00 a CD-07, docs/modulos/console-dono.md): o que acontece na plataforma inteira,
+// fora do ERP das empresas. Só o dono entra (lista NITROUS_ADMIN_PRODUTO_EMAILS, com verificação em duas etapas e sessão curta).
+//
+// Toda leitura entre empresas usa o papel nitrous_sys (sem superusuário e sem BYPASSRLS), só nas colunas e tabelas que a migration 0270
+// liberou e só de forma agregada: os dados de clientes finais das empresas (nomes, CPFs, vendas detalhadas) não aparecem aqui.
+// Toda ação grava no registro de auditoria do console (plataforma_auditoria), na mesma transação.
+package plataforma
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/iam"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/authctx"
+	"nitrous/api/internal/platform/br"
+	"nitrous/api/internal/platform/config"
+	"nitrous/api/internal/platform/db"
+	"nitrous/api/internal/platform/jobs"
+	"nitrous/api/internal/platform/mail"
+	"nitrous/api/internal/platform/segredo"
+	"nitrous/api/internal/platform/texto"
+	"nitrous/api/internal/platform/whatsapp"
+)
+
+// EnviadorSenha envia o link de redefinição de senha (que também é o convite do administrador) e cria empresa com convite; o iam.Service cumpre.
+type EnviadorSenha interface {
+	EnviarLinkSenha(ctx context.Context, email string) error
+	// CriarEmpresaConvidada cria a empresa com o administrador convidado por e-mail (EMP-03), tudo ou nada.
+	CriarEmpresaConvidada(ctx context.Context, in iam.ConviteEmpresa) (iam.EmpresaCriada, error)
+}
+
+// WhatsApp é o que o console sabe do WhatsApp (Evolution). A integração real (WA-01) vive em outro branch: enquanto ninguém
+// registra um provedor, o console mostra «não configurado».
+type WhatsApp interface {
+	Status(ctx context.Context) (WhatsAppStatus, error)
+}
+
+type WhatsAppStatus struct {
+	Conectado bool   `json:"conectado"`
+	Detalhe   string `json:"detalhe,omitempty"`
+}
+
+// Telegram é o que o console sabe do bot da plataforma (CON-11); o serviço do Telegram cumpre (por um adaptador na montagem).
+type Telegram interface {
+	Status(ctx context.Context) (TelegramStatus, error)
+}
+
+type TelegramStatus struct {
+	Configurado bool   `json:"configurado"`
+	Conectado   bool   `json:"conectado"`
+	Bot         string `json:"bot"`
+	WebhookOK   bool   `json:"webhook_ok"`
+	Detalhe     string `json:"detalhe,omitempty"`
+}
+
+type Service struct {
+	db    *db.DB
+	cfg   config.Console
+	donos []string // NITROUS_ADMIN_PRODUTO_EMAILS
+	env   string
+	Now   func() time.Time
+	mail  mail.Sender
+	senh  EnviadorSenha
+	// identidade é o que a passkey do console usa do iam (veja passkey.go).
+	identidade Identidade
+	appURL,
+	versao string
+	// WhatsApp é opcional (WA-01).
+	WhatsApp WhatsApp
+	// Telegram é opcional (CON-11).
+	Telegram Telegram
+	// WA-03: operação do WhatsApp da plataforma (veja whatsapp_operacao.go).
+	instanciaWA    string
+	retencaoCodDia int
+	provWA         whatsapp.Provedor // estado ao vivo para o painel; opcional
+	flapJanela     time.Duration
+	// Sincrono faz o e-mail de aviso sair antes de RegistrarConexao voltar (testes).
+	Sincrono bool
+
+	mu                       sync.Mutex
+	vistas                   map[uuid.UUID]bool // famílias de sessão que já têm linha em plataforma_sessoes
+	bloqueadas               map[uuid.UUID]estadoEmpresa
+	bloqueadasT              time.Time
+	leituras                 map[string]time.Time // última auditoria de leitura por sessão e tela
+	avisando                 bool                 // a rotina do resumo e dos alertas (CD-18) está rodando
+	alertasEm                time.Time            // última vez que a rotina conferiu os alertas
+	tamCache                 cacheTamanhos
+	sentry                   cacheSentry
+	saldoCache               cacheSaldo
+	deepseekKey, deepseekURL string
+	req                      *contadorReq
+	cofreMed                 *segredo.Medidor // SEG-16: segredos por chave do cofre
+	col                      coletor
+	status                   memoriaStatus // CD-19: página pública de status
+	statusURL                string        // NITROUS_STATUS_URL; vazio = <app>/status
+	httpCli                  httpDoer
+}
+
+func NewService(d *db.DB, cfg config.Config, mailer mail.Sender, senh EnviadorSenha, versao string) *Service {
+	s := &Service{db: d, cfg: cfg.Console, donos: cfg.AdminProdutoEmails, env: cfg.Env, Now: time.Now, mail: mailer, senh: senh, appURL: cfg.AppURL, versao: versao,
+		vistas: map[uuid.UUID]bool{}, req: novoContadorReq(), httpCli: clienteHTTP()}
+	s.instanciaWA, s.retencaoCodDia, s.flapJanela = cfg.WhatsAppInstancia, cfg.WhatsAppCodigosRetencaoDias, time.Duration(cfg.WhatsAppQuedaJanelaMin)*time.Minute
+	s.col.cfg = cfg.Console
+	s.statusURL = cfg.Console.StatusURL
+	s.deepseekKey, s.deepseekURL = cfg.AI.DeepSeekKey, cfg.AI.DeepSeekBaseURL
+	return s
+}
+
+// ComHTTP troca o cliente HTTP das consultas externas (Docker, Sentry, DeepSeek): os testes usam servidores falsos.
+func (s *Service) ComHTTP(c httpDoer) *Service { s.httpCli = c; return s }
+
+// ---------- Acesso do dono (CD-00) ----------
+
+// Dono é quem passou por todas as conferências do console.
+type Dono struct {
+	UserID  uuid.UUID
+	Email   string
+	Nome    string
+	Familia uuid.UUID
+	Entrou  time.Time // início da sessão (o login), de onde conta a duração máxima
+	Expira  time.Time
+}
+
+func naoEncontrado() error { return apperr.NotFound("Recurso") }
+
+func (s *Service) sessaoMax() time.Duration {
+	h := s.cfg.SessaoHoras
+	if h < 1 {
+		h = 8
+	}
+	return time.Duration(h) * time.Hour
+}
+
+func (s *Service) ehDono(email string) bool {
+	email = texto.NormalizarEmail(email)
+	for _, e := range s.donos {
+		if e == email {
+			return true
+		}
+	}
+	return false
+}
+
+// Dono confere, a cada requisição, que o principal é um dono da plataforma: usuário (nunca chave de API) cujo e-mail está na lista,
+// com a verificação em duas etapas ligada e a sessão dentro do prazo. Quem não é dono recebe 404, igual a uma rota que não existe.
+// A primeira requisição de cada sessão registra a entrada na auditoria e manda o aviso por e-mail.
+func (s *Service) Dono(ctx context.Context) (Dono, error) {
+	return s.donoDe(ctx)
+}
+
+func (s *Service) donoDe(ctx context.Context) (Dono, error) {
+	const tipo = "usuario"
+	p, ok := authctx.From(ctx)
+	if !ok || p.Tipo != tipo || p.UserID == uuid.Nil || len(s.donos) == 0 {
+		return Dono{}, naoEncontrado()
+	}
+	if p.EmailNaoConfirmado {
+		return Dono{}, apperr.EmailNaoConfirmado()
+	}
+	d := Dono{UserID: p.UserID, Nome: p.Nome, Familia: p.FamiliaSessao}
+	var ativo, doisFatores bool
+	var entrou *time.Time
+	err := s.db.SysTx(ctx, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT email, ativo, nome FROM users WHERE id = $1`, p.UserID).Scan(&d.Email, &ativo, &d.Nome); err != nil {
+			return err
+		}
+		if !s.ehDono(d.Email) {
+			return nil
+		}
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM usuario_2fa WHERE user_id = $1 AND ativada_em IS NOT NULL)`, p.UserID).Scan(&doisFatores); err != nil {
+			return err
+		}
+		if tipo == "usuario" && p.FamiliaSessao != uuid.Nil {
+			// a família do refresh token tem o id do primeiro token: o created_at dele é a hora do login
+			e := tx.QueryRow(ctx, `SELECT created_at FROM refresh_tokens WHERE id = $1`, p.FamiliaSessao).Scan(&entrou)
+			if e != nil && !errors.Is(e, pgx.ErrNoRows) {
+				return e
+			}
+		}
+		return nil
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Dono{}, naoEncontrado()
+	}
+	if err != nil {
+		return Dono{}, err
+	}
+	if !ativo || !s.ehDono(d.Email) {
+		return Dono{}, naoEncontrado()
+	}
+	if !doisFatores {
+		return Dono{}, apperr.ForbiddenCode("duas-etapas-necessaria", "O console exige a verificação em duas etapas. Ligue-a na sua conta do ERP e entre de novo.")
+	}
+	if tipo == "usuario" {
+		if entrou == nil {
+			return Dono{}, apperr.Unauthorized("Sua sessão no console expirou. Entre novamente.")
+		}
+		d.Entrou = *entrou
+		d.Expira = entrou.Add(s.sessaoMax())
+		if !s.Now().Before(d.Expira) {
+			return Dono{}, apperr.UnauthorizedCode("sessao-console-expirada", "Sua sessão no console expirou. Entre novamente.")
+		}
+		s.registrarEntrada(ctx, d)
+	}
+	return d, nil
+}
+
+// registrarEntrada grava a primeira requisição de cada sessão: linha em plataforma_sessoes, auditoria e e-mail de aviso ao dono.
+func (s *Service) registrarEntrada(ctx context.Context, d Dono) {
+	s.mu.Lock()
+	visto := s.vistas[d.Familia]
+	s.mu.Unlock()
+	if visto || d.Familia == uuid.Nil {
+		return
+	}
+	ip, ua := authctx.IP(ctx), authctx.UserAgent(ctx)
+	var nova bool
+	err := s.db.SysTx(ctx, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO plataforma_sessoes (familia_id, user_id, email, ip, navegador) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,
+			d.Familia, d.UserID, d.Email, ip, ua)
+		if err != nil {
+			return err
+		}
+		if nova = tag.RowsAffected() == 1; nova {
+			return s.auditarTx(ctx, tx, d, Acao{Nome: "console.entrada", AlvoTipo: "sessao", AlvoNome: d.Email})
+		}
+		return nil
+	})
+	if err != nil {
+		slog.Error("console: registro da entrada", "err", err)
+		return
+	}
+	s.mu.Lock()
+	s.vistas[d.Familia] = true
+	s.mu.Unlock()
+	if nova {
+		s.avisarEntrada(ctx, d, ip, ua)
+	}
+}
+
+func (s *Service) avisarEntrada(ctx context.Context, d Dono, ip, ua string) {
+	if s.mail == nil || !s.mail.Ativo() {
+		return
+	}
+	ctx = context.WithoutCancel(ctx)
+	jobs.Go(ctx, "console: aviso de entrada", func() {
+		ctx, cancela := context.WithTimeout(ctx, 30*time.Second)
+		defer cancela()
+		corpo := "Olá, " + d.Nome + ".\n\nHouve uma entrada nova no console do dono do Nitrous ERP.\n\n" +
+			"Quando: " + br.DataHoraBRDe(s.Now()) + "\nIP: " + ip + "\nNavegador: " + ua + "\n\n" +
+			"Se não foi você, troque a sua senha agora e desligue as sessões abertas. O registro de auditoria do console guarda tudo o que foi feito.\n"
+		if err := s.mail.Enviar(ctx, mail.Msg{Para: d.Email, Assunto: "Nova entrada no console do Nitrous", Corpo: corpo}); err != nil {
+			slog.Error("console: aviso de entrada por e-mail", "err", err)
+		}
+	})
+}
+
+// ---------- Auditoria do console ----------
+
+// Acao descreve o que o dono fez.
+type Acao struct {
+	Nome      string // ex.: empresa.suspender
+	AlvoTipo  string // empresa, config, sessao...
+	EmpresaID uuid.UUID
+	AlvoNome  string
+	Motivo    string
+	Dados     any
+}
+
+func (s *Service) auditarTx(ctx context.Context, tx pgx.Tx, d Dono, a Acao) error {
+	var dados []byte
+	if a.Dados != nil {
+		dados, _ = json.Marshal(a.Dados)
+	}
+	var emp *uuid.UUID
+	if a.EmpresaID != uuid.Nil {
+		emp = &a.EmpresaID
+	}
+	ua := authctx.UserAgent(ctx)
+	_, err := tx.Exec(ctx, `INSERT INTO plataforma_auditoria (id, ator_id, ator_email, acao, alvo_tipo, empresa_id, alvo_nome, motivo, dados, ip, navegador)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+		uuid.Must(uuid.NewV7()), d.UserID, d.Email, a.Nome, a.AlvoTipo, emp, a.AlvoNome, a.Motivo, dados, authctx.IP(ctx), ua)
+	return err
+}
+
+type RegistroAuditoria struct {
+	ID        uuid.UUID       `json:"id"`
+	Quando    time.Time       `json:"quando"`
+	Quem      string          `json:"quem"`
+	Acao      string          `json:"acao"`
+	AlvoTipo  string          `json:"alvo_tipo"`
+	EmpresaID *uuid.UUID      `json:"empresa_id,omitempty"`
+	Alvo      string          `json:"alvo"`
+	Motivo    string          `json:"motivo"`
+	Dados     json.RawMessage `json:"dados,omitempty"`
+	IP        string          `json:"ip"`
+}
+
+type AuditoriaPagina struct {
+	Itens  []RegistroAuditoria `json:"itens"`
+	Total  int                 `json:"total"`
+	Pagina int                 `json:"pagina"`
+	PorPag int                 `json:"por_pagina"`
+}
+
+func (s *Service) Auditoria(ctx context.Context, pagina, porPagina int) (AuditoriaPagina, error) {
+	if _, err := s.Dono(ctx); err != nil {
+		return AuditoriaPagina{}, err
+	}
+	// SysTx: fora do tenant, padrão fixo.
+	jan := db.NovaJanela(pagina, porPagina, 50, 200)
+	pagina, porPagina = jan.Page, jan.Per
+	out := AuditoriaPagina{Itens: []RegistroAuditoria{}, Pagina: pagina, PorPag: porPagina}
+	err := s.db.SysTx(ctx, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT count(*)::int FROM plataforma_auditoria`).Scan(&out.Total); err != nil {
+			return err
+		}
+		limite, argsJ := jan.SQLParam(1)
+		rows, err := tx.Query(ctx, `SELECT id, ocorrido_em, ator_email, acao, alvo_tipo, empresa_id, alvo_nome, motivo, dados, ip
+			FROM plataforma_auditoria ORDER BY ocorrido_em DESC, id DESC`+limite, argsJ...)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var r RegistroAuditoria
+			var dados []byte
+			if err := rows.Scan(&r.ID, &r.Quando, &r.Quem, &r.Acao, &r.AlvoTipo, &r.EmpresaID, &r.Alvo, &r.Motivo, &dados, &r.IP); err != nil {
+				return err
+			}
+			r.Dados = dados
+			out.Itens = append(out.Itens, r)
+		}
+		return rows.Err()
+	})
+	return out, err
+}
+
+// ---------- Quem sou eu ----------
+
+type Eu struct {
+	Email    string    `json:"email"`
+	Nome     string    `json:"nome"`
+	Ambiente string    `json:"ambiente" doc:"dev, test, ci ou prod"`
+	Host     string    `json:"host"`
+	Expira   time.Time `json:"sessao_expira_em"`
+	Versao   string    `json:"versao"`
+}
+
+func (s *Service) Eu(ctx context.Context) (Eu, error) {
+	d, err := s.Dono(ctx)
+	if err != nil {
+		return Eu{}, err
+	}
+	return Eu{Email: d.Email, Nome: d.Nome, Ambiente: s.env, Host: s.cfg.Host, Expira: d.Expira, Versao: s.versao}, nil
+}
+
+// ---------- Empresas bloqueadas (suspensa ou cancelada) e empresas só para leitura (teste vencido): usado pelo ERP ----------
+
+const validadeBloqueadas = 20 * time.Second
+
+// estadoEmpresa é o que o ERP precisa saber de uma empresa que não está «normal».
+type estadoEmpresa struct{ bloqueada, somenteLeitura bool }
+
+func (s *Service) estadoDe(ctx context.Context, tenant uuid.UUID) estadoEmpresa {
+	s.mu.Lock()
+	if s.bloqueadas != nil && s.Now().Sub(s.bloqueadasT) < validadeBloqueadas {
+		b := s.bloqueadas[tenant]
+		s.mu.Unlock()
+		return b
+	}
+	s.mu.Unlock()
+	m := map[uuid.UUID]estadoEmpresa{}
+	err := func() error {
+		// direto no pool, sem transação: o login chama isto dentro de outra transação e não pode pedir uma segunda conexão presa
+		rows, err := s.db.Sys.Query(ctx, `SELECT id, situacao IN ('suspensa', 'cancelada'), (situacao = 'teste' AND teste_ate IS NOT NULL AND teste_ate < $1)
+			FROM app_console_tenants() WHERE situacao IN ('suspensa', 'cancelada') OR (situacao = 'teste' AND teste_ate IS NOT NULL AND teste_ate < $1)`, s.Now())
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var id uuid.UUID
+			var e estadoEmpresa
+			if err := rows.Scan(&id, &e.bloqueada, &e.somenteLeitura); err != nil {
+				return err
+			}
+			m[id] = e
+		}
+		return rows.Err()
+	}()
+	if err != nil {
+		slog.Error("console: lista de empresas bloqueadas", "err", err)
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		return s.bloqueadas[tenant] // falha do banco: mantém a última lista conhecida
+	}
+	s.mu.Lock()
+	s.bloqueadas, s.bloqueadasT = m, s.Now()
+	s.mu.Unlock()
+	return m[tenant]
+}
+
+// EmpresaBloqueada diz se a empresa foi suspensa ou cancelada. A lista vem de um cache de 20 s (e é renovada na hora quando o dono
+// suspende ou reativa), para o login e cada requisição autenticada não pagarem uma consulta a mais.
+func (s *Service) EmpresaBloqueada(ctx context.Context, tenant uuid.UUID) bool {
+	return s.estadoDe(ctx, tenant).bloqueada
+}
+
+// MsgSomenteLeitura é o que a pessoa lê quando o teste da empresa acabou e ela tenta gravar.
+const MsgSomenteLeitura = "O período de teste desta empresa terminou: o acesso ficou só para consulta. Seus dados estão guardados. Fale com o suporte do Nitrous para escolher um plano."
+
+// ChecarSomenteLeitura é a guarda de sessão do teste vencido (EMP-04): recusa (409, «plano-somente-leitura») toda gravação de uma
+// empresa cujo teste terminou. Vale para a API e para o MCP (a mesma guarda das duas). Nunca apaga nada. Mesmo cache curto do bloqueio.
+func (s *Service) ChecarSomenteLeitura(ctx context.Context) error {
+	p, ok := authctx.From(ctx)
+	if !ok || p.TenantID == uuid.Nil {
+		return nil
+	}
+	if s.estadoDe(ctx, p.TenantID).somenteLeitura {
+		return apperr.ConflictCode("plano-somente-leitura", MsgSomenteLeitura)
+	}
+	return nil
+}
+
+func (s *Service) invalidarBloqueadas() {
+	s.mu.Lock()
+	s.bloqueadas = nil
+	s.mu.Unlock()
+}
