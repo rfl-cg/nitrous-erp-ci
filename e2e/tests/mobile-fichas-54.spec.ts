@@ -1,0 +1,78 @@
+import { expect, test } from "@playwright/test";
+import { empresaPorApi } from "./helpers/api-empresa";
+import { apiLogada, entrar, SENHA } from "./helpers/empresa";
+import { emailUnico } from "./helpers/unico";
+import { TEMPO } from "./helpers/tempos";
+
+// fichas-54: as abas «Transações»/«Operações» das fichas, «Notas de compras» no menu de Compras, o cupom de presente, a menção com @
+// e a foto, o bairro e as colunas do funcionário. Roda nos perfis de toque e no computador.
+
+test("fichas: transações, cupom de presente, menção e funcionário", async ({ page }, info) => {
+  test.setTimeout(TEMPO.fluxo);
+  const api = await empresaPorApi(page.request, { prefixo: "fichas54", empresa: `Fichas ${Date.now()}`, nome: "Dona das Fichas" }, info);
+  const loja = (await api.get("/lojas"))[0].id as string;
+  const cfg = await api.get("/vendas-config");
+  await api.put("/vendas-config", { ...cfg, cupom_presente: true, vender_sem_pagamento: true });
+  const cliente = await api.post("/clientes", { tipo_pessoa: "PF", nome: "Cliente das Fichas" });
+  const transportadora = await api.post("/transportadoras", { tipo_pessoa: "PF", nome: "Carreto das Fichas" });
+  const fornecedor = await api.post("/fornecedores", { tipo_pessoa: "PF", nome: "Fornecedor das Fichas" });
+  const servico = await api.post("/servicos", { nome: "Instalação", custo: "10", valor_venda: "50,00", lojas: [{ loja_id: loja }] });
+  const itens = [{ item_id: servico.id, quantidade: "1" }];
+  await api.post("/orcamentos", { cliente_id: cliente.id, data: "2026-11-08", itens });
+  const venda = await api.post("/vendas", { cliente_id: cliente.id, data: "2026-11-08", transportadora_id: transportadora.id, itens });
+  const grupo = await api.post("/grupos-acesso", { nome: "Balcão", permissoes: ["vendas.vendas.ver"] });
+  const colega = emailUnico("fichas54colega", info);
+  await api.post("/funcionarios", { nome: "Bia Balcão", email: colega, lojas: [loja], endereco: { bairro: "Ponto Novo" }, acesso: { permitir: true, grupo_id: grupo.id, senha: SENHA } });
+
+  await entrar(page, api.email);
+  const aba = page.getByTestId("transacoes");
+
+  // cliente: vendas e orçamentos de verdade, com o seletor de tipo e a busca
+  await page.goto(`/cadastros/clientes/${cliente.id}`);
+  await expect(aba).toContainText("Venda nº 1");
+  await page.getByTestId("transacoes-tipo").selectOption({ label: "Orçamentos" });
+  await expect(aba).toContainText("Orçamento nº 1");
+  await page.getByTestId("transacoes-busca").fill("999999");
+  await expect(aba).toContainText("com esses filtros");
+
+  // transportadora e fornecedor
+  await page.goto(`/cadastros/transportadoras/${transportadora.id}`);
+  await expect(aba).toContainText("Venda nº 1");
+  await page.goto(`/cadastros/fornecedores/${fornecedor.id}`);
+  await expect(aba).toContainText("Nenhuma compra");
+
+  // Compras › Mais › Notas de compras abre a tela
+  await page.goto("/estoque/compras-produtos");
+  await page.getByRole("button", { name: "Mais", exact: true }).click();
+  await page.getByRole("link", { name: "Notas de compras" }).click();
+  await expect(page).toHaveURL(/\/fiscal\/notas-compras/);
+
+  // cupom de presente na tela da venda (ligado nas configurações) e menção com @
+  await page.goto(`/vendas/${venda.id}`);
+  await page.getByTestId("compartilhar").click();
+  await expect(page.getByTestId("cupom-presente")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Anotações" }).click();
+  await page.getByLabel("Adicionar comentário").fill("Separar a entrega,");
+  await page.getByTestId("mencionar").selectOption("Bia Balcão");
+  await expect(page.getByLabel("Adicionar comentário")).toHaveValue("Separar a entrega, @Bia Balcão ");
+  await expect(page.getByText("Será avisado: Bia Balcão")).toBeVisible();
+  await page.getByRole("button", { name: "Comentar" }).click();
+  await expect(page.getByLabel("Adicionar comentário")).toHaveValue("");
+  const bia = await apiLogada(page.request, colega);
+  await expect.poll(async () => (await bia.get("/notificacoes")).items.map((n: { link: string }) => n.link)).toContain(`/vendas/${venda.id}`);
+
+  // funcionário: foto no cadastro novo; lista com Grupo, filtro de bairro e colunas
+  await page.goto("/cadastros/funcionarios/novo?completo=1");
+  await page.getByTestId("func-nome").fill("Caio Com Foto");
+  await page.getByTestId("escolher-foto").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  await page.getByTestId("salvar").click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Caio Com Foto");
+  await expect.poll(async () => (await api.get("/funcionarios?q=Caio")).items[0]?.foto_id ?? "").not.toBe("");
+  await page.goto("/cadastros/funcionarios");
+  await expect(page.locator("tbody")).toContainText("Balcão");
+  await page.getByLabel("Filtrar por bairro").fill("ponto novo");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody")).toContainText("Bia Balcão");
+  await expect(page.getByRole("button", { name: "Colunas" })).toBeVisible();
+});
