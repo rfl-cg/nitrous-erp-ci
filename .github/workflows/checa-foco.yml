@@ -1,0 +1,87 @@
+# Checagens leves no espelho (Rafael, 20/12/2026: «não dá pra fazer tudo isto no GitHub?»): tira do PC o que sobrava,
+# compilar Go, gofmt/vet/staticcheck, regenerar o cliente da API, tsc, testes de node, guardas da web, vite build e teto do bundle.
+# Disparado por ~/nitrous-cache/bin/testa-gh.sh checa <nome> <worktree> (branch checa-<nome>). O cliente regenerado
+# (packages/api-client/openapi.json e src/schema.d.ts) volta como artefato «api-client»; o testa-gh.sh o copia para o worktree.
+name: Checagem leve
+
+on:
+  push:
+    branches: ['checa-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go (build, gofmt, vet, staticcheck) e cliente da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: regenera o cliente da API (sem subir a API)
+        run: |
+          (cd api && go run ./cmd/nitrous openapi) > /tmp/openapi-novo.json
+          python3 -c "import json;open('packages/api-client/openapi.json','w').write(json.dumps(json.load(open('/tmp/openapi-novo.json')),separators=(',',':'),ensure_ascii=False))"
+          (cd packages/api-client && node_modules/.bin/openapi-typescript openapi.json -o src/schema.d.ts)
+          echo "--- cliente regenerado difere do commitado?"; git diff --stat -- packages/api-client || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-client
+          path: |
+            packages/api-client/openapi.json
+            packages/api-client/src/schema.d.ts
+          retention-days: 3
+      - name: gofmt, build, vet, staticcheck
+        env:
+          CI: "true"
+          GO_CHECKS_PULAR_VULN: "1"
+        run: bash scripts/go-checks.sh
+
+  web:
+    name: Web (testes de node, guardas, tsc, build, bundle)
+    needs: go
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres (o ci-local.sh cria o banco da rodada)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: api-client
+          path: packages/api-client
+      - name: etapa 3/4 do scripts/ci-local.sh com o cliente regenerado
+        env:
+          CI: "true"
+          CI_LOCAL_PULAR_GO: "1"
+          CI_LOCAL_PULAR_CHECAGENS_GO: "1"
+          CI_LOCAL_PULAR_SEGURANCA: "1"
+          CI_LOCAL_PULAR_OPENAPI: "1"
+          CI_LOCAL_SO_WEB: "1"
+        run: bash scripts/ci-local.sh checa
+      - name: tipos do e2e
+        run: cd e2e && npx tsc --noEmit
