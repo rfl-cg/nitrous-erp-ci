@@ -1,0 +1,7 @@
+/* UX-31: tela de «Página não encontrada». Reaproveita .empty-state; aqui só o centro e as ações. */
+.nao-encontrada { display: grid; place-items: center; min-height: calc(100dvh - 172px); padding: 0 16px; }
+.nao-encontrada.sem-casca { min-height: 60dvh; }
+.nao-encontrada-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.nao-encontrada-acoes .btn { min-width: 140px; justify-content: center; }
+html:not([data-ui="desktop"]) .nao-encontrada-acoes .btn { min-height: 44px; }
+html[data-ui="celular"] .nao-encontrada-acoes { flex-direction: column; width: 100%; max-width: 320px; }
