@@ -1,0 +1,390 @@
+import { CaretRight, ClipboardText, ClockCountdown, PaperPlaneTilt, ShareNetwork, Warning } from "@phosphor-icons/react";
+import type { Schemas } from "@nitrous/api-client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { brl, plural } from "../../lib/format";
+import { escolherDocumento } from "../../lib/documentos";
+import { escopoDe } from "../../lib/offline/armazem";
+import { api, useMe } from "../../lib/session";
+import { Empty, Sheet, Spinner, Tabs, useConfirm, useToast } from "../../ui/ui";
+import { dataBRd, somaDias } from "../vendas/comum";
+import { linkWhatsApp } from "../../lib/whatsapp";
+import { assinaturaAlterada, assinaturaValida, hashDocumento } from "./assinatura";
+import { AssinaturaSheet } from "./AssinaturaSheet";
+import { assumirRascunho, useCarrinho, type AssinaturaCampo, type RascunhoCampo } from "./carrinho";
+import { hojeISO } from "./cliente";
+import { msgFixa, msgErro } from "../../lib/erro";
+import { enfileirarPedido, tirarDaFila, usarPrecosNovos } from "./fila-campo";
+import { useContagemFila } from "./Sincronia";
+import { feitos, PASSOS, pagamentoResumo } from "./passos";
+import { abaConsumida, abaInicial, assinarDeNovo, enviarGuardado, precisaAssinarDeNovo, enviarProntos, guardar, remover, reenviarAssinaturas, resumirLista, rotuloEstado, textoDias, totalDe, useOnline, useRascunhos, validade } from "./guardados";
+import { parseNum } from "../../lib/numeros";
+import "./rascunhos.css";
+
+type Aba = "rascunhos" | "sistema";
+
+const nItens = (n: number) => `${n} ${plural(n, "item", "itens")}`;
+
+/** «Mandar cópia ao cliente»: o link da proposta no mesmo compartilhar do sistema (M-15: WhatsApp, e-mail, copiar). */
+async function copiaAoCliente(id: string) {
+  const p = await api.call(api.client.GET("/orcamentos/{id}", { params: { path: { id } } }));
+  if (!p.link) return "Este link foi cancelado ou venceu. Abra o documento para gerar um novo.";
+  const texto = `Olá! Segue o seu orçamento nº ${p.numero_orcamento ?? ""}: ${p.link}`;
+  escolherDocumento({ texto, whatsapp: linkWhatsApp(p.cliente_telefone, texto) });
+  return "";
+}
+
+/**
+ * Pedidos do vendedor (VC-06): «Rascunhos» (guardados no aparelho, com validade) × «No sistema» (os orçamentos que ele já enviou).
+ * Enviar é um `POST /orcamentos` com o id do rascunho como `Idempotency-Key`; o que o sistema recusar volta como «pontos para conferir».
+ */
+export function CampoRascunhos() {
+  const c = useCarrinho();
+  const { data: me } = useMe();
+  const { carregado, rascunhos, enviados } = useRascunhos();
+  const online = useOnline();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const nav = useNavigate();
+  const { confirm, node } = useConfirm();
+  const [aba, setAba] = useState<Aba>(abaInicial);
+  useEffect(() => abaConsumida(), []);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const funcionarioId = me?.funcionario_id;
+  const escopo = me ? escopoDe(me) : undefined;
+  const fila = useContagemFila(escopo);
+  const opcoes = { vendedorId: funcionarioId };
+
+  const noSistema = useQuery({
+    queryKey: ["campo", "enviados", funcionarioId, me?.loja_atual.id],
+    enabled: !!funcionarioId && online,
+    staleTime: 15_000,
+    queryFn: () => api.call(api.client.GET("/orcamentos", { params: { query: { vendedor_id: funcionarioId, de: somaDias(hojeISO(), -30), per_page: 30 } } })),
+  });
+
+  const resumo = resumirLista(rascunhos);
+  // assinatura que não subiu junto do orçamento (sem rede na hora) tenta de novo quando a lista abre com sinal
+  useEffect(() => {
+    if (carregado && online) void reenviarAssinaturas();
+  }, [carregado, online]);
+  const aviso = (res: { ok: number; revisar: number; parou: boolean }) => {
+    void qc.invalidateQueries({ queryKey: ["campo", "enviados"] });
+    if (res.ok) toast(res.ok === 1 ? "1 pedido enviado ao sistema" : `${res.ok} pedidos enviados ao sistema`);
+    if (res.revisar) toast(res.revisar === 1 ? "1 pedido precisa de conferência" : `${res.revisar} pedidos precisam de conferência`, "erro");
+    if (res.parou) toast("Sem conexão com o sistema. Os pedidos continuam guardados.", "erro");
+  };
+  const enviar = async (r: RascunhoCampo) => {
+    const res = await enviarGuardado(r, opcoes);
+    aviso({ ok: res.tipo === "ok" ? 1 : 0, revisar: res.tipo === "revisar" ? 1 : 0, parou: res.tipo === "rede" });
+    return res;
+  };
+  const enviarTodos = async () => {
+    setEnviando(true);
+    try {
+      aviso(await enviarProntos(resumo.prontos, opcoes));
+    } finally {
+      setEnviando(false);
+    }
+  };
+  // sem sinal: o pedido pronto (inclusive o assinado) entra na fila de envio e sobe sozinho quando o sinal voltar (VC-08)
+  // ROB-90: devolve `false` quando o aparelho não guardou (o erro já foi mostrado; os pedidos que não entraram seguem como estavam, nunca «Na fila»)
+  const colocarNaFila = async (rs: RascunhoCampo[]): Promise<boolean> => {
+    if (!escopo) return false;
+    try {
+      for (const r of [...rs].sort((a, b) => a.mexido_em.localeCompare(b.mexido_em))) await enfileirarPedido(escopo, r, opcoes);
+    } catch (e) {
+      toast(msgErro(e, "Não foi possível colocar o pedido na fila."), "erro");
+      return false;
+    }
+    toast(rs.length === 1 ? "Pedido na fila: sobe sozinho quando o sinal voltar" : `${rs.length} pedidos na fila: sobem sozinhos quando o sinal voltar`);
+    return true;
+  };
+  // abrir um rascunho para mexer: o pedido em andamento, se houver, vai para a lista antes (nada se perde)
+  const continuar = async (r: RascunhoCampo, para: "/campo/pedido" | "/campo/revisar") => {
+    if (c.rascunho && c.rascunho.id !== r.id && (c.linhas.length || c.cliente)) await guardar(c.rascunho);
+    if (r.estado === "na_fila" && escopo) await tirarDaFila(escopo, r.id); // corrigir tira da fila: nada sobe por baixo
+    await remover(r);
+    assumirRascunho(r);
+    setAberto(null);
+    void nav({ to: para });
+  };
+  const descartar = async (r: RascunhoCampo) => {
+    if (!(await confirm("Descartar o rascunho?", "O pedido será apagado deste aparelho.", "Descartar", true))) return;
+    if (escopo) await tirarDaFila(escopo, r.id);
+    await remover(r);
+    setAberto(null);
+  };
+
+  const sheet = rascunhos.find((r) => r.id === aberto) ?? null;
+  const emAndamento = c.carregado && (c.linhas.length > 0 || !!c.cliente);
+
+  return (
+    <div className={`cp-pg cp-rasc ${!online && fila.total > 0 ? "sem-sinal" : ""}`} data-testid="campo-rascunhos">
+      <Tabs<Aba>
+        value={aba}
+        onChange={setAba}
+        items={[
+          { value: "rascunhos", label: "Rascunhos", count: rascunhos.length },
+          { value: "sistema", label: "No sistema", count: funcionarioId ? noSistema.data?.items.length : enviados.length },
+        ]}
+      />
+
+      {aba === "rascunhos" && (
+        <>
+          {emAndamento && (
+            <Link to="/campo/pedido" className="cp-card" data-testid="campo-em-andamento">
+              <b>Pedido em andamento</b>
+              <span>{c.cliente ? `${c.cliente.nome} · ` : ""}{nItens(c.itens)} · {c.unidades} un · <span className="num">{brl(c.totalFinal)}</span></span>
+            </Link>
+          )}
+
+          {resumo.assinadosPendentes > 0 && (
+            <p className="cp-rasc-alerta erro" data-testid="campo-aviso-assinados"><Warning className="ic" />{resumo.assinadosPendentes === 1 ? "1 assinado e ainda não enviado" : `${resumo.assinadosPendentes} assinados e ainda não enviados`}</p>
+          )}
+          {resumo.somem && (
+            <p className="cp-rasc-alerta" data-testid="campo-aviso-validade"><Warning className="ic" />{resumo.somem.n === 1 ? "1 some" : `${resumo.somem.n} somem`} em até {textoDias(resumo.somem.dias)}</p>
+          )}
+
+          {resumo.prontos.length > 0 && (
+            <div className="cp-rasc-lote" data-testid="campo-resumo-prontos">
+              <span><b>{resumo.prontos.length} {resumo.prontos.length === 1 ? "pronto" : "prontos"}</b> · <span className="num">{brl(resumo.totalProntos)}</span></span>
+              <button type="button" className="btn primary" disabled={!online || enviando} onClick={() => void enviarTodos()} data-testid="campo-enviar-prontos">
+                <PaperPlaneTilt className="ic" />Enviar {resumo.prontos.length} {resumo.prontos.length === 1 ? "pronto" : "prontos"}
+              </button>
+              {!online && (
+                <button type="button" className="btn primary" onClick={() => void colocarNaFila(resumo.prontos)} data-testid="campo-fila-prontos">
+                  <ClockCountdown className="ic" />Colocar {resumo.prontos.length} na fila
+                </button>
+              )}
+            </div>
+          )}
+
+          {!carregado ? (
+            <div className="cp-centro"><Spinner /></div>
+          ) : rascunhos.length === 0 ? (
+            <Empty icon={<ClipboardText className="ic" />} title="Nenhum rascunho" text="Monte um pedido e toque em «Salvar rascunho» na revisão: ele fica guardado aqui, no aparelho, até você enviar." action={<Link className="btn primary" to="/campo">Abrir o catálogo</Link>} />
+          ) : (
+            <ul className="cp-rasc-lista" aria-label="Rascunhos">
+              {rascunhos.map((r) => {
+                const e = rotuloEstado(r);
+                const v = validade(r);
+                return (
+                  <li key={r.id} className="cp-rasc-it" data-testid="campo-rascunho" data-estado={r.estado}>
+                    <button type="button" className="cp-rasc-corpo" onClick={() => setAberto(r.id)} aria-label={`Abrir rascunho de ${r.cliente?.nome ?? "cliente não escolhido"}`}>
+                      <span className="cp-rasc-t">
+                        <b>{r.cliente?.nome ?? "Sem cliente"}</b>
+                        <span className={`cp-rasc-selo ${e.tom}`} data-testid="campo-rascunho-estado">{e.texto}</span>
+                      </span>
+                      <small>{nItens(r.linhas.length)} · <span className="num">{brl(totalDe(r))}</span></small>
+                      {assinaturaValida(r) && <small className="ok" data-testid="campo-rascunho-assinado">Assinado{r.assinatura?.lat != null ? " · localização gravada" : ""}</small>}
+                      {assinaturaAlterada(r) && <small className="aviso" data-testid="campo-rascunho-alterado">Documento alterado: assinar de novo</small>}
+                      {r.estado === "precisa_revisao" && r.erros?.length ? <small className="erro">{r.erros.length === 1 ? r.erros[0] : `${r.erros.length} pontos para conferir`}</small> : null}
+                      {v.aviso && !v.vencido && <small className="aviso">Some em até {textoDias(v.dias ?? 0)}</small>}
+                    </button>
+                    {r.estado === "pronto" ? (
+                      <button type="button" className="btn primary cp-rasc-env" disabled={!online} onClick={() => void enviar(r)} data-testid="campo-rascunho-enviar">
+                        {online ? "Enviar" : "Aguardando sinal"}
+                      </button>
+                    ) : r.estado === "na_fila" ? (
+                      <ClockCountdown className="ic cp-rasc-seta" aria-hidden />
+                    ) : (
+                      <CaretRight className="ic cp-rasc-seta" aria-hidden />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
+
+      {aba === "sistema" && <NoSistema carregando={!!funcionarioId && noSistema.isPending && online} erro={!!funcionarioId && noSistema.isError} itens={funcionarioId && !noSistema.isError ? noSistema.data?.items : undefined} locais={enviados} />}
+
+      <FolhaRascunho
+        r={sheet}
+        online={online}
+        onFila={async (r) => {
+          if (await colocarNaFila([r])) setAberto(null);
+        }}
+        onPrecosNovos={async (r) => {
+          if (!escopo) return;
+          await usarPrecosNovos(escopo, r);
+          toast("Preços atualizados no pedido");
+        }}
+        onFechar={() => setAberto(null)}
+        onEnviar={async (r) => {
+          const res = await enviar(r);
+          if (res.tipo === "ok") setAberto(null);
+        }}
+        onContinuar={continuar}
+        onDescartar={descartar}
+      />
+      {node}
+    </div>
+  );
+}
+
+type ItemSistema = { id: string; numero: number; cliente: string; total: number; data: string; situacao: string };
+
+function NoSistema({ carregando, erro, itens, locais }: { carregando: boolean; erro: boolean; itens?: Schemas["PedidoResumo"][]; locais: RascunhoCampo[] }) {
+  const toast = useToast();
+  const qc = useQueryClient();
+  // sem funcionário ligado ao usuário (ou sem rede) a lista do sistema não vale: ficam os que subiram deste aparelho
+  const lista: ItemSistema[] = itens
+    ? itens.map((p) => ({ id: p.id, numero: p.numero_orcamento ?? 0, cliente: p.cliente_nome, total: parseNum(p.total) || 0, data: p.data, situacao: p.aguardando_aprovacao ? "Aguardando aprovação" : p.situacao.nome }))
+    : locais.map((r) => ({ id: r.pedido_id ?? r.id, numero: r.numero ?? 0, cliente: r.cliente?.nome ?? "", total: totalDe(r), data: (r.enviado_em ?? r.mexido_em).slice(0, 10), situacao: "" }));
+  // o orçamento mudou no sistema depois que o cliente assinou: a assinatura não foi gravada e o cliente precisa ver o documento de agora e assinar de novo
+  const [refazer, setRefazer] = useState<{ r: RascunhoCampo; hash: string; total: number } | null>(null);
+  const conflitos = locais.filter(precisaAssinarDeNovo);
+  const abrirRefazer = async (r: RascunhoCampo) => {
+    try {
+      const p = await api.call(api.client.GET("/orcamentos/{id}", { params: { path: { id: r.pedido_id! } } }));
+      setRefazer({ r, hash: p.assinatura.hash_atual, total: parseNum(p.total) || 0 });
+    } catch (e) {
+      toast(msgFixa(e, "Não foi possível abrir o orçamento agora. Confira a conexão."), "erro");
+    }
+  };
+  const gravarDeNovo = async (a: AssinaturaCampo) => {
+    if (!refazer) return;
+    const res = await assinarDeNovo(refazer.r, a, refazer.hash);
+    if (res === "ok") {
+      toast("Assinatura gravada no orçamento");
+      setRefazer(null);
+      void qc.invalidateQueries({ queryKey: ["campo", "enviados"] });
+    } else if (res === "alterado") {
+      toast("O orçamento mudou de novo. Abra-o e colha a assinatura outra vez.", "erro");
+      setRefazer(null);
+    } else {
+      toast("Sem conexão com o sistema. Tente de novo.", "erro");
+    }
+  };
+  const avisos = conflitos.length > 0 && (
+    <ul className="cp-rasc-lista" aria-label="Assinaturas para refazer" data-testid="campo-assinaturas-refazer">
+      {conflitos.map((r) => (
+        <li key={r.id} className="cp-rasc-it">
+          <div className="cp-rasc-corpo estatico">
+            <span className="cp-rasc-t"><b>Orçamento nº {r.numero ?? ""}</b><span className="cp-rasc-selo aviso">Assinar de novo</span></span>
+            <small>{r.cliente?.nome}</small>
+            <small className="aviso">O orçamento mudou depois que o cliente assinou, então a assinatura não foi gravada. Mostre o orçamento de agora e colha outra.</small>
+          </div>
+          <button type="button" className="btn primary cp-rasc-env" onClick={() => void abrirRefazer(r)} data-testid="campo-assinar-de-novo">Assinar</button>
+        </li>
+      ))}
+    </ul>
+  );
+  if (carregando) return <div className="cp-centro"><Spinner /></div>;
+  if (!lista.length && !conflitos.length) return <Empty icon={<ClipboardText className="ic" />} title="Nenhum pedido no sistema" text={erro ? "Não foi possível consultar o sistema agora." : "Os orçamentos que você enviar aparecem aqui."} />;
+  return (
+    <>
+      {avisos}
+      <ul className="cp-rasc-lista" aria-label="Pedidos no sistema">
+        {lista.map((p) => (
+          <li key={p.id} className="cp-rasc-it" data-testid="campo-no-sistema">
+            <div className="cp-rasc-corpo estatico">
+              <span className="cp-rasc-t">
+                <b>Orçamento nº {p.numero}</b>
+                {p.situacao && <span className="cp-rasc-selo neutro">{p.situacao}</span>}
+              </span>
+              <small>{p.cliente}</small>
+              <small><span className="num">{brl(p.total)}</span> · {dataBRd(p.data)}</small>
+            </div>
+            <button type="button" className="btn cp-rasc-env" aria-label={`Mandar cópia do orçamento ${p.numero} ao cliente`} onClick={() => void copiaAoCliente(p.id).then((aviso) => aviso && toast(aviso, "erro")).catch((e) => toast(msgFixa(e, "Não foi possível abrir o orçamento."), "erro"))} data-testid="campo-copia-cliente">
+              <ShareNetwork className="ic" />Cópia
+            </button>
+          </li>
+        ))}
+      </ul>
+      <AssinaturaSheet aberto={!!refazer} onFechar={() => setRefazer(null)} cliente={refazer?.r.cliente?.nome ?? ""} total={refazer?.total ?? 0} hash={refazer ? hashDocumento(refazer.r) : ""} onConfirmar={gravarDeNovo} />
+    </>
+  );
+}
+
+/** O rascunho aberto: os passos, os itens, o que o sistema recusou e as ações. */
+function FolhaRascunho({ r, online, onFechar, onEnviar, onContinuar, onDescartar, onPrecosNovos, onFila }: { r: RascunhoCampo | null; online: boolean; onPrecosNovos: (r: RascunhoCampo) => Promise<void>; onFila: (r: RascunhoCampo) => Promise<void>; onFechar: () => void; onEnviar: (r: RascunhoCampo) => Promise<void>; onContinuar: (r: RascunhoCampo, para: "/campo/pedido" | "/campo/revisar") => Promise<void>; onDescartar: (r: RascunhoCampo) => Promise<void> }) {
+  const [ocupado, setOcupado] = useState(false);
+  const v = r ? validade(r) : null;
+  const ok = r ? feitos(r) : [];
+  const pronto = !!r && (r.estado === "pronto" || r.estado === "precisa_revisao");
+  const e = r ? rotuloEstado(r) : null;
+  return (
+    <Sheet open={!!r} onClose={onFechar} title={r?.cliente?.nome ?? "Rascunho"}>
+      {r && e && v && (
+        <div className="cp-rasc-fl" data-testid="campo-rascunho-folha">
+          <p className="cp-rasc-fl-top">
+            <span className={`cp-rasc-selo ${e.tom}`}>{e.texto}</span>
+            <b className="num">{brl(totalDe(r))}</b>
+          </p>
+          <ol className="cp-rasc-passos" aria-label="Passos do pedido">
+            {PASSOS.slice(0, 3).map((p, i) => (
+              <li key={p.chave} className={ok[i] ? "feito" : ""}>
+                <span>{p.nome}</span>
+                <b>{ok[i] ? (p.chave === "cliente" ? r.cliente?.nome : p.chave === "produtos" ? nItens(r.linhas.length) : r.pagamento ? pagamentoResumo(r.pagamento) : "") : "falta"}</b>
+              </li>
+            ))}
+            <li className={assinaturaValida(r) ? "feito" : assinaturaAlterada(r) ? "" : "adiado"}>
+              <span>Assinatura</span>
+              <b>{assinaturaValida(r) ? (r.assinatura?.lat != null ? "assinado · localização gravada" : "assinado · sem localização") : assinaturaAlterada(r) ? "documento alterado, assinar de novo" : "sem assinatura"}</b>
+            </li>
+          </ol>
+          <ul className="cp-rasc-itens" aria-label="Itens do rascunho">
+            {r.linhas.map((l) => (
+              <li key={l.item_id + l.variacao}>
+                <span className="cp-q">{parseNum(l.quantidade) || 0}×</span>
+                <span className="cp-rasc-nm">{l.variacao ? `${l.nome} ${l.variacao}` : l.nome}</span>
+              </li>
+            ))}
+          </ul>
+          {r.erros?.length ? (
+            <section className="cp-pts" aria-label="Pontos para conferir" data-testid="campo-rascunho-erros">
+              <h2><Warning className="ic" />{r.erros.length === 1 ? "1 ponto" : `${r.erros.length} pontos`} para conferir</h2>
+              <ul>{r.erros.map((t, i) => <li key={i}>{t}</li>)}</ul>
+            </section>
+          ) : null}
+          {r.aviso && <p className="cp-nota" data-testid="campo-rascunho-aviso">{r.aviso}</p>}
+          <p className="cp-nota">{r.estado === "na_fila" ? "Na fila: sobe sozinho, em ordem, quando o sinal voltar." : v.assinado ? "Assinado: não some sozinho." : `Some em ${textoDias(v.dias ?? 0)} se ninguém mexer nele.`}</p>
+          {!online && <p className="cp-nota" data-testid="campo-folha-offline">Sem sinal: enviar fica para quando a conexão voltar; ou coloque o pedido na fila, que ele sobe sozinho.</p>}
+          <div className="cp-rasc-ac">
+            {r.mudancas?.length ? (
+              <button type="button" className="btn primary" disabled={ocupado} onClick={async () => { setOcupado(true); try { await onPrecosNovos(r); } finally { setOcupado(false); } }} data-testid="campo-folha-precos-novos">
+                Usar os preços novos
+              </button>
+            ) : null}
+            {pronto && (
+              <button
+                type="button"
+                className="btn primary"
+                disabled={!online || ocupado}
+                onClick={async () => {
+                  setOcupado(true);
+                  try {
+                    await onEnviar(r);
+                  } finally {
+                    setOcupado(false);
+                  }
+                }}
+                data-testid="campo-folha-enviar"
+              >
+                <PaperPlaneTilt className="ic" />{r.estado === "precisa_revisao" ? "Tentar enviar de novo" : "Enviar ao sistema"}
+              </button>
+            )}
+            {!online && r.estado === "pronto" && (
+              <button type="button" className="btn primary" disabled={ocupado} onClick={async () => { setOcupado(true); try { await onFila(r); } finally { setOcupado(false); } }} data-testid="campo-folha-fila">
+                <ClockCountdown className="ic" />Colocar na fila
+              </button>
+            )}
+            {r.estado !== "enviando" && (
+              <button type="button" className="btn" onClick={() => void onContinuar(r, (pronto && r.estado === "pronto") || r.estado === "na_fila" ? "/campo/revisar" : "/campo/pedido")} data-testid="campo-folha-continuar">
+                {r.estado === "precisa_revisao" ? "Corrigir o pedido" : r.estado === "na_fila" ? "Tirar da fila e corrigir" : "Continuar o pedido"}
+              </button>
+            )}
+            {r.estado !== "enviando" && (
+              <button type="button" className="btn ghost danger" onClick={() => void onDescartar(r)} data-testid="campo-folha-descartar">Descartar</button>
+            )}
+          </div>
+        </div>
+      )}
+    </Sheet>
+  );
+}
