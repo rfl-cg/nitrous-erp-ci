@@ -1,0 +1,150 @@
+{
+  "uf": "BA",
+  "descricao": "Adicional de 2 pontos percentuais de ICMS destinado ao Fundo Estadual de Combate e Erradicação da Pobreza (FECEP/FCP) na Bahia.",
+  "base_legal": "Lei 7.014/96, art. 16-A, em vigor: o caput (redação da Lei 13.461/2015, efeitos desde 10/03/2016, conforme o Despacho CONFAZ 39/2016) soma dois pontos percentuais às alíquotas do art. 15, I, nas operações com os produtos dos incisos II, IV, V e VII do art. 16; o parágrafo único, I, estende o adicional a AEHC, cosméticos, isotônicos, energéticos, refrigerantes, cervejas e chopes (o cabeçalho «Revogado pela Lei 9.651/2005» da consolidação do Legisweb, https://www.legisweb.com.br/legislacao/?id=120361, é da redação antiga do artigo). Recolhimento: Portaria SEFAZ 133/2002, art. 1º, na redação da Portaria 160/2019: pago em separado, 2% sobre a soma das bases das saídas dos produtos sujeitos, DAE código 2036, E116 COD_OR 006 (https://www.normasbrasil.com.br/norma/portaria-160-2019-ba_383828.html). A lei descreve produtos, não NCM: os NCM abaixo são prefixos do SH escolhidos por grupo, com a fonte de cada um. Produto fora da lista ou com NCM ambíguo usa o FCP do grupo de tributação, que sempre vence esta tabela.",
+  "aliquota": "2.00",
+  "vigencia_desde": "2005-10-01",
+  "grupos": [
+    {
+      "codigo": "tabaco",
+      "nome": "Cigarros, cigarrilhas, charutos e fumos industrializados",
+      "base_legal": "Lei 7.014/96, art. 16, VII (28%) e art. 16-A",
+      "ncm": [
+        "2402",
+        "2403"
+      ],
+      "fonte_ncm": "Capítulo 24 do SH: 2402 charutos, cigarrilhas e cigarros; 2403 outros produtos de tabaco manufaturados (fumos industrializados)."
+    },
+    {
+      "codigo": "bebidas_alcoolicas",
+      "nome": "Bebidas alcoólicas, inclusive cerveja e chope",
+      "base_legal": "Lei 7.014/96, art. 16, II, «b» e art. 16-A, parágrafo único, I",
+      "ncm": [
+        "2203",
+        "2204",
+        "2205",
+        "2206",
+        "2208"
+      ],
+      "fonte_ncm": "Capítulo 22 do SH: 2203 cerveja de malte, 2204 vinhos, 2205 vermutes, 2206 outras bebidas fermentadas, 2208 destilados e licores. Fora: 2207 (álcool etílico) e 2202 (sem álcool)."
+    },
+    {
+      "codigo": "cerveja_sem_alcool",
+      "nome": "Cerveja e chope sem álcool",
+      "base_legal": "Lei 7.014/96, art. 16-A, parágrafo único, I",
+      "ncm": [
+        "22029100"
+      ],
+      "fonte_ncm": "SH 2202.91.00: cerveja sem álcool."
+    },
+    {
+      "codigo": "refrigerantes",
+      "nome": "Refrigerantes",
+      "base_legal": "Lei 7.014/96, art. 16-A, parágrafo único, I",
+      "ncm": [
+        "22021000"
+      ],
+      "fonte_ncm": "SH 2202.10.00: águas, incluídas as minerais e gaseificadas, adicionadas de açúcar ou outros edulcorantes ou aromatizadas (inclui o refrigerante)."
+    },
+    {
+      "codigo": "energeticos_isotonicos",
+      "nome": "Energéticos e isotônicos",
+      "base_legal": "Lei 7.014/96, art. 16-A, parágrafo único, I",
+      "ncm": [
+        "21069010",
+        "22029900"
+      ],
+      "descricao_contem": [
+        "energetico",
+        "energético",
+        "isotonico",
+        "isotônico"
+      ],
+      "fonte_ncm": "SH 2106.90.10 (preparações compostas para elaboração de bebidas) e 2202.99.00 (outras bebidas não alcoólicas): os dois cobrem produtos que não são energético nem isotônico, por isso só valem quando a descrição do item diz energético ou isotônico."
+    },
+    {
+      "codigo": "cosmeticos",
+      "nome": "Cosméticos",
+      "base_legal": "Lei 7.014/96, art. 16-A, parágrafo único, I",
+      "ncm": [
+        "33041",
+        "3304201",
+        "3304209",
+        "33043",
+        "330491",
+        "3304991",
+        "3304999",
+        "33052",
+        "33053",
+        "33059",
+        "33073",
+        "33079"
+      ],
+      "fonte_ncm": "Lista de NCM da tabela de alíquotas da SEFAZ-BA reproduzida por TaxGroup (https://www.taxgroup.com.br/intelligence/icms-ba-tabela-atualizada/) e Simtax (https://simtax.com.br/tabela-de-icms-bahia-2026-aliquotas-e-regras/); a IN SAT 5/2016 (segundo o Mix Fiscal) define os cosméticos, e xampus e condicionadores ficam fora. Os NCM 2847 e 4818.2 dessas tabelas não são cosméticos e foram retirados."
+    },
+    {
+      "codigo": "perfumes",
+      "nome": "Perfumes (extratos) e águas-de-colônia",
+      "base_legal": "Lei 7.014/96, art. 16, II, «h» e art. 16-A",
+      "ncm": [
+        "33030010",
+        "33030020"
+      ],
+      "fonte_ncm": "SH 3303.00.10 (perfumes) e 3303.00.20 (águas-de-colônia); a lei exclui a lavanda."
+    },
+    {
+      "codigo": "joias",
+      "nome": "Joias (não incluída a bijuteria)",
+      "base_legal": "Lei 7.014/96, art. 16, II, «g» e art. 16-A",
+      "ncm": [
+        "7113",
+        "7116"
+      ],
+      "fonte_ncm": "SH 7113 (artefatos de joalheria de metais preciosos) e 7116 (obras de pérolas, pedras preciosas ou semipreciosas); bijuteria (7117) fica fora."
+    },
+    {
+      "codigo": "armas_municoes",
+      "nome": "Armas e munições (exceto as destinadas às Polícias e às Forças Armadas)",
+      "base_legal": "Lei 7.014/96, art. 16, IV (38%) e art. 16-A",
+      "ncm": [
+        "9301",
+        "9302",
+        "9303",
+        "9304",
+        "93062",
+        "93063"
+      ],
+      "fonte_ncm": "SH 9301 a 9304 (armas) e 9306.2 e 9306.3 (cartuchos e outras munições). Fora: 9305 (partes), 9306.1 e 9306.9 (bombas, granadas) e 9307.",
+      "obs": "Para venda às Polícias ou às Forças Armadas, informe FCP 0 no grupo de tributação."
+    },
+    {
+      "codigo": "polvoras_fogos",
+      "nome": "Pólvoras propulsivas, estopins, fogos de artifício e artefatos semelhantes",
+      "base_legal": "Lei 7.014/96, art. 16, II, «j» e art. 16-A",
+      "ncm": [
+        "3601",
+        "3603",
+        "3604"
+      ],
+      "fonte_ncm": "SH 3601 (pólvoras propulsivas), 3603 (estopins, cordéis detonantes, escorvas) e 3604 (fogos de artifício e artefatos semelhantes). Fora: 3602 (explosivos preparados), 3605 e 3606."
+    },
+    {
+      "codigo": "ultraleves",
+      "nome": "Ultraleves, asas-delta, balões e dirigíveis",
+      "base_legal": "Lei 7.014/96, art. 16, II, «c» e art. 16-A",
+      "ncm": [
+        "8801"
+      ],
+      "fonte_ncm": "SH 8801 (balões, dirigíveis e outros veículos aéreos não concebidos para propulsão com motor, incluídas as asas-delta). Partes e peças (8803) ficam fora por serem comuns a aeronaves em geral."
+    },
+    {
+      "codigo": "embarcacoes_recreio",
+      "nome": "Embarcações de esporte e recreio e jet-esquis",
+      "base_legal": "Lei 7.014/96, art. 16, II, «d» e art. 16-A",
+      "ncm": [
+        "8903"
+      ],
+      "fonte_ncm": "SH 8903 (iates e outros barcos de recreio ou de esporte, incluídos os jet-esquis). Esquis aquáticos (9506.29) ficam fora: o NCM é genérico (inclui pranchas e outros artigos náuticos)."
+    }
+  ]
+}
