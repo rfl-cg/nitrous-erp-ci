@@ -1,0 +1,89 @@
+{
+  "_regra": "Teto de gzip (KB) por chunk de rota, por grupo. Só pode DESCER. Grupo: primeiro `conteudo` (cadeia no texto do chunk), depois `caminhos` (regex que casa inteira com o módulo de entrada do chunk, ex. `src/pages/fiscal/Auxiliares\\\\.tsx`; o mapa vem do build, veja QUAL-22 no check-bundle); o resto é `comum`. Chunk acima do teto entra em `excecoes` (nome ou arquivo) com o número de hoje e o motivo. Teto = maior chunk do grupo em 03/12/2026 + 10%.",
+  "grupos": {
+    "mapa-lib": {
+      "teto_kb": 297,
+      "conteudo": [
+        "maplibregl"
+      ],
+      "_nota": "Chunk que contém a biblioteca MapLibre (cadeia `maplibregl`, presente no código minificado). ~270 KB informados + 10%. Hoje nenhum chunk casa; CONFIRMAR com um build real quando o mapa-01 entrar e baixar o teto para a medição + 10%."
+    },
+    "mapa": {
+      "teto_kb": 9.0,
+      "_nota": "Telas de mapa sem a biblioteca: maior hoje 8,0 KB (RotasVisita) + 10%. A tela `campo/Rota` (9,8 KB) saiu daqui para o grupo `campo` (QUAL-22).",
+      "caminhos": [
+        "src/ui/Mapa\\.tsx",
+        "src/pages/vendas/RotasVisita\\.tsx",
+        "src/pages/campo/rota-local\\.ts"
+      ]
+    },
+    "assistente": {
+      "teto_kb": 13.8,
+      "caminhos": [
+        "src/ui/Assistente\\.tsx",
+        "src/assistente-ia/PainelIA\\.tsx",
+        "src/assistente-ia/conversa/ligacao/ModoLigacao\\.tsx"
+      ]
+    },
+    "grafico": {
+      "teto_kb": 31.2,
+      "caminhos": [
+        "src/painel/Painel\\.tsx",
+        "src/pages/relatorios/(?:Relatorio|ROI)\\.tsx",
+        "src/pages/financeiro/(?:FluxoCaixa|Dre)\\.tsx",
+        "src/pages/marketing/CampanhasROI\\.tsx",
+        "src/pages/precos/RankingItem\\.tsx"
+      ]
+    },
+    "formularios": {
+      "teto_kb": 25.3,
+      "_nota": "Lote 35 (UX-24/UX-25): telas de formulário grandes (Auxiliares de itens e de estoque, Compras, ItemForm; ROB-60: Form da venda, 15,1 KB): maior hoje 23,0 KB (Auxiliares) + 10%.",
+      "caminhos": [
+        "src/pages/[a-z]+/Auxiliares\\.tsx",
+        "src/pages/estoque/Compras\\.tsx",
+        "src/pages/vendas/(?:Form|CrmCampo)\\.tsx",
+        "src/pages/itens/ItemForm\\.tsx"
+      ]
+    },
+    "campo": {
+      "teto_kb": 10.8,
+      "caminhos": [
+        "src/pages/campo/Rota\\.tsx"
+      ],
+      "_nota": "Modo vendedor: a tela da rota (Rota.tsx, 9,8 KB em 20/12/2026) cresceu além do teto de 9 KB do grupo mapa, que ela só partilhava pelo nome (QUAL-22)."
+    },
+    "configurar": {
+      "teto_kb": 16.9,
+      "caminhos": [
+        "src/pages/configurar/Configurar\\.tsx"
+      ],
+      "_nota": "«Configurar o Nitrous», que caía em comum sem grupo: 15,3 KB em 23/12/2026 + 10%."
+    },
+    "configuracoes": {
+      "teto_kb": 17.3,
+      "caminhos": [
+        "src/pages/Configuracoes\\.tsx"
+      ],
+      "_nota": "Tela de Configurações da empresa (15,7 KB em 20/12/2026), que caía em comum sem grupo."
+    },
+    "telas-grandes": {
+      "teto_kb": 16.4,
+      "caminhos": [
+        "src/pages/vendas/(?:Lista|Ver)\\.tsx",
+        "src/shell/Shell\\.tsx",
+        "src/pages/campo/detector-wasm\\.ts",
+        "src/pages/fiscal/Notas\\.tsx"
+      ],
+      "_nota": "Os 5 maiores chunks que ainda caíam em comum em 20/12/2026 (QUAL-22): Lista de vendas 14,9 KB, Shell 14,1, detector-wasm 14,0, Ver 13,1, Notas 12,8; teto = maior + 10%."
+    },
+    "comum": {
+      "teto_kb": 24.0
+    }
+  },
+  "excecoes": {
+    "sentry": {
+      "teto_kb": 99.2,
+      "motivo": "SDK do Sentry (90,1 KB gzip em 03/12/2026): chunk lazy de biblioteca, fora do JS inicial, mas carregado em toda sessão (depois do ocioso) quando há DSN; o total aparece no relatório."
+    }
+  }
+}
