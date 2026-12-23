@@ -1,0 +1,112 @@
+package notas
+
+import (
+	"encoding/json"
+	"strings"
+
+	"nitrous/api/internal/fiscal"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/br"
+	"nitrous/api/internal/platform/num"
+)
+
+// retencoesJSON grava NULL quando não há retenção.
+func retencoesJSON(r *fiscal.RetencoesFederaisNFe) []byte {
+	if r == nil {
+		return nil
+	}
+	b, _ := json.Marshal(r)
+	return b
+}
+
+// temExtras diz se a nota usa veículo, reboque ou alguma retenção.
+func temExtras(t *NotaTransporte, r *fiscal.RetencoesFederaisNFe) bool {
+	return t != nil && (t.Veiculo != nil || len(t.Reboques) > 0 || t.RetencaoICMS != nil) || r != nil && !r.Vazia()
+}
+
+func (t NotaTransporte) paraMotor() fiscal.Transporte {
+	return fiscal.Transporte{ModalidadeFrete: t.Modalidade, Veiculo: t.Veiculo, Reboques: t.Reboques, Retencao: t.RetencaoICMS}
+}
+
+// montarTransporteExtras arruma e confere os grupos opcionais do transporte: placa e UF em maiúsculas, decimais com ponto e o
+// ICMS retido calculado aqui (base × alíquota), nunca o que veio de fora. Devolve as retenções federais (nil = nenhuma).
+func montarTransporteExtras(f apperr.Fields, modelo, destino int, tr *NotaTransporte, entrada *fiscal.RetencoesFederaisNFe, ligado bool) *fiscal.RetencoesFederaisNFe {
+	if !temExtras(tr, entrada) {
+		tr.Veiculo, tr.Reboques, tr.RetencaoICMS = nil, nil, nil
+		return nil
+	}
+	if !ligado {
+		f.Add("transporte", msgTransporteDesligado)
+		return entrada
+	}
+	if tr.Veiculo != nil {
+		v := tr.Veiculo.Normalizar()
+		tr.Veiculo = &v
+	}
+	if len(tr.Reboques) > 0 {
+		reboques := make([]fiscal.VeiculoNFe, 0, len(tr.Reboques))
+		for _, r := range tr.Reboques {
+			reboques = append(reboques, r.Normalizar())
+		}
+		tr.Reboques = reboques
+	}
+	if tr.RetencaoICMS != nil {
+		r := *tr.RetencaoICMS
+		base := num.DecCampo(f, "transporte.retencao_icms.base", r.Base, false)
+		aliquota := num.DecCampo(f, "transporte.retencao_icms.aliquota", r.Aliquota, false).Round(4)
+		r.Servico = num.S2(num.DecCampo(f, "transporte.retencao_icms.servico", r.Servico, false))
+		r.Base, r.Aliquota = num.S2(base), aliquota.StringFixed(2)
+		if aliquota.Exponent() < -2 && !aliquota.Equal(aliquota.Round(2)) {
+			r.Aliquota = aliquota.StringFixed(4)
+		}
+		r.ICMS = num.S2(base.Round(2).Mul(aliquota).Shift(-2))
+		r.CFOP, r.CodigoMunicipio = br.Digits(r.CFOP), strings.TrimSpace(r.CodigoMunicipio)
+		tr.RetencaoICMS = &r
+	}
+	fiscal.ConferirTransporte(modelo, destino, tr.paraMotor(), func(campo, msg string) {
+		if campo != "transporte" {
+			campo = "transporte." + campo
+		}
+		f.Add(campo, msg)
+	})
+	if entrada == nil {
+		return nil
+	}
+	if modelo != NFe {
+		f.Add("retencoes_federais", "A NFC-e não aceita retenção de tributos federais.")
+		return entrada
+	}
+	ret := *entrada
+	for _, c := range []struct {
+		campo string
+		valor *string
+	}{{"pis", &ret.PIS}, {"cofins", &ret.COFINS}, {"csll", &ret.CSLL}, {"base_irrf", &ret.BaseIRRF}, {"irrf", &ret.IRRF},
+		{"base_previdencia", &ret.BasePrevidencia}, {"previdencia", &ret.Previdencia}} {
+		d := num.DecCampo(f, "retencoes_federais."+c.campo, *c.valor, false)
+		*c.valor = ""
+		if d.IsPositive() {
+			*c.valor = num.S2(d)
+		}
+	}
+	if ret.Vazia() {
+		return nil
+	}
+	return &ret
+}
+
+// semExtras tira da entrada o veículo, os reboques e as retenções (cópia: a nota de origem não muda).
+func semExtras(in *NotaInput) {
+	in.RetencoesFederais = nil
+	if in.Transporte != nil {
+		t := *in.Transporte
+		t.Veiculo, t.Reboques, t.RetencaoICMS = nil, nil, nil
+		in.Transporte = &t
+	}
+}
+
+// exigirTransporteLigado barra a emissão do rascunho que usa veículo ou retenções depois de o recurso ser desligado.
+func (p *problemas) exigirTransporteLigado(n NotaFiscal, cfg FiscalConfig) {
+	if !cfg.transporteRetencoes && temExtras(&n.Transporte, n.RetencoesFederais) {
+		p.addCampo("transporte", msgTransporteDesligado)
+	}
+}
