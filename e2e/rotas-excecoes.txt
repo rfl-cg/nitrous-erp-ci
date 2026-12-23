@@ -1,0 +1,4 @@
+# Rotas do router.tsx que nenhum spec abre por caminho, com o motivo (COV-01). Formato: rota | motivo.
+# Ao cobrir a rota, apague a linha (o script avisa quando a exceção não vale mais).
+/em-breve/$modulo | tela de módulo ainda não construído; sem função para testar
+/cadastros/transportadoras/importar | a rota não existe: o router só cria /importar para clientes e fornecedores (o leitor do mapa a expande por engano do laço com `if`)
