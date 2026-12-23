@@ -1,0 +1,1 @@
+tests/mobile-mercadopago.spec.ts tests/mobile-mercadopago-venda.spec.ts tests/boletos.spec.ts tests/pix.spec.ts tests/mobile-financeiro.spec.ts tests/mobile-boleto-email.spec.ts tests/mobile-lancamento-envios.spec.ts tests/mobile-compras-atrasadas.spec.ts tests/mobile-agenda.spec.ts tests/estoque.spec.ts tests/mobile-estoque.spec.ts
