@@ -1,0 +1,177 @@
+import type { Schemas } from "@nitrous/api-client";
+import { Info, Warning } from "@phosphor-icons/react";
+import { useState } from "react";
+import { hojeISO } from "../../lib/datas";
+import { brl } from "../../lib/format";
+import { useCan, useMe } from "../../lib/session";
+import { Sheet, useToast } from "../../ui/ui";
+import { comPromocoes, linhaDoItem, subCampo, useCarrinho } from "./carrinho";
+import { Cheio, PrecoCondicional, SeloPromo } from "./Promo";
+import { useRegrasCampo } from "./regras";
+import { ChipAlternativas } from "./ChipAlternativas";
+import { saldoVendavel } from "./alternativas-regras";
+import { ContaResumo, ContaSheet, type PerfilConta } from "./Conta";
+import { FotoProduto } from "./Foto";
+import { Stepper } from "./Stepper";
+import { n2, parseNum } from "../../lib/numeros";
+import { radiosTeclado } from "../../ui/useAbasTeclado";
+
+type Item = Schemas["CampoItem"];
+
+const ATALHOS = [5, 10, 20];
+
+/**
+ * Folha do produto: variação (obrigatória quando existe), tabela de preço, quantidade e «Somar ao pedido». Quem tem
+ * `relatorios.custos.ver` também vê a Conta da venda; os demais nem recebem o custo do servidor.
+ */
+export function FolhaProduto({ item, onClose, variacaoInicial = "", onAlternativa }: { item: Item; onClose: () => void; variacaoInicial?: string; onAlternativa?: (alternativoId: string, codigo: string) => void }) {
+  const toast = useToast();
+  const can = useCan();
+  const { data: me } = useMe();
+  const carrinho = useCarrinho();
+  const [varId, setVarId] = useState(variacaoInicial);
+  const [tabelaId, setTabelaId] = useState("");
+  const [qtd, setQtd] = useState(1);
+  const [preco, setPreco] = useState<string | null>(null); // preço negociado na Conta da venda (pt-BR)
+  const [conta, setConta] = useState(false);
+  const [perfil, setPerfil] = useState<PerfilConta>({});
+
+  const variacao = item.variacoes.find((v) => v.item_id === varId);
+  const precos = variacao?.precos.length ? variacao.precos : item.precos;
+  const tabela = precos.find((p) => p.tabela_id === tabelaId) ?? precos.find((p) => p.padrao) ?? precos[0];
+  const precoTabela = tabela?.valor ?? "0";
+  const precoUsado = preco ?? n2(precoTabela);
+  const exigeVariacao = item.possui_variacoes && !variacao;
+  const controla = item.tipo !== "servico";
+  const emLoja = Number(variacao ? variacao.estoque : item.estoque) || 0;
+  const saldo = saldoVendavel(variacao ?? item, hojeISO()); // ALT-01b: lote vencido que o produto bloqueia não se vende
+  const vencido = emLoja - saldo;
+  const alternativas = (variacao ?? item).alternativas;
+  const noPedido = carrinho.qtdDe(item.id);
+  const rotulo = (n: number) => `${n}${item.unidade ? ` ${item.unidade}` : ""}`;
+  const podeCusto = can("relatorios.custos.ver");
+  // campo-54: a linha como entraria no pedido, para mostrar o «de/por» da quantidade escolhida (preço combinado não recebe promoção)
+  const { promos } = useRegrasCampo();
+  const opcoes = { variacao, tabela_id: tabela?.tabela_id, valor_unit: preco ? n2(preco) : undefined, quantidade: qtd, negociado: preco !== null };
+  const linha = comPromocoes([linhaDoItem(item, opcoes)], promos, hojeISO())[0];
+  const cheio = (parseNum(precoUsado) || 0) * qtd;
+  const total = linha.promo ? subCampo(linha) : cheio;
+
+  const adicionar = () => {
+    const { somou, desfazer } = carrinho.adicionar(item, opcoes);
+    const aviso = controla && saldo < qtd + (somou ? noPedido : 0) ? " · sem estoque suficiente na loja" : "";
+    toast(`${somou ? `Somou ${qtd}` : "Adicionado"}: ${item.nome}${variacao ? ` ${variacao.variacao}` : ""}${aviso}`, "ok", { rotulo: "Desfazer", aoTocar: desfazer });
+    onClose();
+  };
+
+  return (
+    <>
+      <Sheet
+        open
+        onClose={onClose}
+        title={item.nome}
+        footer={
+          <div className="cp-ft">
+            <div className="cp-qk">
+              {ATALHOS.map((n) => (
+                <button key={n} type="button" className="cp-chip" onClick={() => setQtd((q) => q + n)} aria-label={`Mais ${n}`}>+{n}</button>
+              ))}
+              <span className="cp-qt">1 {item.unidade || "un"} = <b className="num">{brl(parseNum(precoUsado))}</b></span>
+            </div>
+            <div className="cp-qrow">
+              <Stepper nome={item.nome} valor={qtd} onMenos={() => setQtd((q) => Math.max(1, q - 1))} onMais={() => setQtd((q) => q + 1)} />
+              <button type="button" className="btn primary cp-cta" disabled={exigeVariacao || !tabela} onClick={adicionar} data-testid="campo-folha-adicionar">
+                {exigeVariacao ? (
+                  "Escolha a variação"
+                ) : (
+                  <>
+                    <span>Somar ao pedido</span>
+                    <small className="num">{linha.promo && <s>{brl(cheio)}</s>} {brl(total)} · {rotulo(qtd)}</small>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        }
+      >
+        <div className="cp-fh" data-testid="campo-folha">
+          <FotoProduto id={item.foto_id} nome={item.nome} w={320} grande />
+          <div className="cp-fh-tx">
+            <b>{item.nome}</b>
+            <small><span className="mono">{variacao?.codigo ?? item.codigo}</span>{item.grupo_nome && <> · {item.grupo_nome}</>}</small>
+            {controla && <small data-testid="campo-folha-estoque" className={saldo > 0 ? "" : "cp-semsaldo"}>{emLoja > 0 ? `${rotulo(emLoja)} em estoque${vencido > 0 ? ` · ${rotulo(vencido)} vencido` : ""}` : "Sem estoque"}</small>}
+          </div>
+        </div>
+
+        {noPedido > 0 && (
+          <div className="cp-alerta info" role="status" data-testid="campo-folha-nopedido">
+            <Info className="ic" />
+            <span>Já no pedido: <b>{rotulo(noPedido)}</b>. Ao adicionar, <b>soma na mesma linha</b>.</span>
+          </div>
+        )}
+        {controla && (saldo <= 0 || (saldo > 0 && qtd > saldo)) && !exigeVariacao && (
+          <div className="cp-alerta wait" role="alert" data-testid="campo-folha-sem-estoque">
+            <Warning className="ic" />
+            <span>{saldo <= 0 ? (vencido > 0 ? "O estoque desta loja está vencido." : "Sem estoque nesta loja.") : `Estoque de ${rotulo(saldo)}; você pediu ${rotulo(qtd)}.`} {vencido > 0 && qtd > saldo ? "A regra do produto bloqueia a venda de lote vencido: a venda não fecha sem um lote válido." : "Dá para vender mesmo assim: é um aviso, o escritório confere."}</span>
+          </div>
+        )}
+
+        {controla && !exigeVariacao && qtd > saldo && onAlternativa && !!alternativas?.length && (
+          <ChipAlternativas itemId={variacao?.item_id ?? item.id} quantidade={qtd} nome={item.nome} onVer={onAlternativa} />
+        )}
+
+        {item.possui_variacoes && (
+          <>
+            <div className="cp-lab">Variação <span className="status wait">{variacao ? "escolhida" : "escolha uma"}</span></div>
+            <div className="cp-chips" role="radiogroup" aria-label="Variação" {...radiosTeclado()}>
+              {item.variacoes.map((v) => (
+                <button key={v.item_id} type="button" role="radio" aria-checked={v.item_id === varId} className={`cp-chip ${v.item_id === varId ? "on" : !varId ? "pede" : ""}`} onClick={() => setVarId(v.item_id)} data-testid="campo-variacao">
+                  {v.variacao}
+                  {controla && saldoVendavel(v, hojeISO()) <= 0 && <small> · {Number(v.estoque) > 0 ? "vencido" : "sem estoque"}</small>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className="cp-lab">Tabela de preço</div>
+        <div role="radiogroup" aria-label="Tabela de preço" {...radiosTeclado(preco !== null)} className="cp-opts">
+          {precos.map((p) => (
+            <button key={p.tabela_id} type="button" role="radio" aria-checked={p.tabela_id === tabela?.tabela_id} className={`cp-opt ${p.tabela_id === tabela?.tabela_id ? "on" : ""}`} onClick={() => (setTabelaId(p.tabela_id), setPreco(null))} data-testid="campo-tabela">
+              <span className="rd" aria-hidden="true" />
+              <span className="tx">{p.nome}{p.padrao && <small>tabela padrão</small>}</span>
+              <span className="v num">{brl(p.valor)}</span>
+            </button>
+          ))}
+          {!precos.length && <p className="cp-vazio">Este produto não tem preço nesta loja.</p>}
+        </div>
+        {linha.promo && !exigeVariacao ? (
+          <p className="cp-promo" data-testid="campo-folha-promo">
+            <SeloPromo origem={linha.promo.origem} />
+            <span><Cheio de={cheio} /><b className="num">{brl(total)}</b> em {rotulo(qtd)}</span>
+          </p>
+        ) : (
+          !preco && !!promos?.promocoes?.length && <PrecoCondicional item={item} preco={precoTabela} promos={promos} />
+        )}
+        {preco && (
+          <p className="cp-dica" data-testid="campo-preco-negociado">Preço ajustado na Conta da venda: <b className="num">{brl(parseNum(preco))}</b>{" "}
+            <button type="button" className="cp-usa" onClick={() => setPreco(null)}>voltar ao da tabela</button>
+          </p>
+        )}
+
+        {podeCusto && !exigeVariacao && me && <ContaResumo itemId={variacao?.item_id ?? item.id} preco={precoUsado} perfil={perfil} onAbrir={() => setConta(true)} />}
+      </Sheet>
+      {conta && (
+        <ContaSheet
+          itemId={variacao?.item_id ?? item.id}
+          nome={`${item.nome}${variacao ? ` · ${variacao.variacao}` : ""} · ${tabela?.nome ?? ""}`}
+          preco={precoUsado}
+          perfil={perfil}
+          onPerfil={setPerfil}
+          onUsar={(p) => setPreco(p)}
+          onClose={() => setConta(false)}
+        />
+      )}
+    </>
+  );
+}
