@@ -1,0 +1,44 @@
+// ONB-03: «Continue configurando» (docs/modulos/onboarding.md §5), o topo do mesmo quadro do checklist de implantação (YT-09): anel de
+// porcentagem, o que falta da configuração inicial (um chip por passo), «Continuar» e «Ocultar» (a mesma preferência do quadro).
+import { ArrowRight } from "@phosphor-icons/react";
+import { Link } from "@tanstack/react-router";
+import { destinoDoPasso } from "../pages/configurar/comum";
+import type { StatusOnboarding } from "../pages/configurar/useOnboarding";
+import { AnelPorcento } from "../ui/AnelPorcento";
+
+/**
+ * O que o cartão mostra, ou null quando não há o que mostrar. Quem administra a empresa vê o que falta enquanto o checklist não
+ * terminou (§8: a empresa antiga só ganha o cartão no Início) ou depois de ter passado pela configuração nova; os demais, só depois de
+ * passar por ela (convidado). Assim, quem já terminou o checklist antes não o vê voltar. «Olá» é a porta de entrada, não uma pendência.
+ */
+export function pendenciasDaConfiguracao(s: StatusOnboarding | undefined, administra: boolean, checklistCompleto: boolean) {
+  if (!s) return null;
+  const passou = !!s.convite || s.passos.some((p) => p.origem === "marcado");
+  if (!passou && (!administra || checklistCompleto)) return null;
+  const base = s.passos.filter((p) => p.contado && p.permitido && p.id !== "ola");
+  const faltam = base.filter((p) => p.estado !== "feito");
+  if (!faltam.length) return null;
+  return { faltam, porcento: Math.round(((base.length - faltam.length) * 100) / base.length) }; // guarda-arred: % inteiro do anel
+}
+
+export function ContinueConfigurando({ faltam, porcento, onOcultar }: NonNullable<ReturnType<typeof pendenciasDaConfiguracao>> & { onOcultar: () => void }) {
+  return (
+    <div className="pn-cc" data-testid="pn-continuar">
+      <AnelPorcento pct={porcento} className="pn-cc-anel" testid="pn-cc-pct" />
+      <div className="pn-cc-tx">
+        <h3 id="pn-cc-t">Continue configurando</h3>
+        <p>{faltam.length === 1 ? "Falta 1 passo" : `Faltam ${faltam.length} passos`} para o Nitrous ficar completo.</p>
+        <ul className="pn-cc-pend" aria-label="O que falta configurar">
+          {faltam.map((p) => {
+            const d = destinoDoPasso(p.id);
+            return <li key={p.id}><Link to={d.to as never} search={d.search as never} data-pendencia={p.id}>{p.titulo}</Link></li>;
+          })}
+        </ul>
+      </div>
+      <div className="pn-cc-acts">
+        <Link to="/configurar" search={{ passo: "retomar" } as never} className="btn primary" data-testid="pn-cc-continuar">Continuar<ArrowRight className="ic" weight="bold" /></Link>
+        <button type="button" className="btn ghost" onClick={onOcultar} data-testid="pn-cc-ocultar">Ocultar</button>
+      </div>
+    </div>
+  );
+}
