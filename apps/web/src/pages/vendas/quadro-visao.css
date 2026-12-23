@@ -1,0 +1,5 @@
+/* YT-06: alternador Lista | Quadro (fica fora do CSS do quadro, que só carrega com ele) */
+.seg.visao button { display: inline-flex; align-items: center; gap: 6px; }
+.toolbar .visao { margin-left: auto; }
+html[data-ui="tablet"] .seg.visao button, html[data-ui="celular"] .seg.visao button { min-width: 44px; min-height: 40px; justify-content: center; }
+html[data-ui="celular"] .seg.visao .lb2 { display: none; }
