@@ -1,0 +1,1 @@
+tests/mobile-campo-assinatura.spec.ts tests/mobile-campo-offline-venda.spec.ts tests/mobile-campo-rota.spec.ts tests/mobile-campo-reenvio.spec.ts tests/mobile-campo-promocao.spec.ts tests/mobile-campo-rascunhos.spec.ts tests/mobile-estoque-54.spec.ts tests/mobile-campo-entregas.spec.ts
