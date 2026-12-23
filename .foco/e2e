@@ -1,0 +1,1 @@
+tests/fiscal-emissao.spec.ts tests/fiscal.spec.ts tests/mobile-fiscal.spec.ts tests/mobile-danfe-pdf.spec.ts tests/mobile-fiscal-nota55.spec.ts
