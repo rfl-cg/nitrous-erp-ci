@@ -1,0 +1,75 @@
+import { expect, test } from "@playwright/test";
+import { hoje } from "./datas";
+import { empresaPorApi } from "./helpers/api-empresa";
+import { entrar } from "./helpers/empresa";
+import { semRolagemLateral } from "./helpers/layout";
+import { fazerDepois } from "./helpers/primeiro-acesso";
+import { TEMPO } from "./helpers/tempos";
+
+// financeiro-55: filtro da lista de vendas por campo personalizado de escolha, plano de contas na parcela da venda e rateio e
+// competência na conta fixa. Roda no computador e em todos os perfis de toque (mobile-*.spec.ts).
+
+const run = Date.now().toString(36);
+
+test("vendas: o campo de escolha filtra exato e a parcela ganha o plano de contas; conta fixa rateada", async ({ page, request }, info) => {
+  test.setTimeout(TEMPO.fluxoMuitoLongo);
+  const sufixo = `${run}.${info.project.name}`;
+  const { email, get, post } = await empresaPorApi(request, { prefixo: "financeiro55", empresa: `Fin55 ${sufixo}`, nome: "Dono Fin" }, info);
+  const loja = (await get("/lojas"))[0].id as string;
+  const campo = (await post("/campos-extras", { entidade: "venda", nome: "Tamanho", tipo: "lista", opcoes: ["P", "PP"] })).id as string;
+  const produto = (await post("/produtos", { nome: `Camisa ${run}`, custo: "10,00", lojas: [{ loja_id: loja, atual: "20" }] })).id as string;
+  const vendas: Record<string, string> = {};
+  for (const [tamanho, nome] of [["P", "Mercado Pequeno"], ["PP", "Mercado Miudo"]] as const) {
+    const cliente = (await post("/clientes", { tipo_pessoa: "PJ", nome, razao_social: `${nome} Ltda` })).id as string;
+    vendas[tamanho] = (await post("/vendas", {
+      cliente_id: cliente,
+      data: hoje(), // data-real: a lista abre no mês corrente
+      itens: [{ item_id: produto, quantidade: "1", valor_unit: "100,00" }],
+      condicao: "avista",
+      parcelas: [{ vencimento: hoje(), valor: "100,00" }], // data-real: a lista abre no mês corrente
+      campos_extras: { [campo]: tamanho },
+    })).id as string;
+  }
+
+  await entrar(page, email, { aguardarSaida: true });
+  await fazerDepois(page);
+
+  // ---- Lista de vendas: escolher «P» não traz «PP» ----
+  await page.goto("/vendas");
+  const linhas = page.getByTestId("linha-venda");
+  await expect(linhas).toHaveCount(2);
+  await page.getByRole("button", { name: /Busca avançada/ }).click();
+  await page.getByRole("combobox", { name: "Campo extra" }).selectOption({ label: "Tamanho" });
+  await page.getByTestId("filtro-valor").selectOption("P");
+  await expect(linhas).toHaveCount(1);
+  await expect(linhas).toContainText("Mercado Pequeno");
+  await semRolagemLateral(page, { repetir: true });
+
+  // ---- Plano de contas na parcela ----
+  await page.goto(`/vendas/${vendas.P}/editar`);
+  const plano = page.getByTestId("plano-parcela");
+  await expect(plano).toBeVisible();
+  await plano.selectOption({ index: 1 });
+  const conta = await plano.locator("option:checked").innerText();
+  await page.getByTestId("salvar-pedido").click();
+  await expect(page).toHaveURL(new RegExp(`/vendas/${vendas.P}$`));
+  await expect(page.getByText(`Plano de contas: ${conta.replace(/^\S+ - /, "")}`)).toBeVisible();
+
+  // ---- Conta fixa rateada entre dois planos ----
+  await page.goto("/financeiro/contas-fixas");
+  await page.getByTestId("nova-fixa").click();
+  await page.getByTestId("fixa-descricao").fill("Aluguel rateado");
+  await page.getByTestId("fixa-valor").fill("1.000,00");
+  await page.getByTestId("fixa-plano").selectOption({ index: 1 });
+  await page.getByTestId("fixa-ratear").click();
+  const linhasRateio = page.getByRole("table", { name: "Linhas do rateio" });
+  await linhasRateio.getByLabel("Porcentagem da linha 1").fill("60");
+  await page.getByRole("button", { name: "Adicionar plano de contas" }).click();
+  await linhasRateio.getByLabel("Plano de contas da linha 2").selectOption({ index: 2 });
+  await page.getByTestId("aplicar-rateio").click();
+  await expect(page.getByRole("table", { name: "Rateio da conta fixa" })).toContainText("R$ 400,00");
+  await semRolagemLateral(page, { repetir: true });
+  await page.getByTestId("salvar-fixa").click();
+  await expect(page.getByText("Conta fixa salva")).toBeVisible();
+  await expect(page.getByTestId("fixa-rateada")).toContainText("rateada em 2 linhas");
+});
