@@ -1,0 +1,48 @@
+package aprovacao
+
+import (
+	"context"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/httpapi"
+)
+
+// registrarCredito expõe o crédito pré-autorizado (PERM-16b). Conceder, revogar e ligar são só de pessoa logada (o service confere).
+func (s *Service) registrarCredito(api huma.API) {
+	tag := []string{"Aprovações"}
+	ver := acesso.Declarar(nil, permVerCredito)
+	huma.Register(api, huma.Operation{OperationID: "obter-config-credito-preautorizado", Method: "GET", Path: "/creditos-preautorizados/config",
+		Summary: "O crédito pré-autorizado está ligado?", Tags: tag, Security: httpapi.Bearer, Metadata: ver},
+		func(ctx context.Context, _ *httpapi.Empty) (*struct{ Body CreditoConfig }, error) {
+			out, err := s.ConfigCredito(ctx)
+			return &struct{ Body CreditoConfig }{out}, httpapi.Err(ctx, err)
+		})
+	huma.Register(api, huma.Operation{OperationID: "definir-config-credito-preautorizado", Method: "PUT", Path: "/creditos-preautorizados/config",
+		Summary: "Ligar ou desligar o crédito pré-autorizado", Description: "Nasce desligado. Só uma pessoa logada que administra o acesso liga. Desligado, nada muda nas vendas.",
+		Tags: tag, Security: httpapi.Bearer, Metadata: acesso.Declarar(nil, "config.grupos")},
+		func(ctx context.Context, in *struct{ Body CreditoInterruptor }) (*struct{ Body CreditoConfig }, error) {
+			out, err := s.DefinirCredito(ctx, in.Body)
+			return &struct{ Body CreditoConfig }{out}, httpapi.Err(ctx, err)
+		})
+	huma.Register(api, huma.Operation{OperationID: "listar-creditos-preautorizados", Method: "GET", Path: "/creditos-preautorizados",
+		Summary: "Créditos pré-autorizados concedidos aos vendedores", Tags: tag, Security: httpapi.Bearer, Metadata: ver},
+		func(ctx context.Context, in *CreditoFiltro) (*struct{ Body CreditoPagina }, error) {
+			out, err := s.Creditos(ctx, *in)
+			return &struct{ Body CreditoPagina }{out}, httpapi.Err(ctx, err)
+		})
+	huma.Register(api, huma.Operation{OperationID: "conceder-credito-preautorizado", Method: "POST", Path: "/creditos-preautorizados",
+		Summary: "Conceder a um vendedor um desconto extra acima do limite até uma data", Tags: tag, Security: httpapi.Bearer, DefaultStatus: 201, Metadata: acesso.Declarar(nil, PermAprovar),
+		Description: "Só uma pessoa logada que aprova concede, nunca a si mesma e nunca além do que ela mesma aprova. Opcionalmente para um cliente ou uma loja."},
+		func(ctx context.Context, in *struct{ Body CreditoEntrada }) (*struct{ Body CreditoConcedido }, error) {
+			out, err := s.ConcederCredito(ctx, in.Body)
+			return &struct{ Body CreditoConcedido }{out}, httpapi.Err(ctx, err)
+		})
+	huma.Register(api, huma.Operation{OperationID: "revogar-credito-preautorizado", Method: "POST", Path: "/creditos-preautorizados/{id}/revogar",
+		Summary: "Revogar um crédito pré-autorizado na hora", Tags: tag, Security: httpapi.Bearer, Metadata: acesso.Declarar(nil, permCredito)},
+		func(ctx context.Context, in *idPath) (*struct{ Body CreditoConcedido }, error) {
+			out, err := s.RevogarCredito(ctx, in.ID)
+			return &struct{ Body CreditoConcedido }{out}, httpapi.Err(ctx, err)
+		})
+}
