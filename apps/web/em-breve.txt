@@ -1,0 +1,21 @@
+# Lista de «em breve» permitidos (guarda QUAL-01: scripts/em-breve.mjs).
+# Formato: arquivo (relativo a apps/web/src) | trecho da linha (sem diferenciar maiúsculas e acentos) | item do BACKLOG, CHECKLIST ou FILA-PRONTA que remove.
+# Uma linha vale para todos os usos que casam com o trecho (a guarda não conta usos): por isso o trecho tem de ser específico, nunca um pedaço genérico que case com usos de outro assunto.
+# Texto novo de «em breve» ou onClick vazio só entra com um item que o resolva. Quando o item for entregue, apague a linha (o script avisa).
+shell/Dock.tsx | badge-soon">em breve | STATUS §3 (flag emBreve de modules.ts: cada módulo sai com a sua etapa do ROADMAP)
+shell/Gaveta.tsx | badge-soon">em breve | STATUS §3 (flag emBreve de modules.ts: cada módulo sai com a sua etapa do ROADMAP)
+pages/Inicio.tsx | "em breve"} | ROADMAP (módulo sem tela ainda; sai com a etapa de cada módulo)
+pages/CanaisMensagem.tsx | canal-emb | V-04 (provedor de WhatsApp e SMS, escolha do Rafael; STATUS §3)
+pages/integracoes/Integracoes.tsx | ["em_breve", "Em breve"] | CON-01 a CON-11 (cada conector tira o seu cartão de «Em breve»)
+pages/integracoes/Integracoes.tsx | grupo("Em breve" | CON-01 a CON-11 (cada conector tira o seu cartão de «Em breve»)
+pages/integracoes/Integracoes.tsx | chega em breve | CON-01 a CON-11 (cada conector tira o seu cartão de «Em breve»)
+pages/canais/Contas.tsx | " · em breve" | CON-04 e CON-05 (conectores de loja virtual e marketplaces; CV-12)
+pages/canais/Contas.tsx | Ainda não conectada | CON-04 e CON-05 (conectores de loja virtual e marketplaces; CV-12)
+pages/fiscal/Auxiliares.tsx | Certificado A3 | X-08 (hoje só A1; A3 sem item próprio, STATUS §3)
+pages/fiscal/Auxiliares.tsx | Vence em breve | n/a (aviso de vencimento do certificado, não é função pendente)
+assistente-ia/conversa/ligacao/ModoLigacao.tsx | Vozes naturais | STATUS §3 (vozes naturais do Modo ligação, sem item próprio)
+pages/NotificacoesPreferencias.tsx | onChange={() => undefined} | n/a (interruptor fixo «sempre ligado» do sino, não é função pendente)
+pages/fiscal/NotaForm.tsx | onChange={() => {}} | X-06 (contingência: hoje só «Emissão normal», seletor de uma opção)
+pages/PublicoLead.tsx | Em breve alguém da equipe | n/a (promessa de retorno ao lead, não é função pendente)
+pages/marketing/FidelidadeExtrato.tsx | Nada vence em breve | n/a (estado vazio do extrato de fidelidade, não é função pendente)
+pages/relatorios/Relatorio.tsx | "Chega em breve": "s-vencer" | n/a (situação de vencimento do relatório, não é função pendente)
