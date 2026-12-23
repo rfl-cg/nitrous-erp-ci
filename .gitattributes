@@ -1,0 +1,11 @@
+# Fins de linha: LF no repositório (gofmt e a CI no Linux esperam LF)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+
+# XSD oficiais da NF-e: bytes exatos do Portal Nacional (SHA-256 em ORIGEM.md), sem normalizar fim de linha
+api/internal/fiscal/sefaz/schemas/**/*.xsd -text
+api/internal/fiscal/sefaz/schemas/CadConsultaCadastro/*.xsd -whitespace
+
+# Arquivos dourados dos layouts do Domínio e da Alterdata: CRLF e Windows-1252 fazem parte do teste
+api/internal/contabilidade/testdata/*.golden.txt -text
