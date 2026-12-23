@@ -1,0 +1,62 @@
+package notas
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/platform/audit"
+	"nitrous/api/internal/platform/perms"
+)
+
+// RecursosNFe são as chaves da empresa para recursos que mudam o XML da nota. Nascem desligadas; com elas desligadas a nota
+// sai como antes.
+type RecursosNFe struct {
+	TransporteRetencoes bool `json:"transporte_retencoes" doc:"Veículo, reboques e retenções (ICMS do transporte e tributos federais) na NF-e"`
+	RegrasNCM           bool `json:"regras_ncm" doc:"Aplica as «Regras por NCM» aos produtos sem regra própria nem do grupo"`
+}
+
+const msgTransporteDesligado = "Veículo, reboques e retenções da NF-e estão desligados. Quem administra a empresa liga em Fiscal › Auxiliares › Configurações."
+
+func recursosNFe(ctx context.Context, tx pgx.Tx) (r RecursosNFe, err error) {
+	err = tx.QueryRow(ctx, `SELECT coalesce((SELECT nfe_transporte_retencoes FROM tenant_config), false),
+		coalesce((SELECT fiscal_regras_ncm FROM tenant_config), false)`).Scan(&r.TransporteRetencoes, &r.RegrasNCM)
+	return r, err
+}
+
+// RecursosNFe lê as chaves (quem vê ou monta notas precisa saber o que a tela oferece).
+func (s *Service) RecursosNFe(ctx context.Context) (RecursosNFe, error) {
+	var r RecursosNFe
+	if err := podeVerAux(ctx); err != nil {
+		return r, err
+	}
+	err := s.db.Tx(ctx, func(tx pgx.Tx) (e error) {
+		r, e = recursosNFe(ctx, tx)
+		return e
+	})
+	return r, err
+}
+
+// SalvarRecursosNFe liga ou desliga as chaves: só o administrador, pelo navegador (nunca o MCP ou chave de API).
+func (s *Service) SalvarRecursosNFe(ctx context.Context, in RecursosNFe) (RecursosNFe, error) {
+	p, err := perms.ExigirAdministradorNoNavegador(ctx, "Só quem administra a empresa, entrando pelo navegador, liga ou desliga esses recursos da nota.")
+	if err != nil {
+		return RecursosNFe{}, err
+	}
+	err = s.db.Tx(ctx, func(tx pgx.Tx) error {
+		antes, err := recursosNFe(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO tenant_config (tenant_id, nfe_transporte_retencoes, fiscal_regras_ncm) VALUES (app_tenant(), $1, $2)
+			ON CONFLICT (tenant_id) DO UPDATE SET nfe_transporte_retencoes = EXCLUDED.nfe_transporte_retencoes, fiscal_regras_ncm = EXCLUDED.fiscal_regras_ncm`,
+			in.TransporteRetencoes, in.RegrasNCM); err != nil {
+			return err
+		}
+		if antes == in {
+			return nil
+		}
+		return audit.Log(ctx, tx, "empresa", p.TenantID, "recursos_nfe_alterados", map[string]any{"transporte_retencoes": in.TransporteRetencoes, "regras_ncm": in.RegrasNCM})
+	})
+	return in, err
+}
