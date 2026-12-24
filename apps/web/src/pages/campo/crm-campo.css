@@ -1,0 +1,133 @@
+/*
+ * CRM de campo, fase 1 (roteiro, Cliente 360, check-out e carteira). Tudo sob `.crm-*` e `.rv-*` (a lista de visitas); só `transform` e `opacity` animam.
+ * Os tokens vêm de styles.css; nada de cor solta.
+ */
+.crm-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: var(--radius-card); font-size: 13.5px; border: 1px solid var(--border); background: var(--surface); }
+.crm-aviso .ic { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+.crm-aviso.warn { background: var(--warning-bg); border-color: var(--warning); }
+.crm-aviso.warn .ic { color: var(--warning); }
+.crm-aviso.danger { background: var(--danger-bg); border-color: var(--danger); }
+.crm-aviso.danger .ic { color: var(--danger); }
+.crm-aviso.info { background: var(--info-bg); border-color: var(--info); }
+.crm-aviso.info .ic { color: var(--info); }
+.crm-dica { font-size: 12.5px; color: var(--text-2); }
+.crm-vazio { margin: 0; font-size: 13px; color: var(--text-2); }
+.crm-obrig { font-size: 12px; color: var(--text-2); font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+/* pílulas */
+.crm-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+.crm-pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--surface-2); color: var(--text-2); }
+.crm-pill.ok { background: var(--success-bg); color: var(--success); }
+.crm-pill.w { background: var(--warning-bg); color: var(--warning); }
+.crm-pill.d { background: var(--danger-bg); color: var(--danger); }
+.crm-pills:empty { display: none; }
+
+/* a parada com alça (celular) */
+.rt-stop.com-alca { grid-template-columns: 44px 28px 1fr auto; gap: 4px 8px; padding: 10px 10px 10px 4px; }
+.rt-stop.com-alca .rt-acts { grid-column: 2 / -1; }
+.rt-stop.atrasada { border-color: var(--danger); }
+.rt-stop.atrasada .rt-nn { background: var(--danger-bg); color: var(--danger); }
+.rt-stop.arrastando { opacity: .55; }
+.rt-stop.alvo { border-style: dashed; border-color: var(--accent); }
+.rt-alca { display: grid; place-items: center; }
+.rt-iniciar { min-height: 44px; justify-content: center; }
+.rt-iniciar small { color: var(--text-2); font-size: 12px; }
+
+/* a alça e a lista ordenável (celular e computador) */
+.rv-grip { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-2); border-radius: 10px; touch-action: none; cursor: grab; }
+.rv-grip:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.rv-grip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rv-grip:disabled { opacity: .3; cursor: default; }
+.rv-grip:active:not(:disabled) { cursor: grabbing; }
+.rv-grip .ic { width: 18px; height: 18px; }
+.rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rv { display: grid; grid-template-columns: 44px 28px minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 12px 10px 4px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.rv.feito { background: var(--surface-2); }
+.rv.atrasada { border-color: var(--danger); }
+.rv.arrastando { opacity: .55; }
+.rv.alvo { border-style: dashed; border-color: var(--accent); }
+.rv .nn { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--text-2); }
+.rv.atrasada .nn { background: var(--danger-bg); color: var(--danger); }
+.rv.feito .nn { background: var(--success-bg); color: var(--success); }
+.rv .tx { min-width: 0; display: grid; gap: 2px; }
+.rv .tx b { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.rv .tx small { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.rv .hora { font-size: 12px; color: var(--text-2); text-align: right; white-space: nowrap; }
+.rv-soltar { list-style: none; padding: 10px; text-align: center; border: 1px dashed var(--accent); border-radius: var(--radius-card); color: var(--accent-text); font-size: 12.5px; }
+
+/* Cliente 360 */
+.crm-360 { display: grid; gap: 12px; }
+.crm-hero { display: flex; align-items: center; gap: 12px; }
+.crm-hero b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+.crm-hero small { display: block; color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.crm-ini { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-text); font-weight: 700; font-size: 15px; }
+.crm-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.crm-acoes .btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.crm-acoes:empty { display: none; }
+.crm-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.crm-mini { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); align-content: start; }
+.crm-mini small { font-size: 12px; color: var(--text-2); }
+.crm-mini b { font-size: 19px; letter-spacing: -.02em; }
+.crm-mini span { font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+.crm-mini.ruim { border-color: var(--danger); }
+.crm-mini.ruim b { color: var(--danger); }
+.crm-lista-v { display: grid; gap: 4px; padding: 12px; border-radius: var(--radius-card); background: var(--danger-bg); font-size: 13px; }
+.crm-lista-v b { font-size: 13.5px; }
+.crm-bloco { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.crm-bloco h3 { margin: 0; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.crm-bloco h3 small { font-weight: 400; color: var(--text-2); font-size: 12px; }
+.crm-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.crm-itens li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.crm-itens li > span { min-width: 0; display: grid; gap: 1px; }
+.crm-itens b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.crm-itens small { font-size: 12.5px; color: var(--text-2); }
+.crm-nota { display: flex; gap: 8px; margin: 0; font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.crm-nota .ic { flex: none; width: 18px; height: 18px; color: var(--text-2); margin-top: 1px; }
+
+/* check-out */
+.crm-co { display: grid; gap: 14px; }
+.crm-timer { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--surface-2); }
+.crm-timer .ic { width: 28px; height: 28px; color: var(--accent-text); }
+.crm-timer .num { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.crm-timer small { display: block; color: var(--text-2); font-size: 12.5px; }
+.crm-escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.crm-escolha button { min-height: 56px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--text); font-size: 16px; font-weight: 600; }
+.crm-escolha button[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); background: var(--surface-2); }
+.crm-pedido { min-height: 44px; justify-content: center; }
+
+/* visita ditada (CRM-G08): microfone do check-out */
+.crm-ditar { display: grid; gap: 8px; }
+.crm-mic { width: 100%; min-height: 48px; justify-content: center; gap: 10px; font-size: 16px; }
+.crm-mic .ic { width: 22px; height: 22px; }
+.crm-mic.ouvindo { border-color: var(--danger); color: var(--danger); }
+.crm-mic-ponto { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); flex: none; }
+.crm-ditar-msg { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; display: grid; gap: 6px; }
+.crm-ditar-msg p { margin: 0; }
+.crm-ditar-msg.erro { color: var(--danger); }
+.crm-ditar-msg .btn { min-height: 44px; }
+.crm-ditar-msg ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
+.crm-ditar-ouvi { color: var(--text-2); }
+.crm-ditar-ac { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .crm-mic-ponto { animation: crm-mic-pulso 1.2s var(--ease-in-out) infinite; }
+  @keyframes crm-mic-pulso { 50% { opacity: .25; } }
+}
+
+/* adicionar visita */
+.crm-add { display: grid; gap: 12px; }
+.crm-seg { display: flex; }
+.crm-seg button { flex: 1; justify-content: center; min-height: 44px; }
+.crm-cands { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.crm-cand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.crm-cand > span { min-width: 0; display: grid; gap: 2px; }
+.crm-cand b { font-size: 14px; overflow-wrap: anywhere; }
+.crm-cand small { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.crm-cand .btn { flex: none; min-height: 44px; }
+
+/* carteira */
+.crm-carteira { display: grid; gap: 10px; }
+.crm-prog { gap: 8px; }
+.crm-prog-l { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+.crm-prog-l b { font-size: 20px; letter-spacing: -.02em; }
+
+@media (prefers-reduced-motion: reduce) { .rv, .rt-stop { transition: none; } }
