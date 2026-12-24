@@ -1,0 +1,9 @@
+/* VU-15: «Faltam R$ X» (metas e «Hoje») */
+.mf-bloco { display: grid; gap: 2px; }
+.mf-bloco > span { font-size: 13.5px; color: var(--text-2); }
+.mf-bloco > span b { color: var(--text); }
+.mf-bloco .mt-total { overflow-wrap: anywhere; }
+.cp-card.mf-hoje { display: grid; gap: 8px; min-height: 64px; color: var(--text); text-decoration: none; }
+.mf-l { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.mf-l b { color: var(--text); font-size: 15px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.mf-l > span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-2); }

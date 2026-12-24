@@ -1,0 +1,40 @@
+/*
+ * Modo vendedor › Hoje (AG-11). Tudo sob `.hj-*`; reaproveita `.rt-*` (parada, progresso, aviso sem sinal) e `.crm-*` (pílulas, avisos).
+ * Só `transform` e `opacity` animam; os tokens vêm de styles.css.
+ */
+.hj-pg { gap: 12px; }
+.hj-data { display: grid; gap: 2px; min-width: 0; }
+.hj-data b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.hj-data small { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.hj-resumo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.hj-tile { display: grid; gap: 2px; padding: 12px; min-height: 64px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); align-content: center; }
+.hj-v { font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hj-v small { font-size: 13px; font-weight: 500; color: var(--text-2); }
+.hj-k { font-size: 12.5px; color: var(--text-2); }
+.hj-atraso { margin: 0; }
+.hj-sec { display: grid; gap: 8px; }
+.hj-lab { margin: 6px 4px 0; justify-content: space-between; }
+.hj-n { min-width: 24px; height: 22px; padding: 0 8px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.hj-parada { grid-template-columns: 32px minmax(0, 1fr); }
+.hj-parada .rt-acts { grid-column: 1 / -1; margin-top: 4px; }
+.hj-acts .btn { flex: 1 1 auto; justify-content: center; }
+.hj-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hj-item { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.hj-item.atrasado { border-color: var(--danger); }
+.hj-ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); }
+.hj-ic .ic { width: 16px; height: 16px; }
+.hj-item.atrasado .hj-ic { background: var(--danger-bg); color: var(--danger); }
+.hj-bt { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+@media (max-width: 380px) {
+  .hj-item { grid-template-columns: 32px minmax(0, 1fr); }
+  .hj-item .hj-bt { grid-column: 1 / -1; }
+}
+
+/* VU-31: as visitas feitas recolhidas */
+.cp-card.hj-feitas { flex-direction: row; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; cursor: pointer; }
+.hj-feitas .rt-nn { background: var(--success-bg); color: var(--success); flex: none; }
+.hj-feitas b { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-card .hj-ver { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: 600; }
+.hj-ver .ic { transition: transform var(--fast) var(--ease); }
+.hj-feitas[aria-expanded="true"] .hj-ver .ic { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .hj-ver .ic { transition: none; } }
