@@ -1,0 +1,1 @@
+tests/estoque.spec.ts tests/vendas.spec.ts tests/financeiro.spec.ts tests/itens.spec.ts tests/conciliacao.spec.ts tests/devolucoes.spec.ts tests/mobile-fumaca-cadastros-estoque-config.spec.ts tests/mobile-fumaca-vendas-financeiro-fiscal.spec.ts tests/mobile-transferencia-transito.spec.ts tests/mobile-estoque-a-caminho.spec.ts
