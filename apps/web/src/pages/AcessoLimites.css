@@ -1,0 +1,25 @@
+/* Aba «Limites» dos grupos de acesso (PERM-08). Reaproveita .alc/.tri (GrupoAlcance.css), .ap-chip e .ap-acoes (GrupoMatriz.css); só tokens, sem animação de layout. */
+.acesso-limites { display: grid; gap: 12px; }
+.acesso-limites h3, .acesso-limites p { margin: 0; }
+.lim-escolha { display: grid; grid-template-columns: auto minmax(0, 24rem); gap: 8px 16px; align-items: end; }
+.lim-bloco { display: grid; gap: 8px; margin-block: 8px; }
+.lim-chave { display: grid; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); }
+.lim-nome { min-width: 0; }
+.lim-nome small { overflow-wrap: anywhere; }
+.lim-faixa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; align-items: start; }
+.lim-papel { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.lim-legado { grid-column: 1 / -1; }
+.lim-erro { color: var(--danger); }
+.lim-ef-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--border); align-items: center; }
+@media (max-width: 700px) {
+  .lim-escolha { grid-template-columns: minmax(0, 1fr); }
+  .lim-faixa { grid-template-columns: minmax(0, 1fr); }
+  .lim-ef-linha { grid-template-columns: minmax(0, 1fr); }
+  .lim-ef-linha .ap-chips { justify-content: flex-start; }
+}
+@media (pointer: coarse) {
+  .acesso-limites .btn { min-height: 44px; }
+  .acesso-limites input, .acesso-limites select { min-height: 44px; font-size: 16px; }
+}
+.lim-conj { display: flex; flex-direction: column; gap: 6px; }
+.lim-conj label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
