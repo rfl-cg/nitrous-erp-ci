@@ -1,0 +1,228 @@
+/* Complementos do design system para o app (componentes que não existiam na prévia). */
+a { color: inherit; }
+a.btn, a.icon-btn, a.it { text-decoration: none; }
+.ic.sm { width: 12px; height: 12px; }
+.small { font-size: 12.5px; }
+.mt { margin-top: 14px; }
+.btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn.big { height: 40px; font-size: 14px; justify-content: center; }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.toast.erro { border-color: var(--danger); }
+.toast.erro .ic { color: var(--danger); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+/* submenu do dock */
+.flyout { position: fixed; z-index: 45; min-width: 220px; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--float-shadow); animation: flyIn 180ms var(--ease) both; }
+.flyout.mobile { animation-name: flyUp; }
+.flyout-h { font-size: 11.5px; color: var(--text-3); padding: 6px 10px 4px; font-weight: 500; }
+.flyout-it { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: var(--radius); text-decoration: none; color: var(--text); font-size: 13.5px; transition: background-color var(--fast); }
+.flyout-it:hover, .flyout-it:focus-visible { background: var(--hover); }
+.flyout-it.on { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+.badge-soon { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--surface-2); color: var(--text-3); font-weight: 500; margin-left: 6px; }
+@keyframes flyIn { from { opacity: 0; transform: translateX(-6px) scale(.98); } }
+@keyframes flyUp { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+
+/* auth */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); }
+.auth-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; box-shadow: var(--float-shadow); }
+.auth-logo { margin-bottom: 20px; }
+.auth-logo .logo { display: block; width: 190px; max-width: 100%; height: auto; }
+.auth-logo .logo-escuro, [data-theme="dark"] .auth-logo .logo-claro { display: none; }
+[data-theme="dark"] .auth-logo .logo-escuro { display: block; }
+.auth-card h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; letter-spacing: -.02em; }
+.auth-card > p { margin: 0 0 22px; font-size: 13.5px; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.auth-alt { margin: 18px 0 0; font-size: 13px; color: var(--text-2); text-align: center; }
+.auth-alt a { color: var(--accent-text); font-weight: 500; } /* A11Y-14: texto pequeno em laranja usa --accent-text (contraste AA) */
+/* a faixa de erro das opções de cadastro fica onde estaria o .auth-alt, com o mesmo respiro (TD-ERRO-LISTAS-c) */
+.auth-card > .auth-form + .aviso-atualizar { margin: 18px 0 0; }
+.auth-forgot { align-self: flex-end; margin-top: -6px; font-size: 13px; color: var(--accent-text); font-weight: 500; }
+.alert.ok { background: var(--success-bg); color: var(--success); }
+.alert { padding: 10px 12px; border-radius: var(--radius); background: var(--danger-bg); color: var(--danger); font-size: 13px; }
+
+/* campos */
+.f .err, small.err { font-size: 11.5px; color: var(--danger); }
+.f.has-error input, .f.has-error select, .crow input.invalid { border-color: var(--danger); }
+/* UX-22c: célula de grade (compras, cotações, estoque) e seletor da linha com erro: a mesma borda do campo; o --danger já troca no escuro */
+input.cell.invalid, select.invalid { border-color: var(--danger); }
+input.cell.invalid:focus, select.invalid:focus { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg); }
+/* Erro (RV-03): o campo balança uma vez e a mensagem desce; o foco ganha anel vermelho. */
+.f.has-error :is(input, select, textarea) { animation: campoBalanca 360ms var(--ease); }
+.f.has-error :is(input, select, textarea):focus { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg); }
+.f .err { animation: errIn 220ms var(--ease) both; }
+@keyframes campoBalanca { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes errIn { from { opacity: 0; transform: translateY(-4px); } }
+.f.s4 { grid-column: 1 / -1; }
+.f input:disabled, .f select:disabled { background: var(--surface-2); color: var(--text-3); }
+.f input[type="date"], .f input[type="time"] { font-family: var(--font); }
+.mini { padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); height: 30px; font: inherit; font-size: 12.5px; color: var(--text); }
+.chip-select { border-radius: 999px; height: 30px; }
+.photo { position: relative; overflow: hidden; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.photo span { position: relative; background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 1px 6px; border-radius: 4px; }
+.form-body.solo { max-width: 1100px; margin-top: 20px; }
+.savebar.solo { margin-left: 0; max-width: 1100px; }
+.view-form .savebar { margin-left: 208px; }
+
+/* tabela */
+/* A11Y-20: o título ordenável é um <button> que herda a aparência do <th> e ocupa a célula inteira (alvo de toque como o th clicável de antes). */
+th.th-ord { padding: 0; cursor: pointer; user-select: none; }
+th.th-ord:hover { color: var(--text); }
+.th-ordenar { all: inherit; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; height: 100%; min-height: 38px; padding: 0 var(--pad); border: 0; background: transparent; cursor: pointer; }
+th.r .th-ordenar { justify-content: flex-end; }
+.th-ordenar:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .th-ordenar { min-height: 44px; }
+.skeleton-row td { height: var(--row); }
+.skeleton { display: block; height: 12px; width: 60%; border-radius: 6px; background: var(--surface-2); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+.linha-erro td { background: color-mix(in srgb, var(--danger-bg) 55%, transparent); }
+.erro-txt { color: var(--danger); font-size: 12.5px; display: inline-flex; gap: 4px; align-items: center; white-space: normal; }
+td.r, th.r { text-align: right; }
+.link-card { text-decoration: none; color: inherit; display: block; }
+/* LINK-01: validade e cancelamento do link público */
+.link-validade { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; }
+.link-validade .link-fora { color: var(--danger); font-weight: 500; }
+.link-validade .link-acoes { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.link-validade .link-endereco { display: flex; align-items: center; gap: 4px; flex-basis: 100%; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+.link-validade .link-endereco a { min-width: 0; }
+.cot-links { margin-top: 18px; padding: 16px; } .cot-links h2 { font-size: 14px; margin: 0 0 8px; }
+.cot-link { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 0; border-top: 1px solid var(--border); }
+.cot-link .link-validade { flex: 1; min-width: 220px; margin-top: 0; }
+
+/* estados */
+.spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 20px; text-align: center; color: var(--text-2); }
+.empty-state :is(b, h1) { color: var(--text); font-weight: 600; font-size: 15px; }
+.empty-state h1 { margin: 0; letter-spacing: 0; }
+.empty-state p { margin: 0 0 8px; max-width: 420px; font-size: 13.5px; }
+.empty-state.big { padding: 80px 20px; }
+.aviso-warn { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--warning); border-radius: var(--radius-btn); background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 600; white-space: pre-line; }
+.aviso-warn .ic { flex: none; margin-top: 2px; color: var(--warning); }
+.empty-ic { width: 56px; height: 56px; border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; color: var(--text-3); margin-bottom: 6px; }
+.erro-carregar .empty-ic { background: var(--danger-bg); color: var(--danger); }
+.aviso-atualizar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.aviso-atualizar > span { flex: 1; }
+.aviso-atualizar .lnk { border: 0; background: none; padding: 0 4px; color: var(--danger); font: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }
+html[data-ui="tablet"] .aviso-atualizar .lnk, html[data-ui="celular"] .aviso-atualizar .lnk { min-height: 44px; }
+.erro-opcoes-compacto { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; border: 0; background: none; padding: 0 4px; color: var(--danger); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; min-height: 32px; white-space: nowrap; }
+html[data-ui="tablet"] .erro-opcoes-compacto, html[data-ui="celular"] .erro-opcoes-compacto { min-height: 44px; }
+
+/* modal */
+.modal-overlay { position: fixed; inset: 0; z-index: 80; background: var(--overlay); display: grid; place-items: center; padding: 20px; animation: fadeIn var(--base) var(--ease) both; }
+.modal { width: min(460px, 100%); max-height: 90vh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--float-shadow); transform-origin: 50% 60%; animation: modalIn 260ms var(--ease) both; }
+/* Saída (RV-03): mais curta que a entrada; a cópia que anima é inerte e some sozinha (ui/Sheet.tsx). */
+.modal-overlay.saindo { pointer-events: none; animation: fadeOut2 180ms var(--ease) both; }
+.modal-overlay.saindo .modal { animation: modalOut 160ms var(--ease) both; }
+.modal.wide { width: min(760px, 100%); }
+.modal header { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px 20px; }
+.modal header h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.modal-body { padding: 4px 20px 16px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.modal footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.modal table { width: 100%; }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes modalOut { to { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes fadeOut2 { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .f.has-error :is(input, select, textarea) { animation: none !important; }
+  .f .err { animation: fadeIn var(--fast) both !important; }
+  /* o pulso do skeleton é só opacidade: continua, no ritmo normal */
+  .skeleton { animation: pulse 1.2s ease-in-out infinite !important; }
+  .modal:not(.sheet) { animation-name: fadeIn !important; animation-duration: var(--fast) !important; }
+  .modal-overlay.saindo, .modal-overlay.saindo .modal { animation: fadeOut2 var(--fast) both !important; }
+}
+
+/* importação */
+.stepper { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 20px 0; padding: 0; }
+.stepper li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-3); padding-bottom: 10px; border-bottom: 2px solid var(--border); transition: color var(--base), border-color var(--base); }
+.stepper li span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--border-strong); font-size: 12px; background: var(--surface); }
+.stepper li.feito { color: var(--text-2); border-color: var(--success); }
+.stepper li.feito span { border: 0; color: var(--success); }
+.stepper li.atual { color: var(--text); font-weight: 500; border-color: var(--accent); }
+.stepper li.atual span { border-color: var(--accent); color: var(--accent); }
+.import-grid { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: center; }
+.import-grid h2 { margin: 0 0 4px; font-size: 16px; }
+.import-grid p { margin: 0 0 12px; font-size: 13px; }
+.dropzone { display: flex; align-items: center; gap: 16px; padding: 24px; border: 2px dashed var(--border-strong); border-radius: 12px; cursor: pointer; transition: border-color var(--fast), background-color var(--fast); }
+.dropzone > div { flex: 1; }
+.dropzone b { display: block; }
+.dropzone small { color: var(--text-3); }
+.dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-bg); }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0 0; padding: 16px 0 0 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-2); }
+.how b { color: var(--text); font-weight: 500; }
+.map-list { display: flex; flex-direction: column; gap: 6px; }
+.map-row { display: grid; grid-template-columns: minmax(0, 1fr) 20px 260px; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.map-row b { font-weight: 500; display: block; }
+.map-row small { display: block; font-size: 12px; }
+
+/* ficha */
+.timeline.big li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.timeline.big li:last-child { border: 0; }
+.timeline .mudancas { color: var(--text-2) !important; }
+.detalhes section { padding: 6px 0 12px; border-bottom: 1px solid var(--border); }
+.detalhes h3 { font-size: 12px; color: var(--text-2); font-weight: 500; margin: 8px 0; }
+.detalhes p { margin: 6px 0; font-size: 13.5px; }
+img.big-avatar { object-fit: cover; }
+
+/* funcionários */
+.dias { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+.dias button { height: 32px; min-width: 52px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 13px; color: var(--text-2); transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
+.dias button[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.lojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 4px; }
+.loja-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); cursor: pointer; transition: border-color var(--fast), background-color var(--fast); }
+.loja-card .ic { width: 20px; height: 20px; color: var(--text-3); }
+.loja-card > div { flex: 1; }
+.loja-card b { display: block; font-weight: 500; }
+.loja-card small { color: var(--text-3); font-size: 12px; }
+.loja-card.on { border-color: var(--accent); background: var(--accent-bg); }
+.loja-card.on .ic { color: var(--accent); }
+
+/* auxiliares / config */
+.aux-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+.tabs.vertical { flex-direction: column; border-bottom: 0; margin: 0; gap: 2px; }
+.tabs.vertical .tab { border-radius: var(--radius); padding: 8px 12px; text-align: left; }
+.tabs.vertical .tab[aria-selected="true"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); }
+.tabs.vertical .tab-ink { display: none; }
+.aux-list { list-style: none; margin: 0; padding: 0; }
+.aux-list li { display: flex; align-items: center; gap: 4px; padding: 6px 4px 6px 10px; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+.aux-list li span { flex: 1; }
+.aux-list li:last-child { border: 0; }
+.fsec table { width: 100%; }
+.perm-grupo h3 { font-size: 13px; font-weight: 600; margin: 8px 0 6px; }
+.perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; }
+.info-mcp { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+.info-mcp b { font-weight: 600; }
+.info-mcp p { margin: 4px 0 0; font-size: 13px; }
+code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+.secret { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-2); }
+.secret code { flex: 1; word-break: break-all; background: none; padding: 0; }
+
+@media (max-width: 760px) {
+  .import-grid, .how, .aux-layout { grid-template-columns: 1fr; }
+  .map-row { grid-template-columns: minmax(0, 1fr); }
+  .map-row .mini { width: 100%; min-width: 0; } /* o nome comprido da opção não alarga a linha a 360 px */
+  .view-form .savebar { margin-left: 0; }
+  .stepper { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Selo «Ligada/Desligada» da verificação em duas etapas (YT-04): fica aqui porque o menu da conta está no pacote inicial; o resto está em ui/duas-etapas.css */
+.dfa-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
+.dfa-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.dfa-pill.ok { background: var(--success-bg); color: var(--success); }
+.dfa-pill.warn { background: var(--warning-bg); color: var(--warning); }
+.it .dfa-pill { margin-left: auto; }
+/* OBS-08: código de suporte do erro inesperado, com «Copiar» (centralizado sob o erro) */
+.codigo-erro { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--text-3); }
+.codigo-erro .mono { color: var(--text-2); user-select: all; overflow-wrap: anywhere; }
+.codigo-erro .btn { height: 28px; font-size: 12px; }
+/* OBS-08b: o código dentro do aviso de erro, abaixo do texto */
+.toast-corpo { min-width: 0; }
+.toast .codigo-erro { justify-content: flex-start; margin-top: 4px; }
+.toast .codigo-erro .ic { color: inherit; }
+.toast .codigo-erro .btn { touch-action: manipulation; }
+.toast .toast-fechar { flex: none; align-self: flex-start; touch-action: manipulation; }
+.toast .toast-fechar .ic { color: inherit; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .toast .toast-fechar { min-width: var(--tap); min-height: var(--tap); }
+/* o aviso com código fica mais tempo (ou até fechar): no alto, nunca sobre o «Salvar» do pé da folha, da gaveta ou da janela */
+html body .toasts.toasts.no-alto { top: calc(var(--safe-t, 0px) + 8px); bottom: auto; left: 0; right: 0; align-items: center; }
