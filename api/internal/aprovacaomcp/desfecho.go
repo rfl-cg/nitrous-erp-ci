@@ -1,0 +1,21 @@
+package aprovacaomcp
+
+// O que se diz de um pedido aprovado. Sino, e-mail, WhatsApp e celular (notificacoes) e a resposta do botão do Telegram usam Desfecho,
+// para nenhum canal anunciar como feito o que falhou.
+
+// msgErroInterno fica no lugar do erro que não é do produto (banco, rede, pânico): o erro de verdade só vai para o log.
+const msgErroInterno = "Ocorreu um erro interno ao executar a ação. Peça de novo; se repetir, fale com o suporte."
+
+const msgInterrompida = "A execução foi interrompida (o servidor reiniciou). Nada foi repetido: confira o resultado e peça de novo, se precisar."
+
+// Desfecho devolve o título do resultado e, quando a ação falhou, o motivo que a tela mostra (erro_execucao). Na execução interrompida
+// não se sabe se a ação chegou a gravar, então não se afirma que não executou.
+func Desfecho(titulo string, falhou bool, motivo string) (cabeca, detalhe string) {
+	switch {
+	case !falhou:
+		return "Aprovado e executado: " + titulo, ""
+	case motivo == msgInterrompida:
+		return "Aprovado, mas a execução foi interrompida: " + titulo, motivo
+	}
+	return "Aprovado, mas não executou: " + titulo, motivo
+}
