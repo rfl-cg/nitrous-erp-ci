@@ -1,0 +1,105 @@
+import { expect, test, type APIRequestContext, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { API_BASE as base } from "./helpers/ambiente";
+import { empresaPorApi } from "./helpers/api-empresa";
+import { entrar, SENHA } from "./helpers/empresa";
+import { formaDePagamento } from "./helpers/financeiro-api";
+import { escolherCliente, irAoPasso } from "./helpers/pedido-passos";
+import { contextoDoPerfil } from "./helpers/perfil";
+import { TEMPO } from "./helpers/tempos";
+
+// edicao-58: compra lançada ou venda concretizada que muda de fornecedor, cliente ou itens pede aprovação de novo, sem desfazer o
+// lançamento: recusa, pedido da alteração, aprovação por outra pessoa e a mesma gravação de novo.
+const DIA = "2026-11-12";
+
+async function preparar(request: APIRequestContext, info: TestInfo, permissoes: string[]) {
+  const sufixo = `${Date.now().toString(36)}.${info.project.name}`;
+  const api = await empresaPorApi(request, { prefixo: "alterlanc", empresa: "Alteração E2E", nome: "Dono Alteração", base }, info);
+  const lojas = await api.get("/lojas");
+  const unidades = await api.get("/unidades");
+  const tabela = (await api.get("/tabelas-preco"))[0].id as string;
+  const produto = (await api.post("/produtos", { nome: "Arroz alteração", unidade_id: unidades[0].id, custo: "10,00", despesas_acessorias: "0", precos: [{ tabela_id: tabela, valor: "20,00" }], lojas: [{ loja_id: lojas[0].id, minimo: "1", maximo: "100", atual: "50" }] })).id as string;
+  const grupo = (await api.post("/grupos-acesso", { nome: "Aprovadores alteração", permissoes: ["alcada.aprovar", "alcada.ver", ...permissoes] })).id as string;
+  const emailAp = `aprovador.${sufixo}@nitrous.test`;
+  await api.post("/funcionarios", {
+    nome: "Gerente Aprovador",
+    email: emailAp,
+    lojas: [lojas[0].id],
+    horario: { entrada: "00:00", inicio_almoco: "12:00", fim_almoco: "12:00", saida: "23:59", dias: [0, 1, 2, 3, 4, 5, 6] },
+    acesso: { permitir: true, grupo_id: grupo, senha: SENHA },
+  });
+  return { ...api, produto, emailAp };
+}
+
+// o aprovador (outra pessoa, outro navegador) abre o documento, vê o que muda e aprova
+async function aprovar(browser: Browser, info: TestInfo, email: string, abrir: (p: Page) => Promise<void>, mudou: string) {
+  const ctx = await contextoDoPerfil(browser, info);
+  try {
+    const ap = await ctx.newPage();
+    await entrar(ap, email, { exato: true, aguardarSaida: true });
+    await abrir(ap);
+    await expect(ap.getByTestId("aprovacao-alteracao-resumo")).toContainText(mudou);
+    await ap.getByTestId("aprovar").click();
+    await expect(ap.getByTestId("aprovacao-badge")).toContainText("Alteração aprovada");
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function pedir(page: Page, mudou: string) {
+  const caixa = page.getByTestId("aprovacao-alteracao");
+  await expect(caixa).toContainText(mudou);
+  await page.getByTestId("solicitar-alteracao").click();
+  await expect(caixa).toContainText("Pedido enviado");
+}
+
+test("compra lançada: mudar a quantidade pede a aprovação da alteração e grava depois de aprovada", async ({ page, request, browser }, info) => {
+  test.setTimeout(TEMPO.medio);
+  const { email, get, post, put, produto, emailAp } = await preparar(request, info, ["estoque.compras.ver"]);
+  const forn = (await post("/fornecedores", { tipo_pessoa: "PJ", nome: "Fornecedor Alteração", razao_social: "Fornecedor Alteração Ltda", documento: "04221987000125", email: "forn@nitrous.test" })).id as string;
+  const sits = await get("/situacoes-compra");
+  const compra = (await post("/compras-produtos", { fornecedor_id: forn, data_emissao: DIA, situacao_id: sits[0].id, itens: [{ item_id: produto, quantidade: "20", custo_unit: "10,00" }] })).id as string;
+  await put(`/compras-produtos/${compra}/situacao`, { situacao_id: sits[2].id });
+  await put("/config/alcada", { tipo: "compra", limite: "100,00", ativo: true });
+
+  await entrar(page, email, { exato: true, aguardarSaida: true });
+  await page.goto(`/estoque/compras-produtos/${compra}/editar`);
+  await page.getByLabel("Quantidade de Arroz alteração").fill("15");
+  await page.getByTestId("salvar-compra").click();
+  await pedir(page, "itens");
+  expect(Number((await get(`/compras-produtos/${compra}`)).itens[0].quantidade.replace(",", "."))).toBe(20);
+
+  await aprovar(browser, info, emailAp, async (ap) => {
+    await ap.goto(`/estoque/compras-produtos?compra=${compra}`); // o link do aviso: a lista filtra por período
+  }, "Alteração: itens");
+
+  await page.getByTestId("salvar-compra").click();
+  await expect.poll(async () => Number((await get(`/compras-produtos/${compra}`)).itens[0].quantidade.replace(",", "."))).toBe(15);
+});
+
+test("venda concretizada: trocar o cliente pede a aprovação da alteração e grava depois de aprovada", async ({ page, request, browser }, info) => {
+  test.setTimeout(TEMPO.medio);
+  const { email, get, post, put, produto, emailAp } = await preparar(request, info, ["vendas.vendas.ver"]);
+  const cliente = async (nome: string, n: number) => (await post("/clientes", { tipo_pessoa: "PF", nome, email: `cliente${n}.alteracao@nitrous.test` })).id as string;
+  const alfa = await cliente("Cliente Alfa", 1);
+  const beta = await cliente("Cliente Beta", 2);
+  const sits = (await get("/situacoes-pedido")) as { id: string; nome: string; etapa: string }[];
+  const concretizada = sits.find((s) => s.etapa === "venda" && s.nome === "Concretizada")!.id;
+  const venda = (await post("/vendas", { cliente_id: alfa, data: DIA, situacao_id: concretizada, itens: [{ item_id: produto, quantidade: "5" }], parcelas: [{ vencimento: DIA, valor: "100,00", forma_id: await formaDePagamento({ get }, "dinheiro") }] })).id as string;
+  await put("/config/alcada", { tipo: "venda", limite: "70,00", ativo: true });
+
+  await entrar(page, email, { exato: true, aguardarSaida: true });
+  await page.goto(`/vendas/${venda}/editar`);
+  await irAoPasso(page, 1);
+  await page.getByRole("button", { name: "Trocar cliente" }).click();
+  await escolherCliente(page, "Cliente Beta", /Cliente Beta/);
+  await page.getByTestId("salvar-pedido").click();
+  await pedir(page, "cliente");
+  expect((await get(`/vendas/${venda}`)).cliente_id).toBe(alfa);
+
+  await aprovar(browser, info, emailAp, async (ap) => {
+    await ap.goto(`/vendas/${venda}`);
+  }, "Alteração: cliente");
+
+  await page.getByTestId("salvar-pedido").click();
+  await expect.poll(async () => (await get(`/vendas/${venda}`)).cliente_id).toBe(beta);
+});
