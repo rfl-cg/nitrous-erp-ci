@@ -1,0 +1,14 @@
+/* CRM-G10: formulário público de leads. Mobile-first; campos de 16 px e alvos de 44 px+; sem animação. */
+.lead-form { gap: 16px; }
+.lead-campo { display: grid; gap: 6px; min-width: 0; }
+.lead-campo label { font-size: 13.5px; color: var(--text-2); }
+.lead-campo input:not([type="checkbox"]), .lead-campo textarea { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.lead-campo textarea { resize: vertical; }
+.lead-campo input:focus, .lead-campo textarea:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.lead-campo input[aria-invalid="true"] { border-color: var(--danger); }
+.lead-linha { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
+.lead-erro { color: var(--danger); font-size: 13px; }
+.lead-aceite { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; font-size: 13.5px; line-height: 1.4; }
+.lead-aceite input { width: 24px; height: 24px; flex: none; margin: 0; }
+/* isca para robôs: fora da tela (display:none seria ignorado por alguns), invisível ao leitor de tela */
+.lead-isca { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
