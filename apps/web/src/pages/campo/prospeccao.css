@@ -1,0 +1,56 @@
+.ps-campo, .ps-gestao, .ps-ficha, .ps-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.ps-gestao { padding: clamp(12px, 2vw, 28px); }
+.ps-topo, .ps-acoes, .ps-filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ps-topo { justify-content: space-between; }
+.ps-topo .seg button { min-height: 28px; padding-inline: 12px; }
+.campo .ps-topo .seg button { min-height: 44px; }
+.ps-topo h2, .ps-form h2, .ps-ficha h2, .ps-ficha h3 { margin: 0; overflow-wrap: anywhere; }
+.ps-topo p { margin: 4px 0 0; }
+.ps-acoes { justify-content: flex-start; }
+.ps-campo .ps-form > .ps-acoes { justify-content: space-between; }
+.ps-campos, .ps-pendente { display: grid; gap: 12px; }
+.ps-campos p, .ps-historico p { margin: 0; }
+.ps-form label { display: grid; gap: 4px; }
+.ps-form label.ps-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.ps-form input:not([type="checkbox"]), .ps-form select { width: 100%; min-width: 0; }
+.ps-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ps-portes, .ps-etapas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; }
+.ps-portes button { display: grid; place-content: center; height: auto; min-height: 64px; white-space: normal; text-align: center; }
+.ps-etapas { list-style: none; }
+.ps-etapas li { padding-block: 6px; text-align: center; border-block-end: 2px solid var(--border); color: var(--text-2); }
+.ps-etapas li[aria-current="step"] { border-color: var(--accent); color: var(--text); font-weight: 650; }
+.ps-filtros [aria-pressed="true"], .ps-portes [aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.ps-lista, .ps-historico { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.ps-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; text-decoration: none; color: var(--text); }
+.ps-item span, .ps-historico li { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.ps-item small, .ps-historico small { color: var(--text-2); }
+.ps-item > small { max-width: 10ch; text-align: end; }
+.ps-foto { width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; background: var(--surface-2); }
+.ps-voltar { justify-self: start; }
+.ps-ficha > .asst { min-width: 0; }
+/* «Usar o nome lido: …» leva o nome da fachada: sem quebrar linha o botão alargava a coluna e a tela estourava 1 px em 360 px */
+.ps-lido .btn { height: auto; min-height: var(--btn-h); padding-block: 6px; white-space: normal; text-align: start; max-width: 100%; }
+@media (pointer: coarse) {
+  .ps-filtros .btn, .ps-topo .btn, .ps-topo .seg button, .ps-acoes .btn, .ps-form .in, .ps-form .btn, .ps-filtros select, .ps-gestao > .in, .ps-voltar, .ps-pendente .btn { min-height: 44px; }
+  .ps-form .in, .ps-filtros select, .ps-gestao > .in { font-size: 16px; }
+}
+.ps-lido { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius); background: var(--info-bg); color: var(--text); font-size: 13px; text-align: start; }
+.ps-lido p { margin: 0; overflow-wrap: anywhere; }
+.ps-lido .ic { vertical-align: -2px; }
+p.ps-lido { display: block; }
+.ps-leads { display: grid; gap: 14px; }
+.ps-leads p { margin: 0; }
+.ps-leads-link, .ps-leads-url { display: grid; gap: 8px; }
+.ps-leads-url input, .ps-leads-url textarea { width: 100%; min-width: 0; font-size: 16px; }
+.ps-leads-url textarea { font-family: var(--mono, ui-monospace, monospace); }
+.ps-leads .btn, .ps-leads select, .ps-leads input { min-height: 44px; }
+.ps-leads input, .ps-leads select, .ps-leads textarea { font-size: 16px; }
