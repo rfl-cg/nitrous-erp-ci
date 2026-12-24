@@ -1,0 +1,149 @@
+import type { Schemas } from "@nitrous/api-client";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { api } from "../lib/session";
+import { ErroCarregar, ErroOpcoes } from "../ui/ErroCarregar";
+import { Field, Input, Select, Spinner } from "../ui/ui";
+import { useAcoesAcesso } from "./useAcoesAcesso";
+import "./GrupoMatriz.css";
+
+// «O que esta pessoa pode fazer, e por quê» (PERM-29, docs/modulos/permissoes-v2.md §22): a matriz de capacidades de outra pessoa
+// (config.grupos, na aba «Pessoas») e a da própria (em Segurança). A explicação é a do mesmo motor da API: o simulador para outra pessoa e
+// «/eu/acesso/explicar» para si. Só leitura.
+
+export const MODO: Record<string, string> = { compat: "Compat", sombra: "Sombra", ativo: "Ativo" };
+const ORIGEM_TEXTO: Record<string, string> = {
+  "permissao.concedida": "Concedida",
+  "permissao.negada": "Negada",
+  "permissao.negada_restricao": "Negada por restrição",
+  "permissao.negada_grupo": "Negada por grupo",
+  "permissao.ajuste_liga": "Ligada por ajuste",
+  "permissao.ajuste_desliga": "Desligada por ajuste",
+};
+
+type Linha = Schemas["AcessoLinhaEfetiva"];
+type Explicacao = Schemas["SimuladorResultado"] & { dica?: string };
+
+const origemDe = (l: Linha) => `${ORIGEM_TEXTO[l.codigo] ?? l.codigo}${l.origem?.nome ? ` · ${l.origem.nome}` : ""}${l.ajuste ? ` · ajuste: ${l.ajuste}` : ""}`;
+const casa = (l: Linha, filtro: string) => !filtro || `${l.nome} ${l.chave} ${l.modulo}`.toLowerCase().includes(filtro.toLowerCase());
+
+/** `pessoa` é a chave do cache (o id de outra pessoa ou «eu»); `explicar` é a consulta que sabe dizer o porquê. */
+type Explicador = { pessoa: string; explicar: (acao: string) => Promise<Explicacao>; nota?: string };
+
+function Resposta({ acao, pessoa, explicar, nota }: Explicador & { acao: string }) {
+  const q = useQuery({ queryKey: ["acesso-explicar", pessoa, acao], queryFn: () => explicar(acao) });
+  if (q.isPending) return <Spinner />;
+  if (!q.data) return <ErroCarregar q={q} oque="a explicação" />;
+  const r = q.data;
+  return (
+    <div className="ap-explicacao" role="status" data-testid={`ap-porque-${acao}`}>
+      <p>
+        <span className={`ap-chip ${r.permitido ? "ok" : "no"}`}>{r.permitido ? "Permitido" : "Negado"}</span> {r.texto}
+      </p>
+      {r.condicoes.map((c, i) => (
+        <p key={i} className={c.atende ? "muted" : undefined}>{c.detalhe}</p>
+      ))}
+      {r.dica && <p className="muted">{r.dica}</p>}
+      {nota && <p className="muted">{nota}</p>}
+    </div>
+  );
+}
+
+function LinhaCapacidade({ l, detalhada, ...explicador }: Explicador & { l: Linha; detalhada?: boolean }) {
+  const [aberta, setAberta] = useState(false);
+  return (
+    <div className="ap-efetiva-linha" data-testid={`ap-efetivo-${l.chave}`}>
+      <div className="ap-efetiva-nome">
+        <b>{l.nome}</b> <small className="muted mono">{l.chave}</small>
+        <div><small className="muted">{origemDe(l)}</small></div>
+      </div>
+      <div className="ap-chips">
+        {detalhada && (
+          <>
+            <span className={`ap-chip ${l.em_vigor ? "ok" : "no"}`} data-testid={`ap-efetivo-${l.chave}-vigor`}>{l.em_vigor ? "Vale" : "Não vale"}</span>
+            <span className="ap-chip">hoje: {l.compat ? "sim" : "não"}</span>
+            <span className="ap-chip">novo: {l.novo ? "sim" : "não"}</span>
+            <span className="ap-chip">{MODO[l.modo] ?? l.modo}</span>
+          </>
+        )}
+        <button className="btn" type="button" aria-expanded={aberta} aria-label={`Por quê: ${l.modulo} · ${l.nome}`} onClick={() => setAberta((v) => !v)} data-testid={`ap-efetivo-${l.chave}-porque`}>Por quê?</button>
+      </div>
+      {aberta && <Resposta acao={l.chave} {...explicador} />}
+    </div>
+  );
+}
+
+const explicarOutra = (id: string) => (acao: string) => api.call(api.client.POST("/acesso/simular", { body: { sujeito: { usuario_id: id }, acao, contexto: {} } }));
+const NOTA_CONTEXTO = "Horário e rede são conferidos agora, com o seu endereço. Para outro momento ou endereço, use a aba «Simulador».";
+
+/** Matriz completa de outra pessoa (dentro do modal de acesso, em «Pessoas»). */
+export function CapacidadesPessoa({ id }: { id: string }) {
+  const efetivo = useQuery({ queryKey: ["acesso-efetivo", id], queryFn: () => api.call(api.client.GET("/acesso/pessoas/{id}/capacidades", { params: { path: { id } } })) });
+  const [filtro, setFiltro] = useState("");
+  const [soDiferencas, setSoDiferencas] = useState(false);
+  const linhas = (efetivo.data?.linhas ?? []).filter((l) => casa(l, filtro) && (!soDiferencas || l.compat !== l.em_vigor || !!l.ajuste || l.codigo.includes("negada")));
+  return (
+    <section className="ap-bloco" aria-label="O que esta pessoa pode fazer, e por quê" data-testid="ap-efetivo">
+      <h3>O que esta pessoa pode fazer, e por quê</h3>
+      <p className="muted">Cada ação com o que valia (grupo principal), o que as camadas novas dão e o que vale hoje, com a origem da decisão. «Por quê?» explica a decisão.</p>
+      <Field label="Filtrar ações">
+        <Input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Ex.: excluir, vendas" data-testid="ap-efetivo-busca" />
+      </Field>
+      <label className="ck"><input type="checkbox" checked={soDiferencas} onChange={(e) => setSoDiferencas(e.target.checked)} data-testid="ap-efetivo-diferencas" /> Só o que mudou ou foi negado</label>
+      {efetivo.isPending ? <Spinner /> : <ErroOpcoes q={efetivo} oque="a visão efetiva" />}
+      {linhas.slice(0, 400).map((l) => (
+        <LinhaCapacidade key={l.chave} l={l} detalhada pessoa={id} explicar={explicarOutra(id)} nota={NOTA_CONTEXTO} />
+      ))}
+      {linhas.length > 400 && <p className="muted">Mostrando 400 de {linhas.length} ações. Use o filtro para achar as demais.</p>}
+    </section>
+  );
+}
+
+const explicarMinha = (acao: string) => api.call(api.client.GET("/eu/acesso/explicar", { params: { query: { acao } } }));
+
+/** «O que eu posso fazer, e por quê»: qualquer pessoa, sobre si. */
+export function MeuAcesso() {
+  const meu = useQuery({ queryKey: ["meu-acesso"], queryFn: () => api.call(api.client.GET("/eu/acesso")) });
+  const { catalogo, acoes } = useAcoesAcesso();
+  const [filtro, setFiltro] = useState("");
+  const [acao, setAcao] = useState("");
+  const porModulo = new Map<string, Linha[]>();
+  for (const l of meu.data?.acoes ?? []) {
+    if (!casa(l, filtro)) continue;
+    const grupo = porModulo.get(l.modulo);
+    if (grupo) grupo.push(l);
+    else porModulo.set(l.modulo, [l]);
+  }
+  return (
+    <section className="seg-card reveal ap-bloco" aria-label="O que eu posso fazer, e por quê" data-testid="meu-acesso">
+      <h3>O que eu posso fazer, e por quê</h3>
+      <p className="muted seg-intro">As ações que valem hoje para você, com de onde vem cada uma.</p>
+      {meu.isPending && <Spinner />}
+      {meu.error && <ErroCarregar q={meu} oque="o seu acesso" />}
+      {meu.data && (
+        <>
+          <Field label="Procurar no que posso fazer">
+            <Input value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder="Ex.: excluir, vendas" data-testid="meu-acesso-busca" />
+          </Field>
+          {porModulo.size === 0 && <p className="muted">Nenhuma ação encontrada.</p>}
+          {[...porModulo].map(([modulo, linhas]) => (
+            // com filtro, o módulo já vem aberto (o `key` remonta o <details> quando a busca começa ou termina)
+            <details className="matriz-modulo" key={`${modulo}-${filtro ? 1 : 0}`} open={!!filtro} data-testid="meu-acesso-modulo">
+              <summary>
+                <b>{modulo}</b> <span className="ap-chip">{linhas.length}</span>
+              </summary>
+              {linhas.map((l) => (
+                <LinhaCapacidade key={l.chave} l={l} pessoa="eu" explicar={explicarMinha} />
+              ))}
+            </details>
+          ))}
+        </>
+      )}
+      <Field label="Não consegue fazer algo? Escolha a ação">
+        <Select value={acao} placeholder="Escolha a ação" onChange={(e) => setAcao(e.target.value)} options={acoes} data-testid="meu-acesso-acao" />
+      </Field>
+      <ErroOpcoes q={catalogo} oque="as ações" />
+      {acao && <Resposta acao={acao} pessoa="eu" explicar={explicarMinha} />}
+    </section>
+  );
+}
