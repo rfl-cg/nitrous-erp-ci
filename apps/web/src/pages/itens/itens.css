@@ -1,0 +1,65 @@
+/* Módulo Itens (carregado junto com as telas do módulo). Veio de design/itens-preview.html. */
+.thumb { width: 34px; height: 34px; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; color: var(--text-3); flex: none; }
+.prod { display: flex; align-items: center; gap: 10px; }
+.estq { font-weight: 500; } .estq.neg { color: var(--danger); } .estq.low { color: var(--warning); }
+.toggles { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.toggles label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.custo { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.custo .f { min-width: 150px; } .custo .op { padding-bottom: 8px; color: var(--text-3); font-size: 16px; }
+.custo b.big { font-size: 20px; font-weight: 600; height: 34px; display: flex; align-items: center; }
+input.cell { width: 110px; height: 30px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius); text-align: right; font: inherit; background: var(--surface); }
+input.cell:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+/* regras fiscais (produto e grupo): lista na altura do campo ao lado; no tablet deitado a tabela não vira cartão e precisa do alvo de 44 px */
+.regras-fiscais select { height: 30px; min-width: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .regras-fiscais :is(input.cell, select) { height: var(--tap); min-height: var(--tap); }
+/* CFOP com o botão da busca ao lado (nota-55): o campo parte estreito e cresce, senão a tabela não cabe no tablet de 1024 px */
+.regras-fiscais .inbtn input.cell { flex: 1 1 76px; width: 76px; }
+.precos td { vertical-align: middle; } .precos .sug { color: var(--text-3); }
+.grades, .chips-forn { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grade-chip { display: inline-flex; gap: 6px; align-items: center; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); font-size: 12.5px; }
+.grade-chip b { font-weight: 500; }
+.selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.selos:empty { display: none; }
+.selos span { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 12px; }
+.regra-prio { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; flex-wrap: wrap; }
+.regra-prio span { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border-strong); }
+.regra-prio span.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.fotos { display: flex; gap: 10px; flex-wrap: wrap; }
+.foto { width: 110px; height: 110px; border: 1px solid var(--border); border-radius: var(--radius); display: grid; place-items: center; color: var(--text-3); position: relative; background: var(--surface-2); }
+.foto.principal span { position: absolute; top: 6px; left: 6px; font-size: 10.5px; background: var(--text); color: var(--bg); padding: 1px 6px; border-radius: 4px; }
+.foto.add { border-style: dashed; background: transparent; cursor: pointer; font-size: 12px; } .foto.add:hover { border-color: var(--accent); color: var(--accent); }
+.foto-prod { height: 180px; border-radius: var(--radius); background: var(--surface-2); display: grid; place-items: center; color: var(--text-3); margin-bottom: 14px; } .foto-prod .ic { width: 48px; height: 48px; }
+.loja-card > div { flex: 1; } .loja-card b { display: block; font-weight: 500; } .loja-card small { color: var(--text-3); font-size: 12px; }
+.foto img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--radius) - 1px); }
+.foto .acts { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 2px; opacity: 0; transition: opacity var(--fast); }
+.foto:hover .acts, .foto:focus-within .acts { opacity: 1; }
+.foto .acts button { width: 24px; height: 24px; border-radius: 6px; border: 0; background: var(--surface); color: var(--text); display: grid; place-items: center; box-shadow: var(--btn-shadow); cursor: pointer; transition: transform var(--fast) var(--ease); }
+/* UI-14: no toque não há hover; as ações da foto ficam sempre visíveis, numa faixa embaixo da imagem (a foto cresce, não cobre a imagem). */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fotos { align-items: flex-start; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .foto:not(.add) { height: auto; grid-template-rows: 110px auto; place-items: stretch; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .foto.add { height: 110px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .foto .acts { position: static; opacity: 1; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .foto .acts button { width: auto; height: auto; min-width: var(--tap); min-height: var(--tap); border: 1px solid var(--border); }
+.foto-prod img, .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.r { text-align: right; }
+td.r input.cell { margin-left: auto; display: block; }
+.sel-busca { position: relative; }
+.sel-busca .lista { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--float-shadow); padding: 4px; }
+.sel-busca .lista button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; background: none; border-radius: var(--radius); font: inherit; font-size: 13px; cursor: pointer; color: var(--text); }
+.sel-busca .lista button:hover, .sel-busca .lista button.on { background: var(--hover); }
+.sel-busca .lista small { display: block; color: var(--text-3); font-size: 11.5px; }
+.eti-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.eti-folha { border: 1px solid var(--border); background: #fff; border-radius: 6px; position: relative; box-shadow: var(--btn-shadow); }
+.eti-folha .cel { position: absolute; border: 1px dashed #c9c9c9; border-radius: 2px; }
+.eti-edit { position: relative; background: #fff; border: 1px solid var(--border-strong); margin: 0 auto; }
+.eti-edit .campo { position: absolute; border: 1px dashed transparent; cursor: move; overflow: hidden; color: #111; line-height: 1.1; user-select: none; touch-action: none; }
+.eti-edit .campo:hover { border-color: var(--border-strong); }
+.eti-edit .campo.on { border-color: var(--accent); background: var(--accent-bg); }
+@media (max-width: 1100px) { .eti-grid { grid-template-columns: 1fr; } }
+/* Só esconde o resto na tela que tem a área de impressão (etiquetas): o CSS fica carregado na sessão e vazava para as outras telas (UI-10). */
+@media print {
+  body:has(.print-area) * { visibility: hidden; }
+  body:has(.print-area) :is(.print-area, .print-area *) { visibility: visible; }
+  .print-area { position: absolute; inset: 0; }
+  .print-page { break-after: page; position: relative; }
+}
