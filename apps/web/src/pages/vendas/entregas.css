@@ -1,0 +1,58 @@
+/* Vendas › Entregas (gestor, LX-07). */
+.ent-dia { display: inline-flex; align-items: center; gap: 6px; }
+.ent-dia input { min-height: 36px; }
+.ent-tab .r { text-align: right; }
+.ent-tab tr.clicavel { cursor: pointer; }
+.ent-drawer { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+/* a gaveta (computador) e a folha sem cabeçalho (toque) têm altura máxima: o conteúdo (paradas, mapa, separação) rola dentro delas */
+:is(.drawer, .modal) > .ent-drawer { flex: 1; min-height: 0; overflow-y: auto; }
+.ent-dr-cab { display: flex; align-items: center; gap: 10px; }
+.ent-dr-cab > div { flex: 1; min-width: 0; }
+.ent-dr-cab h2 { margin: 0; font-size: 18px; }
+.ent-dr-res { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.ent-dr-par { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ent-dr-par li { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.ent-dr-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ent-dr-par small, .ent-sub { color: var(--text-2); font-size: 12.5px; }
+.ent-dr-ac { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ent-dr-ac .btn { min-height: 36px; }
+.aviso-warn.ent-aviso-topo { margin: 0 0 10px; }
+.ent-nova { display: flex; flex-direction: column; gap: 14px; }
+.ent-campo { display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; }
+.ent-campo input, .ent-campo select { min-height: 40px; font-weight: 400; }
+.ent-caixa { margin-top: 8px; }
+.ent-rot { margin: 0 0 4px; font-weight: 600; }
+.ent-prova-g { display: flex; flex-direction: column; gap: 10px; }
+.ent-prova-img { width: 100%; max-height: 360px; object-fit: contain; border-radius: var(--radius-card); border: 1px solid var(--border); }
+.ent-prova-ass { width: 100%; max-height: 200px; object-fit: contain; border-radius: var(--radius-card); border: 1px solid var(--border); background: #fff; }
+@media (max-width: 720px) {
+  .ent-tab thead { display: none; }
+  .ent-tab tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .ent-tab td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right; }
+  .ent-tab td[data-l]::before { content: attr(data-l); color: var(--text-2); font-weight: 500; text-align: left; }
+}
+
+/* ENT-01: os pedidos do dia (filtros, grupos) e ENT-03: a rota da carga. */
+.ent-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.ent-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ent-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.ent-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.ent-chip .ic { width: 16px; height: 16px; }
+.ent-datas { display: flex; gap: 10px; }
+.ent-ordem { min-width: 150px; }
+.ent-sel-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ent-sel-barra .btn { min-height: 40px; }
+.ent-grupo td { padding: 8px 10px; background: var(--surface-2); }
+.ent-grupo label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.ent-atraso { margin-left: 4px; }
+.ent-rota-barra { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ent-rota-res { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-2); font-size: 13.5px; }
+.ent-rota-res p { margin: 0; }
+.ent-rota-mapa { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.ent-eta { color: var(--text); font-weight: 600; }
+@media (pointer: coarse) { .ent-rota-barra .btn, .ent-chip, .ent-sel-barra .btn { min-height: 44px; } .ent-grupo { --caixa: 22px; } .ent-grupo label { min-height: 44px; } }
+@media (max-width: 720px) {
+  .ent-ordem { width: 100%; }
+  .ent-datas > label { flex: 1; }
+  .ent-grupo td { display: block; text-align: left; }
+}
