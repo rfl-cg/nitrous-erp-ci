@@ -1,0 +1,1 @@
+./internal/aprovacao/ ./internal/aprovacaomcp/ ./internal/vendas/ ./internal/estoque/ ./internal/notificacoes/ ./internal/telegram/ ./internal/platform/... ./internal/mcpserver/ ./internal/mcpparidade/ ./internal/arquitetura/ ./cmd/nitrous/
