@@ -1,0 +1,1 @@
+tests/mobile-conversas-midia.spec.ts tests/mobile-pedido-arquivo.spec.ts tests/mobile-campo-rota.spec.ts tests/mobile-visita-ditada.spec.ts tests/mobile-contabilidade.spec.ts tests/mobile-contador-portal-apuracao.spec.ts tests/mobile-contador-sessao.spec.ts tests/mobile-pacote-contador.spec.ts
