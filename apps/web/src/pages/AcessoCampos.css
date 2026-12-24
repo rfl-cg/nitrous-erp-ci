@@ -1,0 +1,16 @@
+/* Aba «Campos» dos grupos de acesso (PERM-17). Reaproveita .tri (GrupoAlcance.css), .ap-chip e .ap-acoes (GrupoMatriz.css); só tokens. */
+.acesso-campos { display: grid; gap: 12px; }
+.acesso-campos h3, .acesso-campos p { margin: 0; }
+.cmp-escolha { display: grid; grid-template-columns: auto minmax(0, 24rem); gap: 8px 16px; align-items: end; }
+.cmp-bloco { display: grid; gap: 8px; margin-block: 8px; }
+.cmp-linha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); gap: 4px 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.cmp-linha select { width: 100%; height: var(--btn-h); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: inherit; font: inherit; }
+.cmp-nome { min-width: 0; overflow-wrap: anywhere; }
+.cmp-erro { color: var(--danger); }
+@media (max-width: 700px) {
+  .cmp-escolha, .cmp-linha { grid-template-columns: minmax(0, 1fr); }
+}
+@media (pointer: coarse) {
+  .acesso-campos .btn, .acesso-campos label.cmp-linha { min-height: 44px; }
+  .acesso-campos input, .acesso-campos select { min-height: 44px; font-size: 16px; }
+}

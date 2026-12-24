@@ -1,0 +1,105 @@
+package acesso
+
+// custo-58: o que sai do serializador com etiqueta «sensivel» já vem sem o valor; aqui ficam os dois caminhos que ele não alcança —
+// o documento pronto (PDF, XML) e a quantia escrita numa mensagem.
+
+import (
+	"context"
+	"errors"
+	"maps"
+	"regexp"
+	"time"
+
+	"github.com/google/uuid"
+
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/authctx"
+)
+
+// CustoOcultoEm diz se, nas restrições de campo dadas, o custo não pode ser mostrado.
+func CustoOcultoEm(campos map[string]string) bool {
+	modo, ok := campos[ClasseCusto]
+	return ok && modo != CampoVer
+}
+
+// CustoOculto é o mesmo para quem está no contexto.
+func CustoOculto(ctx context.Context) bool { return CustoOcultoEm(authctx.Atual(ctx).Campos) }
+
+// CamposDoPedidoAprovado são as restrições com que se executa o pedido de um agente: as de quem aprova somadas às de quem pediu (a máscara
+// que o agente recebeu não vira dado), menos no custo. Ali vale só o que o agente via (regra de campo e perfil de IA): os argumentos são o
+// conteúdo aprovado, e um aprovador sem custo não os troca, em parte, pelo que está gravado.
+func CamposDoPedidoAprovado(ctx context.Context, q consultaUma, p authctx.Principal, solicitante, loja uuid.UUID, agora time.Time) (map[string]string, error) {
+	doAutor, err := CamposDaPessoa(ctx, q, p, solicitante, agora)
+	if err != nil {
+		return nil, err
+	}
+	doAgente := doAutor
+	if ModoEm(p.AcessoModos, "ia") == ModoAtivo {
+		perfil, err := LerPerfilIA(ctx, q, p.TenantID, solicitante, loja, agora)
+		if err != nil {
+			return nil, err
+		}
+		doAgente = JuntarCampos(doAgente, perfil.campos)
+	}
+	out := map[string]string{}
+	maps.Copy(out, JuntarCampos(p.Campos, doAutor))
+	delete(out, ClasseCusto)
+	if modo, ok := doAgente[ClasseCusto]; ok {
+		out[ClasseCusto] = modo
+	}
+	return out, nil
+}
+
+// ExigirCusto recusa o documento que leva preços de custo a quem tem o campo «custo» oculto.
+func ExigirCusto(ctx context.Context) error {
+	if !CustoOculto(ctx) {
+		return nil
+	}
+	return apperr.Forbidden("Este documento mostra preços de custo, que estão ocultos para você.")
+}
+
+// SemCusto diz, das pessoas dadas, quem tem o campo «custo» oculto: para o que sai sem a pessoa logada (aviso do sino, link de
+// aprovação). Sem o módulo «ativo», ninguém.
+func SemCusto(ctx context.Context, q consultaUma, tenant uuid.UUID, pessoas []uuid.UUID) (map[uuid.UUID]bool, error) {
+	var modos map[string]string
+	if err := q.QueryRow(ctx, `SELECT coalesce((SELECT modo FROM acesso_config), '{}')`).Scan(&modos); err != nil {
+		return nil, err
+	}
+	out := map[uuid.UUID]bool{}
+	if ModoEm(modos, ModuloDaClasse(ClasseCusto)) != ModoAtivo {
+		return out, nil
+	}
+	for _, p := range pessoas {
+		regras, _, err := LerRegrasCampo(ctx, q, tenant, p, time.Now())
+		if err != nil {
+			return nil, err
+		}
+		if ResolverCampos(regras)[ClasseCusto] == CampoOcultar {
+			out[p] = true
+		}
+	}
+	return out, nil
+}
+
+var reQuantia = regexp.MustCompile(`R\$\s*-?\d[\d.]*,\d{2}`)
+
+// TextoSemQuantias troca as quantias de um texto por «R$ —».
+func TextoSemQuantias(s string) string { return reQuantia.ReplaceAllLiteralString(s, "R$ —") }
+
+// SemQuantias tira as quantias da mensagem de erro de quem não vê o custo: «A compra é de R$ 677,62» devolveria o que a tela esconde.
+func SemQuantias(ctx context.Context, err error) error {
+	if err == nil || !CustoOculto(ctx) {
+		return err
+	}
+	var e *apperr.Error
+	if errors.As(err, &e) {
+		// só escreve o que muda: o erro pode ser um valor compartilhado do pacote que o criou
+		if msg := TextoSemQuantias(e.Msg); msg != e.Msg {
+			e.Msg = msg
+		}
+		for k, v := range e.Fields {
+			e.Fields[k] = TextoSemQuantias(v)
+		}
+	}
+	return err
+}
