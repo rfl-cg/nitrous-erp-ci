@@ -1,0 +1,69 @@
+.ctd { min-height: 100vh; background: var(--bg); color: var(--text); }
+.ctd-topo { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.ctd-topo .logo { height: 24px; width: auto; }
+.ctd-topo .grow { flex: 1; }
+.ctd-topo .btn { min-height: 44px; }
+.ctd-corpo { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; min-width: 0; }
+.ctd h1 { font-size: 20px; margin: 0; letter-spacing: -.02em; }
+.ctd h2 { font-size: 15px; margin: 0; }
+.ctd small { display: block; color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.ctd .muted { margin: 0; font-size: 13px; }
+.ctd .btn { min-height: 44px; }
+.ctd input, .ctd select, .ctd textarea { font-size: 16px; min-height: 44px; }
+.ctd-barra { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; }
+.ctd-card { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); display: grid; gap: 10px; min-width: 0; }
+.ctd-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.ctd-emp { display: grid; gap: 10px; }
+.ctd-emp dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.ctd-emp dt { color: var(--text-2); }
+.ctd-emp dd { margin: 0; text-align: right; }
+.ctd-selo { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--border); color: var(--text); }
+.ctd-selo.ok { background: var(--success-bg); color: var(--success); }
+.ctd-selo.warn { background: var(--warning-bg, #fff4d6); color: var(--text); }
+.ctd-selo.bad { background: var(--danger-bg); color: var(--danger); }
+.ctd-abas { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.ctd-abas button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--text-2); font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer; }
+.ctd-abas button[aria-selected="true"] { color: var(--accent-text); border-bottom-color: var(--accent); } /* A11Y-13: o laranja de texto pequeno (--accent-text) passa no AA sobre o fundo (4,83:1 no claro); --accent dava 3,54:1 */
+.ctd-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ctd-lista li { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+.ctd-lista li > div { min-width: 0; flex: 1 1 220px; }
+.ctd-pend { display: grid; gap: 6px; }
+.ctd-pend li { display: flex; gap: 10px; padding: 8px 10px; border-radius: var(--radius); font-size: 13px; background: var(--surface-2, var(--bg)); }
+.ctd-pend li.bloqueante { background: var(--danger-bg); color: var(--danger); }
+.ctd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: end; }
+.ctd-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.ctd-acoes .f { flex: 1 1 220px; }
+.ctd-erro { padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.ctd-aviso { padding: 10px 14px; border-radius: var(--radius); background: var(--warning-bg, #fff4d6); font-size: 13.5px; }
+.ctd-nota { font-size: 12.5px; color: var(--text-2); }
+@media (max-width: 700px) {
+  .ctd-acoes .btn { flex: 1 1 100%; }
+  .ctd-topo { padding: 10px 16px; }
+}
+
+/* CT-06, CT-08 e CT-09: tabelas, números e mensagens. No celular, a tabela vira lista de cartões (sem rolagem lateral). */
+.ctd-tab { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ctd-tab th { text-align: left; font-size: 12px; color: var(--text-2); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+/* o `td` global tem altura fixa e `nowrap`: textos longos (Problema, Onde) estouravam o cartão também no tablet */
+.ctd-tab td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; overflow-wrap: anywhere; height: auto; white-space: normal; }
+.ctd-tab td input { width: 100%; min-width: 140px; }
+.ctd-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0; }
+.ctd-numeros div { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.ctd-numeros dt { font-size: 12px; color: var(--text-2); }
+.ctd-numeros dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ctd-msgs { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
+.ctd-lista .ctd-anexos li { padding: 0; border: 0; }
+.ctd-msgs li { padding: 6px 10px; border-left: 3px solid var(--border); font-size: 13px; }
+.ctd-selos { display: flex; gap: 6px; flex-wrap: wrap; align-items: flex-start; }
+@media (max-width: 700px) {
+  .ctd-tab thead { display: none; }
+  .ctd-tab, .ctd-tab tbody, .ctd-tab tr, .ctd-tab td { display: block; width: 100%; }
+  .ctd-tab tr { border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; margin-bottom: 8px; }
+  .ctd-tab td { display: flex; justify-content: space-between; gap: 12px; border-bottom: 0; padding: 4px 0; text-align: right; height: auto; white-space: normal; }
+  .ctd-tab td::before { content: attr(data-label); color: var(--text-2); font-size: 12px; text-align: left; flex: 0 0 40%; }
+  .ctd-tab td input { min-width: 0; }
+}
+.ctd-codigos, .ctd-codigos fieldset { display: grid; gap: 12px; }
+.ctd-codigos fieldset { gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.ctd-pendtxt { display: block; margin-top: 4px; font-size: 13px; color: var(--text-2); }
+.ctd-pendtxt.bloqueante { color: var(--danger); }
