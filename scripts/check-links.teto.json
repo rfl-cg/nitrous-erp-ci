@@ -1,0 +1,9 @@
+{
+  "apps/web/src/pages/agenda/AssinarCalendario.tsx": { "max": 1, "motivo": "url_webcal: o webcal:// do calendário é montado pelo nosso servidor (não é http, não passa por linkWeb)" },
+  "apps/web/src/pages/campo/Entregas.tsx": { "max": 1, "motivo": "navegar_url: o link do mapa é montado pelo nosso servidor a partir da coordenada" },
+  "apps/web/src/pages/estoque/Cotacoes.tsx": { "max": 1, "motivo": "f.link: o link da cotação do fornecedor é montado pelo nosso servidor" },
+  "apps/web/src/pages/financeiro/CobrancaConta.tsx": { "max": 1, "motivo": "whatsapp_link: wa.me montado pelo nosso servidor" },
+  "apps/web/src/pages/marketing/Consentimento.tsx": { "max": 1, "motivo": "whatsapp.data.url: wa.me montado pelo nosso servidor" },
+  "apps/web/src/pages/vendas/Entregas.tsx": { "max": 1, "motivo": "navegar_url: o link do mapa é montado pelo nosso servidor a partir da coordenada" },
+  "apps/web/src/pages/vendas/Ver.tsx": { "max": 1, "motivo": "d.link: o link público do pedido é montado pelo nosso servidor" }
+}
