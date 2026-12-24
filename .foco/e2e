@@ -1,0 +1,1 @@
+tests/acesso-ia-perfil.spec.ts tests/grupos-ia-cf12.spec.ts tests/mobile-assistente-ia.spec.ts tests/mobile-atendimento-ia.spec.ts tests/mobile-financeiro-adicionar-ia.spec.ts tests/mobile-resumo-diario.spec.ts
