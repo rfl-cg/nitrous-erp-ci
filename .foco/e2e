@@ -1,0 +1,1 @@
+ tests/mobile-campo-fila-descarte.spec.ts tests/mobile-campo-recusado.spec.ts tests/mobile-campo-offline.spec.ts tests/mobile-campo-offline-venda.spec.ts tests/mobile-campo-rascunhos.spec.ts tests/mobile-campo-reenvio.spec.ts tests/mobile-campo-prospeccao.spec.ts tests/mobile-campo-sessao-encerrada.spec.ts tests/mobile-campo-crm.spec.ts
