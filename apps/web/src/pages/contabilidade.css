@@ -1,0 +1,30 @@
+.contab-cfg { min-width: 0; max-width: 1040px; }
+.contab-cfg .ct-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.contab-cfg .ct-col { display: grid; gap: 16px; min-width: 0; }
+.contab-cfg .ct-card { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); display: grid; gap: 10px; min-width: 0; }
+.contab-cfg .ct-card h2 { margin: 0; font-size: 15px; }
+.contab-cfg small { display: block; color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.contab-cfg .muted { margin: 0; font-size: 13px; }
+.contab-cfg .ct-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.contab-cfg .ct-selo { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2, var(--border)); color: var(--text); }
+.contab-cfg .ct-selo.conectado { background: var(--success-bg, #e6f4ea); color: var(--success, #1e6b34); }
+.contab-cfg .ct-selo.revogado, .contab-cfg .ct-selo.expirado { background: var(--danger-bg); color: var(--danger); }
+.contab-cfg .ct-aviso { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--warning-bg, #fff4d6); color: var(--text); font-size: 13px; }
+.contab-cfg .ct-erro { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.contab-cfg .ct-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.contab-cfg .ct-lista, .contab-cfg .ct-escopos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.contab-cfg .ct-lista li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.contab-cfg .ct-lista li:last-child { border-bottom: 0; }
+.contab-cfg .ct-anexos li { padding: 0; border: 0; }
+.contab-cfg .ct-anexos .mini-list .btn { height: auto !important; min-height: 26px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.contab-cfg .ct-lista b { font-weight: 600; font-size: 13.5px; }
+.contab-cfg .ct-escopos label { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 6px 0; cursor: pointer; }
+.contab-cfg .ct-escopos input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.contab-cfg .ct-escopos b { display: block; font-size: 13.5px; font-weight: 600; }
+.contab-cfg .btn { min-height: 44px; }
+.contab-cfg input, .contab-cfg select, .contab-cfg textarea { font-size: 16px; min-height: 44px; }
+.contab-cfg textarea { width: 100%; resize: vertical; }
+@media (max-width: 900px) {
+  .contab-cfg .ct-cols { grid-template-columns: minmax(0, 1fr); }
+  .contab-cfg .ct-acoes .btn { flex: 1 1 100%; }
+}
