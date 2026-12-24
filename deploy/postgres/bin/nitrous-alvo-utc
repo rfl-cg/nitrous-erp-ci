@@ -1,0 +1,40 @@
+#!/bin/bash
+# Valida e normaliza o instante de uma restauração em ponto no tempo (--time). Uma só fonte da verdade: o nitrous-restore e o
+# deploy/backup/restaurar-banco.sh (que o chama dentro da imagem) usam este script.
+#
+#   nitrous-alvo-utc "2026-11-10 14:30:00-03:00"           imprime o instante em UTC: 2026-11-10 17:30:00+00
+#   nitrous-alvo-utc --mostrar "2026-11-10T14:30:00-03"    imprime duas linhas: UTC e horário de Brasília
+#
+# Aceita SOMENTE  AAAA-MM-DD[ T]HH:MM:SS[.fração]  seguido do fuso obrigatório: Z, ±HH, ±HH:MM ou ±HHMM.
+# Recusa dd/mm/aaaa (o date e o Postgres o leriam como mês/dia) e horário sem fuso (cada parte do restore o leria num fuso
+# diferente: UTC na escolha do backup, Brasília na subida real). Código de saída 2 com mensagem clara se o formato não servir.
+set -euo pipefail
+
+mostrar=0
+if [ "${1:-}" = "--mostrar" ]; then mostrar=1; shift; fi
+[ $# -eq 1 ] || { echo "uso: nitrous-alvo-utc [--mostrar] \"2026-11-10 14:30:00-03:00\"" >&2; exit 2; }
+entrada="$1"
+
+re='^([0-9]{4}-[0-9]{2}-[0-9]{2})[ T]([0-9]{2}:[0-9]{2}:[0-9]{2})([.][0-9]{1,9})?(Z|[+-][0-9]{2}(:?[0-5][0-9])?)$'
+if ! [[ "$entrada" =~ $re ]]; then
+  echo "ERRO: instante inválido: '$entrada'." >&2
+  echo "Use AAAA-MM-DD HH:MM:SS com o fuso, por exemplo: \"2026-11-10 14:30:00-03:00\" (Brasília) ou \"2026-11-10 17:30:00Z\" (UTC)." >&2
+  echo "dd/mm/aaaa e horário sem fuso não são aceitos (o fuso muda o instante em até 3 h; a data invertida, em meses)." >&2
+  exit 2
+fi
+data="${BASH_REMATCH[1]}" hora="${BASH_REMATCH[2]}" fracao="${BASH_REMATCH[3]}" fuso="${BASH_REMATCH[4]}"
+[ "$fuso" = "Z" ] && fuso="+00:00"
+# O date rejeita data e hora impossíveis (mês 13, 30 de fevereiro, 25:00).
+base="$(date -u -d "$data $hora $fuso" '+%Y-%m-%d %H:%M:%S' 2>/dev/null)" || {
+  echo "ERRO: instante inexistente: '$entrada' (confira dia, mês, hora e fuso)." >&2; exit 2; }
+# O fuso nunca desloca os segundos, então a fração original entra intacta.
+utc="${base}${fracao}+00"
+if [ "$mostrar" = 1 ]; then
+  echo "UTC:      $utc"
+  br="$(TZ=America/Sao_Paulo date -d "$base UTC" '+%Y-%m-%d %H:%M:%S%:z')"
+  # Sem tzdata (ex.: Git Bash) o TZ nomeado vira UTC; o Brasil não tem horário de verão desde 2019, então -03 fixo serve de reserva.
+  case "$br" in *+00:00) br="$(TZ='<-03>3' date -d "$base UTC" '+%Y-%m-%d %H:%M:%S%:z')" ;; esac
+  echo "Brasília: ${br%??????}${fracao}${br: -6}"
+else
+  echo "$utc"
+fi

@@ -1,0 +1,35 @@
+#!/bin/bash
+# Diz se o backup está saudável. Sai com 1 (e explica) se:
+#   - não há backup base, ou o último tem mais de NITROUS_BACKUP_MAX_IDADE_H horas (padrão 26);
+#   - o arquivamento de WAL está falhando (enquanto falha, o WAL se acumula no disco).
+# Use no cron ou num monitor externo: docker exec -u postgres nitrous-postgres nitrous-backup-status
+set -uo pipefail
+export PGHOST="${PGHOST:-/var/run/postgresql}"
+export PGUSER="${PGUSER:-${POSTGRES_USER:-postgres}}"
+export PGDATABASE="${PGDATABASE:-${POSTGRES_DB:-postgres}}"
+max_h="${NITROUS_BACKUP_MAX_IDADE_H:-26}"
+rc=0
+
+if ! nitrous-chave verificar 2>/tmp/nitrous-chave.err; then
+  cat /tmp/nitrous-chave.err
+  rc=1
+fi
+
+ultimo="$(wal-g backup-list --json 2>/dev/null | jq -r 'map(.time) | max // empty')"
+if [ -z "$ultimo" ]; then
+  echo "ERRO: nenhum backup base encontrado no R2."
+  rc=1
+else
+  idade_h=$(( ( $(date +%s) - $(date -d "$ultimo" +%s) ) / 3600 ))
+  echo "Último backup base: $ultimo (há ${idade_h} h)"
+  if [ "$idade_h" -gt "$max_h" ]; then echo "ERRO: o último backup base tem mais de ${max_h} h."; rc=1; fi
+fi
+
+arq="$(psql -Atc "select coalesce(to_char(last_archived_time at time zone 'utc','YYYY-MM-DD HH24:MI:SS'),'nunca')||'|'||coalesce(to_char(last_failed_time at time zone 'utc','YYYY-MM-DD HH24:MI:SS'),'nunca')||'|'||failed_count from pg_stat_archiver" 2>&1)" || { echo "ERRO: não consegui consultar o Postgres: $arq"; exit 1; }
+IFS='|' read -r ok falha n <<<"$arq"
+echo "WAL (UTC): último arquivado $ok; última falha $falha (falhas: $n)"
+if [ "$falha" != "nunca" ] && { [ "$ok" = "nunca" ] || [[ "$falha" > "$ok" ]]; }; then
+  echo "ERRO: o arquivamento de WAL está falhando agora (veja o log do contêiner)."
+  rc=1
+fi
+exit $rc

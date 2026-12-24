@@ -1,0 +1,18 @@
+#!/bin/bash
+# Backup base completo no R2 (WAL-G) e limpeza dos antigos. Rode todo dia, como o usuário postgres:
+#   docker exec -u postgres nitrous-postgres nitrous-backup
+# Criptografado no cliente com WALG_LIBSODIUM_KEY (nitrous-chave). O WAL já é enviado continuamente (archive_command); o backup base é o ponto de partida da restauração.
+# NITROUS_BACKUP_RETAIN_FULL = quantos backups base manter (padrão 7 = uma semana de pontos no tempo).
+set -euo pipefail
+: "${WALG_S3_PREFIX:?WALG_S3_PREFIX não definido no ambiente do contêiner}"
+export PGHOST="${PGHOST:-/var/run/postgresql}"
+export PGUSER="${PGUSER:-${POSTGRES_USER:-postgres}}"
+export PGDATABASE="${PGDATABASE:-${POSTGRES_DB:-postgres}}"
+PGDATA="${PGDATA:-/var/lib/postgresql/data}"
+
+nitrous-chave garantir   # falha alto sem a chave (ou com chave que não abre o bucket): nunca grava em claro
+echo "$(date -Is) backup base: início"
+wal-g backup-push "$PGDATA"
+echo "$(date -Is) retenção: mantendo ${NITROUS_BACKUP_RETAIN_FULL:-7} backups base"
+wal-g delete retain FULL "${NITROUS_BACKUP_RETAIN_FULL:-7}" --confirm
+echo "$(date -Is) backup base: concluído"

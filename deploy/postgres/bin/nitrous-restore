@@ -1,0 +1,131 @@
+#!/bin/bash
+# Restaura o banco a partir do R2 (WAL-G) para um diretório de dados VAZIO. Rode como o usuário postgres.
+#
+#   nitrous-restore                          último backup + todo o WAL disponível (estado mais recente)
+#   nitrous-restore --time "2026-11-10 14:30:00-03:00"
+#                                            volta a esse instante (restauração em ponto no tempo). O fuso é OBRIGATÓRIO
+#                                            (AAAA-MM-DD[ T]HH:MM:SS[.f] + Z, ±HH, ±HH:MM ou ±HHMM); dd/mm/aaaa e horário sem fuso
+#                                            são recusados. O instante é normalizado para UTC uma vez (nitrous-alvo-utc) e esse
+#                                            valor vale para a escolha do backup base, o recovery_target_time e o --verify.
+#   nitrous-restore --backup base_000000010000000000000007
+#                                            escolhe o backup base (padrão: o mais recente que terminou
+#                                            antes do --time, ou o último)
+#   nitrous-restore --verify                 depois de restaurar, sobe uma instância PRIVADA (sem rede e SEM
+#                                            arquivar WAL), espera a recuperação, confere o banco e desliga.
+#                                            É o teste de restauração (deploy/backup/restore-test.sh).
+#
+# Precisa de WALG_LIBSODIUM_KEY (a mesma do backup); sem ela, ou errada, falha antes de tocar no diretório.
+#
+# Sem --verify o script só prepara o diretório: a próxima subida do Postgres executa a recuperação sozinha
+# (recovery.signal) e promove ao chegar no alvo.
+set -euo pipefail
+: "${WALG_S3_PREFIX:?WALG_S3_PREFIX não definido}"
+PGDATA="${PGDATA:-/var/lib/postgresql/data}"
+# Antes de qualquer coisa: a chave abre o backup deste bucket? Se não, para aqui (nada foi baixado nem alterado).
+nitrous-chave verificar
+export PGHOST=/tmp/nitrous-restore-socket
+export PGUSER="${PGUSER:-${POSTGRES_USER:-postgres}}"
+export PGDATABASE="${PGDATABASE:-${POSTGRES_DB:-postgres}}"
+
+alvo="" backup="" verify=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --time) [ $# -ge 2 ] || { echo "--time pede um instante, ex.: \"2026-11-10 14:30:00-03:00\"" >&2; exit 2; }
+            alvo="$2"; shift 2 ;;
+    --backup) backup="$2"; shift 2 ;;
+    --verify) verify=1; shift ;;
+    *) echo "argumento desconhecido: $1" >&2; exit 2 ;;
+  esac
+done
+
+# Valida e normaliza o instante UMA vez, antes de tocar em qualquer coisa: alvo_utc ("2026-11-10 17:30:00+00") é o único valor
+# usado daqui em diante. O fuso do servidor, o DateStyle e o `timezone` da subida real não interferem mais.
+alvo_utc="" alvo_iso=""
+if [ -n "$alvo" ]; then
+  alvo_utc="$("$(dirname "$0")/nitrous-alvo-utc" "$alvo")" || exit 2
+  alvo_iso="${alvo_utc:0:10}T${alvo_utc:11:8}Z"   # para o jq, em segundos
+fi
+
+if [ -n "$(ls -A "$PGDATA" 2>/dev/null)" ]; then
+  echo "ERRO: $PGDATA não está vazio. Mova o diretório antigo para outro lugar antes (nunca apague antes de conferir a restauração)." >&2
+  exit 1
+fi
+
+# finish_time só vem com --detail (wal-g 3.0.9); sem ele o jq compararia null com a data e escolheria SEMPRE o backup mais recente,
+# inclusive um que terminou depois do alvo (o Postgres restauraria dados posteriores ao instante pedido).
+# O formato é "2026-11-10T23:53:35.797999Z"; tira a fração e compara em segundos. "<" estrito: backup que termina no mesmo
+# segundo do alvo não serve (pode ter terminado depois dele).
+lista=""
+if [ -n "$alvo" ]; then lista="$(wal-g backup-list --json --detail)"; fi
+if [ -z "$backup" ]; then
+  if [ -n "$alvo" ]; then
+    # Último backup base que TERMINOU antes do instante pedido (um backup posterior ao alvo não serve).
+    backup="$(printf '%s' "$lista" | jq -r --arg t "$alvo_iso" '
+      [.[] | select(.finish_time != null and ((.finish_time | sub("[.][0-9]+Z$"; "Z") | fromdateiso8601) < ($t | fromdateiso8601)))]
+      | sort_by(.finish_time) | last | .backup_name // empty')"
+    [ -n "$backup" ] || { echo "ERRO: nenhum backup base terminou antes de $alvo_utc (UTC). Veja: wal-g backup-list --detail" >&2; exit 1; }
+  else
+    backup="LATEST"
+  fi
+elif [ -n "$alvo" ]; then
+  # Backup escolhido à mão junto com --time: tem de ter terminado antes do alvo.
+  ok="$(printf '%s' "$lista" | jq -r --arg n "$backup" --arg t "$alvo_iso" '
+    [.[] | select(.backup_name == $n and .finish_time != null and ((.finish_time | sub("[.][0-9]+Z$"; "Z") | fromdateiso8601) < ($t | fromdateiso8601)))] | length')"
+  [ "$ok" = 1 ] || { echo "ERRO: o backup $backup não existe ou não terminou antes de $alvo_utc (UTC). Veja: wal-g backup-list --detail" >&2; exit 1; }
+fi
+
+[ -z "$alvo" ] || echo "$(date -Is) instante pedido: $alvo = $alvo_utc (UTC)"
+echo "$(date -Is) baixando o backup base $backup"
+wal-g backup-fetch "$PGDATA" "$backup"
+chmod 0700 "$PGDATA"
+
+# O backup base leva o postgresql.auto.conf de quem o gerou. Se esse banco já tinha sido restaurado antes (a
+# restauração acrescenta restore_command/recovery_target* e o Postgres NÃO os remove ao promover), o arquivo traz o
+# alvo ANTIGO: uma restauração "do último estado" pararia nele e perderia o WAL posterior. Por isso limpamos tudo o
+# que é de recuperação (e os blocos "# --- restauração") antes de escrever a configuração desta restauração.
+auto="$PGDATA/postgresql.auto.conf"
+if [ -f "$auto" ]; then
+  sed -E -i '/^# --- restauração/d; /^[[:space:]]*(restore_command|recovery_target[a-z_]*|recovery_end_command|archive_cleanup_command)[[:space:]]*=/d' "$auto"
+fi
+rm -f "$PGDATA/recovery.signal" "$PGDATA/standby.signal"
+
+{
+  echo "# --- restauração $(date -Is) ---"
+  echo "restore_command = 'wal-g wal-fetch \"%f\" \"%p\"'"
+  echo "recovery_target_action = 'promote'"
+  if [ -n "$alvo" ]; then
+    echo "recovery_target_time = '$alvo_utc'"
+    echo "recovery_target_inclusive = true"
+  fi
+} >> "$auto"
+touch "$PGDATA/recovery.signal"
+echo "$(date -Is) diretório pronto; a recuperação acontece na próxima subida do Postgres."
+
+[ "$verify" = 1 ] || exit 0
+
+# --- verificação: instância privada, sem rede, sem arquivar ---
+mkdir -p "$PGHOST"
+: > /tmp/nitrous-restore.log   # o log só pode conter ESTA recuperação (o arquivo é lido para conferir o ponto em que parou)
+pg_ctl -D "$PGDATA" -w -t 600 -o "-c listen_addresses='' -c unix_socket_directories=$PGHOST -c archive_mode=off" -l /tmp/nitrous-restore.log start || { cat /tmp/nitrous-restore.log; exit 1; }
+trap 'pg_ctl -D "$PGDATA" -m fast -w stop >/dev/null 2>&1 || true' EXIT
+for _ in $(seq 1 300); do
+  [ "$(psql -Atc 'select pg_is_in_recovery()' 2>/dev/null || echo t)" = "f" ] && break
+  # O Postgres desistiu (ex.: "recovery ended before configured recovery target was reached"): não adianta esperar.
+  pg_ctl -D "$PGDATA" status >/dev/null 2>&1 || break
+  sleep 2
+done
+[ "$(psql -Atc 'select pg_is_in_recovery()')" = "f" ] || { echo "ERRO: a recuperação não terminou"; tail -30 /tmp/nitrous-restore.log; exit 1; }
+
+echo "== verificação =="
+# Mostra até onde a recuperação foi: confira que é anterior ao --time e que nada posterior voltou.
+grep -E "recovery stopping|last completed transaction was at log time" /tmp/nitrous-restore.log || echo "(o log não registra o último instante recuperado)"
+tabelas="$(psql -Atc "select count(*) from information_schema.tables where table_schema='public'")"
+versao="$(psql -Atc 'select max(version_id) from goose_db_version' 2>/dev/null || echo '?')"
+echo "tabelas no schema public: $tabelas"
+echo "última migration aplicada (goose): $versao"
+echo "momento do banco restaurado: $(psql -Atc 'select now()')"
+psql -Atc "select 'empresas (tenants): '||count(*) from tenants" 2>/dev/null || true
+# Consulta opcional (testes): NITROUS_VERIFY_SQL="select n from t order by n" imprime o resultado numa linha "consulta: ..."
+if [ -n "${NITROUS_VERIFY_SQL:-}" ]; then echo "consulta: $(psql -Atc "$NITROUS_VERIFY_SQL" | paste -sd, -)"; fi
+[ "${tabelas:-0}" -gt 0 ] || { echo "ERRO: banco restaurado sem tabelas"; exit 1; }
+echo "OK: restauração verificada."

@@ -1,0 +1,71 @@
+#!/bin/bash
+# Teste da CADEIA de restaurações (roda dentro da imagem do Postgres, como o usuário postgres, num diretório descartável).
+# Cobre o defeito em que o backup base de um banco já restaurado traz o postgresql.auto.conf com o alvo antigo
+# (recovery_target_time), e uma restauração seguinte "do último estado" pararia nesse alvo e perderia WAL.
+#
+#   nitrous-restore-cadeia --time "2026-11-10 14:30:00-03:00"
+#
+# 1) restaura a esse instante (com --verify) e confere o backup base escolhido (terminou antes do alvo) e o ponto em que a
+#    recuperação parou (última transação aplicada <= alvo; "recovery stopping" numa transação posterior); guarda a configuração gerada;
+# 2) restaura de novo SEM --time, mas injetando essa configuração antiga logo depois do `wal-g backup-fetch`
+#    (simula o backup base de um banco que foi restaurado a um instante: é o que o arquivo traria);
+# 3) confere que não sobrou alvo antigo, que há UM só restore_command e UM só bloco de restauração,
+#    e que a recuperação NÃO parou em nenhum alvo (nenhuma linha "recovery stopping" no log do Postgres).
+# É somente leitura no R2 (nada é enviado). Chamado por deploy/backup/restore-test.sh --cadeia.
+set -euo pipefail
+alvo=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --time) alvo="$2"; shift 2 ;;
+    *) echo "argumento desconhecido: $1" >&2; exit 2 ;;
+  esac
+done
+[ -n "$alvo" ] || { echo "Informe --time (um instante com backup base anterior e WAL até ele)." >&2; exit 2; }
+
+export PGDATA="${PGDATA:-/var/lib/postgresql/data}"
+auto="$PGDATA/postgresql.auto.conf"
+falha() { echo "FALHOU: $*" >&2; exit 1; }
+
+echo "== 1/3 restaurando a $alvo (com verificação do backup base e do ponto em que a recuperação parou) =="
+nitrous-restore --time "$alvo" --verify | tee /tmp/cadeia-passo1.log
+alvo_utc="$(nitrous-alvo-utc "$alvo")"   # é o valor normalizado que o nitrous-restore grava
+grep -q "^recovery_target_time = '$alvo_utc'" "$auto" || falha "a restauração a um instante não gravou recovery_target_time"
+alvo_s="$(date -d "$alvo_utc" +%s)"
+escolhido="$(sed -n 's/^.*baixando o backup base //p' /tmp/cadeia-passo1.log | head -1)"
+[ -n "$escolhido" ] || falha "não achei o backup base escolhido na saída"
+# O backup base escolhido tem de ter TERMINADO antes do alvo (um backup posterior restauraria dados posteriores ao instante pedido).
+fim="$(wal-g backup-list --json --detail | jq -r --arg n "$escolhido" '.[] | select(.backup_name == $n) | .finish_time // empty')"
+[ -n "$fim" ] || falha "o backup $escolhido não tem finish_time em backup-list --detail"
+[ "$(date -d "$fim" +%s)" -lt "$alvo_s" ] || falha "o backup base $escolhido terminou em $fim, DEPOIS do alvo $alvo"
+echo "backup base $escolhido terminou em $fim, antes do alvo: ok"
+# A recuperação tem de ter PARADO no alvo: há uma transação posterior a ele ("recovery stopping ... time X", X depois do alvo)
+# e a última transação aplicada é anterior ou igual ao alvo. Se o alvo cair depois do fim do WAL o teste não prova nada: use um instante com atividade posterior.
+parada="$(sed -n 's/^.*recovery stopping [a-z]* commit of transaction [0-9]*, time //p' /tmp/nitrous-restore.log | head -1)"
+[ -n "$parada" ] || falha "a recuperação não parou em um alvo ('recovery stopping' ausente no log): o --time precisa ser anterior ao fim do WAL"
+[ "$(date -d "$parada" +%s)" -gt "$alvo_s" ] || falha "a recuperação parou em $parada, que não é posterior ao alvo $alvo"
+ultima="$(sed -n 's/^.*last completed transaction was at log time //p' /tmp/nitrous-restore.log | head -1)"
+[ -n "$ultima" ] && [ "$(date -d "$ultima" +%s)" -le "$alvo_s" ] || falha "a última transação aplicada ($ultima) é posterior ao alvo $alvo"
+echo "recuperação parou antes de $parada; última transação aplicada: $ultima: ok"
+cp "$auto" /tmp/auto-antigo.conf
+
+# Limpa o diretório para a segunda restauração (o nitrous-restore exige diretório vazio).
+find "$PGDATA" -mindepth 1 -delete
+
+echo "== 2/3 restaurando o último estado, com o arquivo antigo reaparecendo no backup base =="
+mkdir -p /tmp/shim
+cat > /tmp/shim/wal-g <<'SHIM'
+#!/bin/bash
+/usr/local/bin/wal-g "$@"
+rc=$?
+if [ "$rc" = 0 ] && [ "${1:-}" = "backup-fetch" ]; then cat /tmp/auto-antigo.conf >> "$2/postgresql.auto.conf"; fi
+exit $rc
+SHIM
+chmod 755 /tmp/shim/wal-g
+PATH="/tmp/shim:$PATH" nitrous-restore --verify
+
+echo "== 3/3 conferindo =="
+grep -q "recovery_target_time" "$auto" && { cat "$auto"; falha "sobrou recovery_target_time de uma restauração anterior"; }
+[ "$(grep -c '^restore_command' "$auto")" = 1 ] || { cat "$auto"; falha "esperava exatamente um restore_command"; }
+[ "$(grep -c '^# --- restauração' "$auto")" = 1 ] || { cat "$auto"; falha "esperava exatamente um bloco de restauração"; }
+if grep -q "recovery stopping" /tmp/nitrous-restore.log; then grep "recovery stopping" /tmp/nitrous-restore.log; falha "a recuperação parou em um alvo, e não no fim do WAL"; fi
+echo "OK: a restauração sem --time não herdou o alvo da anterior."

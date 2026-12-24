@@ -1,0 +1,65 @@
+#!/bin/bash
+# Chave de criptografia do backup (WAL-G + libsodium, no cliente: o R2 só vê bytes cifrados). Usada pelos outros scripts.
+#
+#   nitrous-chave exigir      sai com 1 se WALG_LIBSODIUM_KEY faltar ou não for base64 de 32 bytes (openssl rand -base64 32)
+#   nitrous-chave garantir    (backup) grava no bucket o "canário" cifrado se não existir; se existir, confere que a chave abre
+#   nitrous-chave verificar   (restauração) confere que a chave abre o canário do bucket; não escreve nada
+#
+# O canário (objeto nitrous-canario, no prefixo do WAL-G) é um texto conhecido cifrado com a chave. Ele permite dizer "chave errada"
+# ANTES de baixar ou apagar qualquer coisa. Sem a chave certa o backup é ilegível: guarde-a fora do R2 (docs/PRODUCAO.md §9).
+set -euo pipefail
+canario="nitrous-canario"
+marca="nitrous-backup-canario-v1"
+msg_chave="ERRO: chave do backup ausente ou errada."
+
+exigir() {
+  if [ -z "${WALG_LIBSODIUM_KEY:-}" ]; then
+    echo "$msg_chave WALG_LIBSODIUM_KEY não está definida: o backup NÃO é gravado em claro. Defina a chave (docs/PRODUCAO.md §9)." >&2
+    exit 1
+  fi
+  if [ "${WALG_LIBSODIUM_KEY_TRANSFORM:-}" != "base64" ]; then
+    echo "$msg_chave WALG_LIBSODIUM_KEY_TRANSFORM deve ser base64 (a imagem já define; confira o ambiente)." >&2
+    exit 1
+  fi
+  local n
+  n="$(printf '%s' "$WALG_LIBSODIUM_KEY" | base64 -d 2>/dev/null | wc -c)" || n=0
+  if [ "$n" != 32 ]; then
+    echo "$msg_chave WALG_LIBSODIUM_KEY precisa ser base64 de exatamente 32 bytes (openssl rand -base64 32); veio com $n bytes." >&2
+    exit 1
+  fi
+}
+
+# 0 = abre e confere; 1 = não existe; 2 = existe mas esta chave não abre
+estado() {
+  local lista nome saida
+  lista="$(wal-g st ls 2>/dev/null)" || { echo "ERRO: não consegui listar o bucket (credenciais, rede ou endpoint do R2)." >&2; exit 1; }
+  # o WAL-G acrescenta a extensão da compressão ao nome (nitrous-canario.zst)
+  nome="$(printf '%s\n' "$lista" | awk '{print $NF}' | grep "^$canario" | head -1 || true)"
+  [ -n "$nome" ] || return 1
+  saida="$(wal-g st cat --decrypt --decompress "$nome" 2>/dev/null)" || return 2
+  [ "$saida" = "$marca" ] || return 2
+  return 0
+}
+
+cmd="${1:-}"
+case "$cmd" in
+  exigir) exigir ;;
+  garantir)
+    exigir
+    rc=0; estado || rc=$?
+    case "$rc" in
+      0) ;;
+      1) printf '%s\n' "$marca" | wal-g st put -s --force "$canario" >/dev/null
+         estado || { echo "ERRO: gravei o canário e não consegui reabri-lo com a chave atual." >&2; exit 1; } ;;
+      *) echo "$msg_chave Esta chave não abre o backup que já está no bucket: NÃO vou gravar um backup que ninguém conseguiria ler. Se está trocando a chave de propósito, use outro prefixo (WALG_S3_PREFIX); veja a rotação em docs/PRODUCAO.md §9." >&2; exit 1 ;;
+    esac ;;
+  verificar)
+    exigir
+    rc=0; estado || rc=$?
+    case "$rc" in
+      0) ;;
+      1) echo "ERRO: o bucket não tem o canário da chave ($canario): não há backup criptografado neste prefixo (WALG_S3_PREFIX errado, bucket vazio ou backup feito sem a chave)." >&2; exit 1 ;;
+      *) echo "$msg_chave Ela não abre o backup deste bucket. Nada foi baixado nem alterado." >&2; exit 1 ;;
+    esac ;;
+  *) echo "uso: nitrous-chave exigir|garantir|verificar" >&2; exit 2 ;;
+esac

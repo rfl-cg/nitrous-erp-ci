@@ -1,0 +1,14 @@
+#!/bin/bash
+# archive_command do Postgres: só envia o WAL se a chave de criptografia estiver certa (formato e canário do bucket). Sem ela falha (o Postgres guarda o WAL
+# e tenta de novo; nitrous-backup-status avisa) em vez de gravar o WAL em claro no R2.
+set -euo pipefail
+# O formato da chave não basta: uma 2ª chave válida sobre um bucket cifrado com a 1ª gravaria WAL ilegível, que a restauração trataria
+# como fim do arquivo. Por isso confere (ou grava, se for o primeiro envio) o canário, uma vez por chave: a marca em /tmp guarda só
+# um pedaço do hash da chave (a chave não é exposta) e some quando o contêiner é recriado.
+nitrous-chave exigir
+ok="/tmp/nitrous-chave-ok.$(printf '%s' "$WALG_LIBSODIUM_KEY" | sha256sum | cut -c1-16)"
+if [ ! -f "$ok" ]; then
+  nitrous-chave garantir
+  : > "$ok"
+fi
+exec wal-g wal-push "$1"

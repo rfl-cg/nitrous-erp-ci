@@ -1,0 +1,58 @@
+# TEMPORÁRIO (pacote banco-57): ensaio da imagem nova do Postgres no espelho. Só roda em branches `banco57-*`.
+name: banco-57 (imagem do Postgres)
+on:
+  push:
+    branches: ['banco57-*']
+permissions:
+  contents: read
+concurrency:
+  group: banco57-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ensaio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - name: publicar.sh com ENSAIAR=1 (registry local; constrói, Trivy, ensaia a MESMA imagem e só então envia)
+        run: |
+          docker run -d -p 127.0.0.1:5000:5000 --name registry registry:2
+          export NITROUS_PG_CMD="$(cat .foco/pg-cmd)"
+          ENSAIAR=1 bash deploy/postgres/publicar.sh localhost:5000/nitrous-postgres:ensaio
+          docker tag localhost:5000/nitrous-postgres:ensaio nitrous-postgres:ensaio-nova
+      - name: Trivy antes e depois (contagem por alvo)
+        if: always()
+        run: |
+          for v in antiga nova; do
+            echo "=================== imagem $v"
+            docker image inspect -f 'tamanho: {{.Size}}' nitrous-postgres:ensaio-$v || continue
+            for modo in --ignore-unfixed ''; do
+              docker run --rm -v nitrous-trivy-cache:/root/.cache -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.76.2 \
+                image --scanners vuln --severity HIGH,CRITICAL $modo --format json --quiet nitrous-postgres:ensaio-$v > /tmp/$v.json
+              echo "--- HIGH/CRITICAL ${modo:-(todos, também sem correção)}"
+              jq -r '.Results[]? | "\(.Target): \((.Vulnerabilities // []) | length)"' /tmp/$v.json
+              if [ -n "$modo" ]; then
+                jq -r '.Results[]? | .Target as $t | (.Vulnerabilities // [])[] | [$t, .VulnerabilityID, .Severity, .PkgName, .InstalledVersion, (.FixedVersion // "-")] | @tsv' /tmp/$v.json | sort
+              fi
+            done
+          done
+      - uses: actions/setup-go@v5
+        if: always()
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: govulncheck (binários da imagem nova e fonte do WAL-G)
+        if: always()
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          GV="$(go env GOPATH)/bin/govulncheck"
+          id=$(docker create nitrous-postgres:ensaio-nova)
+          docker cp "$id:/usr/local/bin/wal-g" /tmp/wal-g
+          docker cp "$id:/usr/local/bin/gosu" /tmp/gosu
+          docker rm "$id" >/dev/null
+          go version -m /tmp/gosu; go version -m /tmp/wal-g | grep -E '^/|walgVersion|-tags'
+          echo "=================== gosu (binário)"; "$GV" -mode=binary /tmp/gosu || true
+          echo "=================== wal-g (binário)"; "$GV" -mode=binary -show verbose /tmp/wal-g || true
+          echo "=================== wal-g (fonte v3.0.10, alcance pelo grafo de chamadas)"
+          git clone -q --depth 1 --branch v3.0.10 https://github.com/wal-g/wal-g /tmp/wal-g-src
+          cd /tmp/wal-g-src && GOTOOLCHAIN=go1.27.4 "$GV" -show verbose -tags disable_grpc_modules,grpcnotrace ./main/pg || true
