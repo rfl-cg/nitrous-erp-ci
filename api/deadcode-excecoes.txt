@@ -1,0 +1,9 @@
+# Exceções do `deadcode` (QUAL-02): um regex (grep -E) por linha; linhas com # e em branco são ignoradas.
+# Cada exceção diz o motivo. Lista lida por `bash scripts/go-checks.sh morto`.
+
+# Cópia adaptada de go-pkcs12 (BSD, THIRD_PARTY_NOTICES.md): mantém a API completa da biblioteca; só Decode via ler.go é usado.
+^internal/fiscal/pfx/pkcs12\.go:
+# Cliente da API do GestãoClick: método de leitura de detalhe do conector (parte da API do cliente, sem chamador ainda).
+^internal/migracao/gestaoclick/cliente\.go:.*Cliente\.Obter$
+# OE-32: marca o fluxo de pedido importado que não reserva estoque; o V-02b (importação de planilha) ainda vai chamá-la.
+^internal/vendas/reservas\.go:.*SemReserva$
