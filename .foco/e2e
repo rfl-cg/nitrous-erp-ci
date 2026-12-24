@@ -1,0 +1,1 @@
+tests/painel.spec.ts tests/mobile-ajuda-implantacao.spec.ts tests/mobile-agenda.spec.ts tests/mobile-agenda-camadas-fiscal.spec.ts tests/mobile-campo-catalogo.spec.ts tests/mobile-campo-alternativas.spec.ts tests/mobile-linha-tempo-cliente.spec.ts tests/mobile-modelos-pedido.spec.ts
