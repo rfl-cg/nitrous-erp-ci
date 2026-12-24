@@ -1,0 +1,27 @@
+.funcionario-form, .funcionario-form fieldset, .funcionario-form .fsec, .funcionario-form .fgrid > * { min-width: 0; }
+.funcionario-ip { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 12px; }
+.funcionario-ip input { width: 100%; min-height: 44px; font-size: 16px; }
+.funcionario-ip .btn { min-width: 44px; min-height: 44px; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+ .funcionario-form .fgrid > * { grid-column: auto; }
+ .funcionario-form .back { display: inline-flex; align-items: center; }
+ .funcionario-form .fgrid, .funcionario-form .lojas { grid-template-columns: minmax(0, 1fr); }
+ .funcionario-form input, .funcionario-form select, .funcionario-form textarea { font-size: 16px; min-height: 44px; }
+ .funcionario-form button, .funcionario-form .switch, .funcionario-form .back { min-height: 44px; }
+ .funcionario-form .dias { display: flex; flex-wrap: wrap; }
+ .funcionario-form .dias button { min-width: 44px; }
+ .funcionario-form .form-foot { flex-wrap: wrap; }
+}
+
+.func-email-pendente {
+  display: grid;
+  gap: 8px;
+  grid-column: 1 / -1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--warning-bg);
+  overflow-wrap: anywhere;
+}
+.func-email-pendente div { display: flex; gap: 8px; flex-wrap: wrap; }
+.func-email-pendente button { min-height: 44px; }
