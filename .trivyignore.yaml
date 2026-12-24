@@ -1,0 +1,58 @@
+# Riscos aceitos do Trivy (SEG-02). Cada item tem id, escopo, justificativa (statement) e, nas CVEs, validade (expired_at):
+# vencido, o achado volta a reprovar a CI e precisa ser reavaliado. Formato: https://trivy.dev/docs/latest/configuration/filtering/
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - deploy/postgres/Dockerfile
+      - deploy/test-go.Dockerfile
+    statement: >-
+      Sem USER de propósito. deploy/postgres/Dockerfile parte da imagem oficial postgres:17, cujo entrypoint inicia como root só para
+      ajustar o dono do volume e então abandona para o usuário postgres (gosu); trocar o USER quebra a criação do volume.
+      deploy/test-go.Dockerfile é a imagem de TESTE local (golang + xmllint), nunca vai a produção. As imagens de produção
+      (deploy/Dockerfile e api/Dockerfile) têm USER não root e passam.
+  - id: DS-0031
+    paths:
+      - deploy/postgres/Dockerfile
+    statement: >-
+      Falso positivo: WALG_LIBSODIUM_KEY_TRANSFORM=base64 só diz ao WAL-G em que formato a chave será entregue; o valor da chave
+      (WALG_LIBSODIUM_KEY) nunca entra na imagem, vem do ambiente em tempo de execução (docs/PRODUCAO.md §9).
+vulnerabilities:
+  - id: CVE-2026-97044
+    paths:
+      - usr/local/bin/wal-g
+    expired_at: 2027-02-28
+    statement: >-
+      WAL-G 3.0.10 (binário oficial, o mais novo estável) vem compilado com Go 1.27.4 e x/net 0.62.0. Em produção ele nem roda
+      hoje (archive_mode=off, sem R2); com o R2 ligado é só CLIENTE do nosso bucket. IDNA: CPU com nome de host enorme. O WAL-G alcança o código, mas o host vem da nossa configuração (AWS_ENDPOINT) ou do próprio armazenamento; o efeito é só CPU.
+  - id: CVE-2026-97048
+    paths:
+      - usr/local/bin/wal-g
+    expired_at: 2027-02-28
+    statement: >-
+      WAL-G 3.0.10 (ver CVE-2026-97044). Tipo de mídia: memória ao interpretar formulário/multipart RECEBIDO. O WAL-G só abre servidor HTTP com HTTP_LISTEN, que não definimos.
+  - id: CVE-2026-97049
+    paths:
+      - usr/local/bin/wal-g
+    expired_at: 2027-02-28
+    statement: >-
+      WAL-G 3.0.10 (ver CVE-2026-97044). Content-Disposition em multipart recebido: o mesmo servidor HTTP opcional (HTTP_LISTEN), que não definimos.
+  - id: CVE-2026-97050
+    paths:
+      - usr/local/bin/wal-g
+    expired_at: 2027-02-28
+    statement: >-
+      WAL-G 3.0.10 (ver CVE-2026-97044). encoding/json: memória ao decodificar JSON malicioso. O JSON que o WAL-G lê são os metadados gravados por ele mesmo no nosso bucket.
+  - id: CVE-2026-97053
+    paths:
+      - usr/local/bin/wal-g
+    expired_at: 2027-02-28
+    statement: >-
+      WAL-G 3.0.10 (ver CVE-2026-97044). Proxy https:// reaproveitado para o host de destino. Não há HTTP_PROXY/HTTPS_PROXY no acessório.
+  - id: CVE-2021-38599
+    paths:
+      - usr/local/bin/wal-g
+    expired_at: 2027-02-28
+    statement: >-
+      Falso positivo: a falha é do WAL-G anterior à 1.1 (binário sem libsodium gravava em claro). O Trivy compara a pseudo-versão
+      v0.0.0-... do módulo principal; o binário é o 3.0.10, compilado com a etiqueta libsodium, e o teste de restauração confere que
+      os objetos do S3 saem cifrados (deploy/backup/testar-restauracao-local.sh).
