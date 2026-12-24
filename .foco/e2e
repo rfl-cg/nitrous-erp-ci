@@ -1,0 +1,1 @@
+tests/acesso-campos.spec.ts tests/acesso-limite-aprovacao.spec.ts tests/mobile-aprovacoes-mcp.spec.ts tests/mobile-alteracao-lancada.spec.ts tests/mobile-teclado-linhas.spec.ts
