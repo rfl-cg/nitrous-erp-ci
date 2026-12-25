@@ -1,0 +1,1 @@
+tests/mobile-venda-fator.spec.ts tests/mobile-compra-fator.spec.ts tests/mobile-compra-custo.spec.ts tests/mobile-custo-loja.spec.ts tests/mobile-embalagens.spec.ts tests/mobile-pedido-passos.spec.ts tests/mobile-campo-repetir.spec.ts tests/mobile-conversa-opera.spec.ts
