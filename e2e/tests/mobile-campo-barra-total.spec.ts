@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+import { cadastrarEmpresa, emailsUnicos, SENHA } from "./helpers/empresa";
+import { contextoDoPerfil } from "./helpers/perfil";
+
+// O total do pedido na barra do Modo vendedor aparece inteiro, de mil a cem mil reais: cortado, ele era lido como outro valor.
+test("o total grande do pedido aparece inteiro na barra", async ({ browser }, info) => {
+  const email = emailsUnicos("barratotal", info)("admin");
+  const ctx = await contextoDoPerfil(browser, info);
+  const page = await ctx.newPage();
+  await cadastrarEmpresa(page, `Barra ${Date.now().toString(36)} ${info.project.name}`, email, { nome: "Admin Barra" });
+  const login = await page.request.post("/v1/auth/login", { data: { email, senha: SENHA } });
+  const h = { Authorization: `Bearer ${(await login.json()).access_token}` };
+  const loja = (await (await page.request.get("/v1/lojas", { headers: h })).json())[0].id;
+  const tabela = ((await (await page.request.get("/v1/tabelas-preco", { headers: h })).json()) as { id: string; padrao: boolean }[]).find((t) => t.padrao)!.id;
+  const p = await page.request.post("/v1/produtos", { headers: h, data: { nome: "Gerador Portátil Lume", custo: "10,00", precos: [{ tabela_id: tabela, valor: "1234.56" }], lojas: [{ loja_id: loja, atual: "200" }] } });
+  expect(p.ok(), await p.text()).toBeTruthy();
+
+  await page.goto("/campo");
+  const total = page.getByTestId("campo-barra-total");
+  // quanto o texto do total passa da própria caixa (cortado) e da pílula (vazado), em px
+  const sobra = () =>
+    total.evaluate((b) => {
+      const caixa = b.getBoundingClientRect();
+      const pilula = b.closest(".cp-tp")!.getBoundingClientRect();
+      return Math.max(b.scrollWidth - b.clientWidth, pilula.left - caixa.left, caixa.right - pilula.right);
+    });
+  const mais = page.getByRole("button", { name: "Mais Gerador Portátil Lume" }).first(); // no tablet de duas colunas o painel do pedido repete o botão
+  await page.getByRole("button", { name: "Adicionar Gerador Portátil Lume" }).click();
+  let unidades = 1;
+  for (const [alvo, valor] of [[1, "1.234,56"], [10, "12.345,60"], [100, "123.456,00"]] as const) {
+    for (; unidades < alvo; unidades++) await mais.click();
+    await expect(total).toContainText(valor);
+    expect(await sobra(), `R$ ${valor}`).toBeLessThanOrEqual(1);
+  }
+  await ctx.close();
+});
