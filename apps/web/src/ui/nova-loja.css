@@ -1,0 +1,21 @@
+.nova-loja { display: flex; flex-direction: column; gap: 12px; }
+.nova-loja .cfg-auto { margin-top: 0; }
+.nova-loja .acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.nl-sem { align-self: flex-start; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--text-2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
+.nl-lista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nl-item { display: flex; align-items: flex-start; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; }
+.nl-corpo { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+.nl-corpo small { color: var(--text-3); font-size: 12.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.nl-cnpj { font-size: 13px; color: var(--text-2); }
+.nl-estado { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; color: var(--text-3); }
+.nl-estado svg { flex: none; width: 15px; height: 15px; }
+.nl-estado.ok { color: var(--success); }
+.nl-estado.alerta { color: var(--warning); }
+.nl-corpo .btn { align-self: flex-start; }
+.sheet .nova-loja .acts { position: sticky; bottom: 0; padding: 8px 0; background: var(--surface); }
+@media (pointer: coarse) {
+  .nova-loja .acts .btn { min-height: var(--tap, 44px); }
+  .nl-sem, .nl-corpo .btn { min-height: var(--tap, 44px); }
+  .nl-tirar { width: 44px; height: 44px; }
+  .nl-corpo input { min-height: 44px; font-size: 16px; }
+}
