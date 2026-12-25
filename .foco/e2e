@@ -1,0 +1,1 @@
+tests/mobile-relatorios-agendados.spec.ts tests/mobile-relatorios-personalizados.spec.ts tests/mobile-google-agenda.spec.ts tests/acesso-sessoes.spec.ts tests/cf02-lojas.spec.ts
