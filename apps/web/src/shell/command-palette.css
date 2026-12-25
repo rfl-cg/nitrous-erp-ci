@@ -1,0 +1,13 @@
+/* A geometria original da paleta continua exclusiva do desktop. */
+/* com o teclado aberto, a folha encolhe para a área visível (--vv-h, da Sheet/M-05) e os resultados não ficam atrás dele */
+html:not([data-ui="desktop"]) .sheet:has(.cmdk-mobile) { height: var(--vv-h, 100dvh); max-height: var(--vv-h, 100dvh); border-radius: 0; padding-top: env(safe-area-inset-top, 0px); }
+.sheet:has(.cmdk-mobile) .modal-body { padding: 0; display: flex; overflow: hidden; }
+.cmdk-mobile { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+.cmdk-mobile .cmdk-input input { min-width: 0; font-size: 16px; min-height: 44px; }
+.cmdk-mobile .cmdk-list { flex: 1; min-height: 0; max-height: none; overflow: auto; }
+.cmdk-mobile .cmdk-list .it { min-height: 44px; overflow-wrap: anywhere; }
+.cmdk-mobile .cmdk-list .it small { margin-left: auto; }
+html:not([data-ui="desktop"]) .cmdk-foot { display: none; }
+@media (pointer: coarse), (hover: none) {
+  .kbd, .keyboard-help, .cmdk-foot { display: none !important; }
+}
