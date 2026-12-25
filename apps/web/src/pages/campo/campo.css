@@ -1,0 +1,133 @@
+/*
+ * Modo vendedor (/campo). Tudo aqui mora sob `.campo` ou nas classes `cp-*`, e este arquivo só carrega com o chunk do campo:
+ * o ERP (computador e telas atuais) não é afetado. Só `transform`/`opacity` animam.
+ */
+.campo { --col: 480px; --cp-bar: 62px; min-height: 100dvh; background: var(--bg); color: var(--text); }
+html:has(.campo) .toasts { bottom: calc(62px + 28px + var(--safe-b, 0px)); } /* --cp-bar mora em .campo, fora do alcance dos avisos */
+
+/* cabeçalho enxuto: marca, título da tela e a loja */
+.cp-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: var(--safe-t, 0px) max(12px, var(--safe-r, 0px)) 0 max(12px, var(--safe-l, 0px)); background: var(--surface); border-bottom: 1px solid var(--border); }
+.cp-top .mark { flex: none; }
+.cp-tt { min-width: 0; line-height: 1.2; }
+.cp-tt h1 { margin: 0; font-size: 16px; font-weight: 600; }
+.cp-tt small { display: flex; align-items: center; gap: 4px; color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-tt small .ic { width: 12px; height: 12px; flex: none; }
+
+/* coluna de conteúdo: celular ocupa tudo; computador, 480 px no centro */
+.cp-col { max-width: var(--col); margin-inline: auto; padding: 0 0 calc(var(--cp-bar) + 36px + var(--safe-b, 0px)); }
+.cp-pg { padding: 12px max(12px, var(--safe-r, 0px)) 0 max(12px, var(--safe-l, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.cp-centro { display: grid; place-items: center; padding: 40px 0; }
+.cp-top { justify-content: flex-start; }
+@media (min-width: 481px) { .cp-top { padding-left: max(12px, calc(50% - var(--col) / 2 + 12px)); } }
+
+/* busca */
+.cp-busca { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--text-2); }
+.cp-busca:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cp-busca input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 16px; }
+.cp-busca input::-webkit-search-cancel-button { appearance: none; -webkit-appearance: none; } /* o «×» é o nosso (.cp-busca-x) */
+
+/* linhas de produto e do pedido */
+.cp-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.cp-prod { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.cp-prod:last-child { border-bottom: 0; }
+.cp-prod-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-prod-tx b { font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere; }
+.cp-mt { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--text-2); font-size: 12.5px; }
+.cp-pz { font-weight: 600; font-size: 14.5px; } .cp-pz small { color: var(--text-2); font-weight: 400; }
+.cp-add, .cp-stp button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: var(--radius-lg); background: var(--surface); color: var(--accent-text); }
+.cp-add:disabled { opacity: .5; }
+.cp-stp { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.cp-stp b { min-width: 30px; text-align: center; font-size: 15px; font-weight: 600; }
+
+/* total, avisos, cartões */
+.cp-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 4px 0; color: var(--text-2); }
+.cp-total b { font-size: 20px; color: var(--text); font-weight: 600; }
+.cp-nota { margin: 0; text-align: center; color: var(--text-2); font-size: 13px; }
+.cp-descartar { align-self: center; min-height: 44px; }
+.cp-aviso { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--warning); border-radius: var(--radius-lg); background: var(--warning-bg); color: var(--text); font-size: 13.5px; }
+.cp-aviso-ac { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cp-card { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--text); text-decoration: none; min-height: 56px; }
+.cp-card span { color: var(--text-2); font-size: 13px; }
+
+/* usadas por mais de uma tela: moram aqui, na folha da casca, para não depender de qual tela foi aberta antes */
+.rt-off { display: flex; align-items: flex-start; gap: 6px; text-align: left; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radius-card); background: var(--warning-bg); color: var(--text); }
+.rt-off .ic { flex: none; width: 18px; height: 18px; color: var(--warning); margin-top: 1px; }
+.cp-lab-r { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+.cp-pts { padding: 12px; border: 1px solid var(--warning); border-radius: var(--radius-lg); background: var(--warning-bg); }
+.cp-pts h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--warning); }
+.cp-pts ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.cp-q { flex: none; min-width: 34px; font-weight: 600; font-size: 14px; color: var(--text-2); }
+
+/* barra inferior flutuante: Catálogo · pedido · Pedidos · Mais */
+.cp-fbar { position: fixed; z-index: 12; left: max(10px, var(--safe-l, 0px)); right: max(10px, var(--safe-r, 0px)); bottom: calc(12px + var(--safe-b, 0px)); height: var(--cp-bar); display: flex; gap: 3px; padding: 4px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--float-shadow); }
+@media (min-width: 481px) { .cp-fbar { left: max(10px, calc(50% - var(--col) / 2 + 10px)); right: max(10px, calc(50% - var(--col) / 2 + 10px)); } }
+.cp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: var(--radius-card); background: transparent; font-size: 11px; font-weight: 500; color: var(--text-2); text-decoration: none; position: relative; }
+.cp-t .ic { width: 22px; height: 22px; }
+.cp-t.on { background: var(--accent-bg); color: var(--accent-text); }
+/* RV-04: o fundo do item atual é o indicador que desliza (IndicadorBarra); sem JS, o fundo do próprio item continua valendo */
+.cp-ind { position: absolute; z-index: 0; left: 0; top: 0; border-radius: var(--radius-card); background: var(--accent-bg); opacity: 0; pointer-events: none; }
+.cp-fbar:has(.cp-ind[data-pos]) .cp-t.on { background: transparent; }
+.cp-t { z-index: 1; }
+.cp-tp { flex: 2.7; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: var(--radius-card); background: var(--accent); color: var(--on-accent); text-decoration: none; }
+.cp-tp .ic { width: 22px; height: 22px; flex: none; }
+.cp-tp.vazio { background: var(--accent-bg); color: var(--accent-text); justify-content: center; }
+.cp-tp.parado { background: var(--warning); color: var(--on-accent); }
+.cp-l { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-l b { font-size: 16.5px; font-weight: 600; }
+.cp-tp.vazio .cp-l { flex: none; } .cp-tp.vazio .cp-l b { font-size: 14.5px; }
+
+/* tablet: a barra vira o trilho lateral */
+html[data-ui="tablet"] .campo { --col: none; }
+html[data-ui="tablet"] .cp-col { margin-inline: 0; padding-left: 84px; padding-bottom: 24px; max-width: 760px; }
+html[data-ui="tablet"] .cp-top { padding-left: 92px; }
+html[data-ui="tablet"] .cp-fbar { left: max(8px, var(--safe-l, 0px)); right: auto; top: 8px; bottom: 8px; width: 68px; height: auto; flex-direction: column; border-radius: 18px; }
+html[data-ui="tablet"] .cp-t { flex: 0 0 64px; }
+html[data-ui="tablet"] .cp-t:last-child { margin-top: auto; }
+html[data-ui="tablet"] .cp-tp { flex: 0 0 96px; flex-direction: column; justify-content: center; gap: 2px; padding: 0; text-align: center; }
+html[data-ui="tablet"] .cp-tp .cp-l { flex: none; align-items: center; font-size: 10.5px; white-space: normal; }
+html[data-ui="tablet"] .cp-tp .cp-l span { display: none; }
+html[data-ui="tablet"] .cp-tp .cp-l b { font-size: 11px; }
+html[data-ui="tablet"] .cp-tp.vazio .cp-l b { font-size: 11px; }
+
+/* folha «Mais» */
+.cp-mais { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; }
+.cp-mais-quem { display: flex; align-items: center; gap: 10px; } .cp-mais-quem small { display: block; color: var(--text-2); }
+.cp-mais-lin { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.cp-mais-lin .seg button { min-width: 44px; min-height: 36px; }
+.cp-mais-it { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 8px; border: 0; background: transparent; color: var(--text); text-align: left; border-radius: var(--radius); }
+.cp-ok { margin-left: auto; color: var(--accent-text); }
+.cp-voltar, .cp-sair, .cp-ao-cliente { min-height: 48px; justify-content: center; }
+.cp-voltar { border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .cp-fbar, .cp-t, .cp-tp { transition: none; } }
+
+/*
+ * Tablet na horizontal (VC-11, 1024 e 1180): catálogo à esquerda e o pedido fixo à direita, no mesmo `useCarrinho`. Adicionar
+ * um produto não troca de tela. Em retrato (820) e no celular nada muda (a classe `cp-duas` nem existe). O desktop não é tocado.
+ */
+html[data-ui="tablet"] .campo.cp-duas { --cp-painel: 380px; --cp-topo: 56px; display: grid; grid-template-columns: 84px minmax(0, 1fr) var(--cp-painel); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+@media (min-width: 1280px) { html[data-ui="tablet"] .campo.cp-duas { --cp-painel: 420px; } }
+html[data-ui="tablet"] .cp-duas .cp-top { grid-column: 1 / -1; }
+html[data-ui="tablet"] .cp-duas .cp-col { grid-column: 2; grid-row: 2; margin: 0; padding-left: 0; max-width: none; min-width: 0; }
+html[data-ui="tablet"] .cp-duas .cp-pg { padding-left: 4px; padding-right: 14px; }
+html[data-ui="tablet"] .cp-duas .cp-painel { grid-column: 3; grid-row: 2; position: sticky; top: var(--cp-topo); height: calc(100dvh - var(--cp-topo)); overflow-y: auto; overscroll-behavior: contain; border-left: 1px solid var(--border); background: var(--bg); min-width: 0; }
+/* o catálogo vira grade de cartões (2 colunas), em vez de lista */
+html[data-ui="tablet"] .cp-duas .cp-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; border: 0; background: transparent; overflow: visible; }
+html[data-ui="tablet"] .cp-duas .cp-prod { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+/* o pedido no painel: o rodapé (total, margem e botão único) gruda no pé do painel, em vez de flutuar sobre a barra */
+html[data-ui="tablet"] .cp-duas .cp-pedido-painel { padding-bottom: 0; min-height: 100%; }
+html[data-ui="tablet"] .cp-duas .cp-pedido-painel .cp-sum { position: sticky; z-index: 2; left: auto; right: auto; bottom: 0; max-width: none; margin: auto -2px 0; border-radius: var(--radius-card) 16px 0 0; box-shadow: none; border-bottom: 0; }
+html[data-ui="tablet"] .cp-duas .cp-pedido-painel { padding-right: 12px; padding-left: 12px; }
+/* avisos no canto do catálogo (o pé do painel tem o botão do pedido) */
+html[data-ui="tablet"]:has(.cp-duas) .toasts { right: auto; left: 100px; bottom: 24px; align-items: flex-start; }
+
+/* Modo vendedor: microfone no centro da barra flutuante */
+.cp-fbar .cp-mic { position: relative; width: 56px; height: 56px; margin-top: -22px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; justify-self: center; align-self: start; box-shadow: 0 8px 18px -6px rgba(229, 80, 15, .55), 0 0 0 4px var(--surface); touch-action: manipulation; }
+.cp-fbar .cp-mic:active { transform: scale(.94); }
+html[data-ui="tablet"] .cp-fbar .cp-mic { margin-top: 0; width: 48px; height: 48px; align-self: center; box-shadow: none; }
+/* 360 px: com o microfone no meio, as abas passavam para 40 px; microfone e pílula do pedido encolhem só aqui para manter 44 px de alvo */
+@media (max-width: 380px) {
+  html:not([data-ui="tablet"]) .cp-fbar { gap: 2px; }
+  html:not([data-ui="tablet"]) .cp-fbar .cp-mic { width: 48px; height: 48px; margin-top: -18px; }
+  html:not([data-ui="tablet"]) .cp-fbar .cp-tp { flex: 2; padding: 0 8px; gap: 6px; }
+}
