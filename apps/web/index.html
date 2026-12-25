@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-density="comfortable">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e0531f" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Nitrous ERP</title>
+    <script>
+      try { const p = JSON.parse(localStorage.getItem("nitrous:prefs") || "{}"); if (p.theme) document.documentElement.dataset.theme = p.theme; if (p.density) document.documentElement.dataset.density = p.density; } catch {}
+      // Telas de entrada (escuras nos dois temas): a primeira pintura já sai escura; main.tsx tira a marca quando a primeira tela monta.
+      if (/^\/(login|cadastro|esqueci-senha|redefinir-senha|confirmar-email|cancelar-troca-email|a|oauth\/autorizar|contador\/(entrar|aceitar))\/?$/.test(location.pathname)) document.documentElement.dataset.entrada = "";
+      // A-01 «Tamanho da tela»: mesma conta de lib/tamanho-tela.ts (a dica guardada ou, sem dica, o automático do aparelho: TAMANHO-62;
+      // limitado para a largura efetiva ficar >= 320 px). Mantenha os dois iguais (apps/web/tests/tamanho-tela.test.mjs confere).
+      (function () {
+        var z = 1;
+        try {
+          var t = 100;
+          try {
+            var k = outerWidth / innerWidth;
+            if (!/^\/campo(\/|$)/.test(location.pathname) && matchMedia("(hover: hover) and (pointer: fine)").matches && screen.width / (k > 1.07 ? k : 1) >= 1600) t = 125;
+          } catch (e) {}
+          try { var d = Number(localStorage.getItem("nitrous:tamanho-tela")); if ([90, 100, 110, 125, 150, 175].indexOf(d) >= 0) t = d; } catch (e) {}
+          var ok = [90, 100, 110, 125, 150, 175].filter(function (x) { return x <= t && innerWidth * 100 / x >= 320; });
+          if (ok.length) { z = ok[ok.length - 1] / 100; if (z !== 1) { var r = document.documentElement; r.style.zoom = z; r.style.setProperty("--z", z); r.dataset.zoom = Math.round(z * 100); } }
+        } catch (e) {}
+        try { var m = function (q) { return matchMedia(q).matches; }; var l = innerWidth / z; document.documentElement.dataset.ui = (z === 1 ? m("(max-width: 767px)") : l < 768) ? "celular" : m("(pointer: coarse)") && (z === 1 ? m("(max-width: 1366px)") : l <= 1366) ? "tablet" : "desktop"; } catch (e) {}
+      })();
+
+      // A-01: o zoom não muda as media queries. Aqui as de largura/altura em px são reescritas (x zoom; max: (n+1)*zoom - 0.02, sem fresta com o min irmão),
+      // para o layout reorganizar pela largura efetiva (WCAG 1.4.10). Só age com zoom diferente de 100%; folhas que chegam depois (rotas) entram sozinhas.
+      (function () {
+        var orig = new WeakMap(), zoom = 1, obs = false;
+        var re = /(\(\s*)((?:min-|max-)?(?:width|height))(\s*:\s*)(\d+(?:\.\d+)?)px/g;
+        var r2 = function (n) { return Math.round(n * 100) / 100; };
+        function regras(lista) {
+          for (var i = 0; i < lista.length; i++) {
+            var r = lista[i];
+            if (r instanceof CSSMediaRule) {
+              if (!orig.has(r)) orig.set(r, r.media.mediaText);
+              var o = orig.get(r), n = zoom === 1 ? o : o.replace(re, function (_, a, f, c, v) { return a + f + c + (f.indexOf("max-") === 0 ? r2((+v + 1) * zoom - 0.02) : r2(+v * zoom)) + "px"; });
+              if (r.media.mediaText !== n) r.media.mediaText = n;
+            }
+            if (r.cssRules && r.cssRules.length) regras(r.cssRules);
+          }
+        }
+        function folha(s) { try { regras(s.cssRules); } catch (e) {} }
+        window.__nitrousMedia = function (z) {
+          zoom = z;
+          for (var i = 0; i < document.styleSheets.length; i++) folha(document.styleSheets[i]);
+          if (obs) return;
+          obs = true;
+          new MutationObserver(function (ms) {
+            if (zoom === 1) return;
+            ms.forEach(function (m) { m.addedNodes.forEach(function (n) {
+              if (n instanceof HTMLLinkElement) { if (n.sheet) folha(n.sheet); else n.addEventListener("load", function () { if (n.sheet) folha(n.sheet); }, { once: true }); }
+              else if (n instanceof HTMLStyleElement && n.sheet) folha(n.sheet);
+            }); });
+          }).observe(document.head, { childList: true });
+        };
+        var d = Number(document.documentElement.dataset.zoom);
+        if (d) window.__nitrousMedia(d / 100);
+        // A impressão não segue o zoom (styles.css): as media queries voltam ao papel enquanto ela dura.
+        var naTela = 1;
+        addEventListener("beforeprint", function () { naTela = zoom; if (naTela !== 1) window.__nitrousMedia(1); });
+        addEventListener("afterprint", function () { if (naTela !== 1) window.__nitrousMedia(naTela); naTela = 1; });
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
