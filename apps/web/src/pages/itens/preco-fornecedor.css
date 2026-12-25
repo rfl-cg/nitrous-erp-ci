@@ -1,0 +1,22 @@
+/* FOR-01: preço do fornecedor com vigência e histórico (aba Fornecedores da ficha). Só transform/opacity animam; nada de gradiente. */
+.pf { margin-top: 18px; }
+.pf h3 { margin: 0 0 4px; font-size: 14px; }
+.pf-nota { margin: 0 0 10px; font-size: var(--fs-sm); }
+.pf-acoes { white-space: nowrap; text-align: right; }
+.pf-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: var(--fs-xs); line-height: 18px; margin-left: 4px; color: var(--text-3); }
+.pf-tag.on, .pf-tag.vigente { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.pf-tag.vencido { border-color: var(--danger); color: var(--danger); }
+.pf-hist { margin-top: 12px; }
+.pf-hist summary { cursor: pointer; font-size: 13px; min-height: 32px; display: flex; align-items: center; }
+.pf-hist .mini-list li { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; align-items: center; }
+.repos-motivo-forn { display: block; font-size: var(--fs-sm); color: var(--text-3); overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .pf-acoes { text-align: left; }
+  .pf-form.fgrid.g2 { grid-template-columns: 1fr; }
+  .pf-hist .mini-list li { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (pointer: coarse) {
+  .pf-acoes .btn { min-height: 44px; }
+  .pf-hist summary { min-height: 44px; }
+  .pf-form input { font-size: 16px; min-height: 44px; }
+}

@@ -1,0 +1,45 @@
+/* Configurações › Estoque no catálogo do vendedor (VC-03). No celular as colunas viram uma só e a lista vira linhas de 44 px. */
+.cfg-campo { max-width: 1040px; }
+.cfg-campo-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cfg-campo-esq, .cfg-campo-dir { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cfg-campo-painel { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cfg-campo-painel h4 { margin: 0 0 8px; font-size: 13px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.cfg-campo-painel dl { margin: 0; }
+.cfg-campo-painel dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+.cfg-campo-painel dl > div:first-child { border-top: 0; }
+.cfg-campo-painel dd { margin: 0; text-align: right; color: var(--text-2); }
+.cfg-campo-painel p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.cfg-campo-painel p b { color: var(--text); }
+.cfg-campo-sw { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cfg-campo-sw small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--fs-md); }
+.cfg-campo-busca { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text-2); }
+.cfg-campo-busca:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cfg-campo-busca input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 16px; }
+.cfg-campo-tab { border: 1px solid var(--pill-border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.cfg-campo-tab.off { opacity: .55; }
+.cfg-campo-th, .cfg-campo-tr { display: grid; grid-template-columns: minmax(0, 1fr) 90px 230px; align-items: center; gap: 12px; padding: 0 16px; }
+.cfg-campo-th { min-height: 40px; background: var(--surface-2); color: var(--text-2); font-size: var(--fs-sm); font-weight: 600; }
+.cfg-campo-tr { min-height: 52px; border-top: 1px solid var(--border); font-size: 14px; }
+.cfg-campo-tr .r, .cfg-campo-th .r { text-align: right; }
+.cfg-campo-tr .sw2 { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.cfg-campo-tr .sw2 small { color: var(--text-2); font-size: var(--fs-sm); }
+.cfg-campo-nota { color: var(--text-3); }
+.cfg-campo-vazio { margin: 0; padding: 16px; text-align: center; color: var(--text-2); font-size: 13.5px; }
+@media (max-width: 820px) {
+  .cfg-campo-cols { grid-template-columns: minmax(0, 1fr); }
+  .cfg-campo-dir { order: -1; }
+  .cfg-campo-th { display: none; }
+  .cfg-campo-tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; row-gap: 0; padding: 6px 14px; min-height: 56px; }
+  .cfg-campo-tr > span:first-child { grid-column: 1; font-weight: 500; }
+  .cfg-campo-tr > .r { grid-column: 1; grid-row: 2; text-align: left; color: var(--text-2); font-size: var(--fs-sm); }
+  .cfg-campo-tr > .r::after { content: " produtos"; }
+  .cfg-campo-tr > .sw2 { grid-column: 2; grid-row: 1 / span 2; }
+  .cfg-campo-tr .sw2 small { display: none; }
+}
+
+/* toque: interruptor com alvo de 44 px (a trilha continua do tamanho de sempre), como no assistente */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cfg-campo .switch, :is(html[data-ui="celular"], html[data-ui="tablet"]) .cfg-campo .switch[aria-checked="true"] { width: 56px; height: 44px; background: transparent; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cfg-campo .switch::before { content: ""; position: absolute; left: 10px; right: 10px; top: 12px; bottom: 12px; border-radius: 999px; background: var(--border-strong); transition: background-color var(--fast); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cfg-campo .switch[aria-checked="true"]::before { background: var(--accent); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cfg-campo .switch i { top: 14px; left: 12px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cfg-campo .switch[aria-checked="true"] i { transform: translateX(16px); }

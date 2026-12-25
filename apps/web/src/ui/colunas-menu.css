@@ -1,0 +1,14 @@
+/* Menu «Colunas» (ui/ColunasMenu.tsx). Vale no menu do computador (.pop) e na folha do toque. */
+.colunas-menu .h { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-s); color: var(--text-3); padding: 6px 8px 4px; }
+.colunas-menu .h button { border: 0; background: transparent; color: var(--accent-text); font-size: var(--fs-s); font-weight: 600; padding: 0; }
+.colunas-menu label.it { cursor: pointer; }
+.colunas-menu label.off { opacity: .55; cursor: not-allowed; }
+.colunas-menu .nm { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.colunas-menu .nm em { font-style: normal; font-size: var(--fs-s); color: var(--text-3); }
+.colunas-menu .foot { font-size: var(--fs-s); color: var(--text-3); padding: 6px 8px 4px; }
+
+/* no toque a linha é o alvo: 44 px (dentro da moldura não vale a regra do `.it` filho direto do `mobile.css`) */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .colunas-menu label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; font-size: 16px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .colunas-menu .h button { min-height: 44px; min-width: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .colunas-menu .nm em { font-size: var(--fs-sm); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .colunas-menu .foot { font-size: var(--fs-sm); padding-top: 8px; }
