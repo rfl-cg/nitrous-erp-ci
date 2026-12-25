@@ -1,0 +1,3 @@
+[
+ {"id":"120","shortId":"NITROUS-API-20","title":"falha @rafael tel (11) 99999-8888 ou +55 11 99999-8888 ip 2001:db8::1 e fe80::1 hora 12:29:26 jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abc123xyz sntryu_abcdefghijklmnop ghp_abcdefghijklmnopqrstuvwxyz0123 sk-abcdefghijklmnop1234 cnpj 12.ABC.345/01DE-35 e 12ABC34501DE35 seg1 token=abcdefghijkl12/restOfSecretValueXYZ seg2 Bearer Ab3dEfGh1jKl99+MoreSecretBytesHere seg3 eyJhbGciOiJIUzI1NiJ9.abcdefghijkl12.sigsigsig ref #42\r\nlinhaquebra","culprit":"internal/app.Salvar","level":"error","status":"unresolved","firstSeen":"2026-11-30T10:00:00Z","lastSeen":"2026-11-30T12:00:00Z","count":"4","userCount":1,"permalink":"https://nitrous-kf.sentry.io/issues/120/","project":{"slug":"nitrous-api"},"metadata":{}}
+]
