@@ -1,0 +1,28 @@
+/* OE-10: embalagens do produto (cadastro, linha de venda e de compra). Só transform/opacity animam; nada de gradiente. */
+.emb-padroes { margin-bottom: 14px; }
+.emb-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.emb-tabela td { vertical-align: middle; }
+.emb-tabela .emb-base td { background: var(--surface-2); }
+.emb-acoes { white-space: nowrap; text-align: right; }
+.emb-nota { font-size: 12px; }
+.emb-rodape { margin: 10px 0 0; font-size: 12px; }
+.emb-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border-strong); font-size: 11px; line-height: 18px; margin-right: 4px; }
+.emb-tag.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.emb-form .toggles { margin-top: 14px; }
+.emb-suf { display: inline-flex; align-items: center; padding: 0 10px; border: 1px solid var(--border-strong); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface-2); color: var(--text-3); font-size: 13px; }
+.emb-form .inbtn input.num { border-radius: var(--radius) 0 0 var(--radius); }
+/* linha de venda e de compra: a unidade escolhida e a conta */
+.emb-sel { margin-top: 6px; max-width: 100%; }
+.emb-conta { display: block; margin-top: 4px; font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.emb-conta.neg { color: var(--danger); }
+/* na grade, a mensagem longa quebra em vez de alargar a coluna até ser cortada */
+td .emb-conta.neg { max-width: 24ch; white-space: normal; }
+@media (max-width: 820px) {
+  .emb-acoes { text-align: left; }
+  .emb-form .fgrid.g2 { grid-template-columns: 1fr; }
+  .emb-sel { min-height: 44px; font-size: 16px; }
+}
+@media (pointer: coarse) {
+  .emb-sel { min-height: 44px; font-size: 16px; }
+  .emb-form .toggles label { min-height: 44px; }
+}
