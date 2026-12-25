@@ -1,0 +1,9 @@
+{
+  "seller_id": "1001",
+  "query": null,
+  "paging": { "limit": 20, "total": 3 },
+  "results": ["MLB3000000001", "MLB3000000002", "MLB3000000003"],
+  "scroll_id": "DXF1ZXJ5QW5kRmV0Y2gBAAAAAAAAbx8WRjFYc3pUc0hS",
+  "orders": [{ "id": "stop_time_asc", "name": "Stop time asc" }],
+  "available_orders": []
+}
