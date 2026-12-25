@@ -1,0 +1,47 @@
+.confirmacao-destino { overflow-wrap: anywhere; }
+.confirmacao-campo { display: grid; gap: 8px; text-align: center; font-size: 13px; font-weight: 500; color: var(--text-2); }
+.confirmacao-otp { position: relative; display: block; }
+.confirmacao-otp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: text; }
+.confirmacao-casas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 46px)) minmax(4px, 10px) repeat(3, minmax(0, 46px));
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 1.5vw, 8px);
+  color: var(--text);
+  pointer-events: none;
+}
+.confirmacao-casas::after {
+  content: "";
+  grid-area: 1 / 4;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.confirmacao-casas span {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: 600 23px var(--mono);
+}
+.confirmacao-casas .ativa { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.confirmacao-otp input[aria-invalid="true"] + .confirmacao-casas span { border-color: var(--danger); box-shadow: 0 0 0 2px var(--danger-bg); }
+.confirmacao-otp input:disabled + .confirmacao-casas span { background: var(--surface-2); }
+.confirmacao-prazo, .confirmacao-acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.confirmacao-prazo { justify-content: center; color: var(--text-2); font-size: 13px; }
+.confirmacao-prazo b { font-family: var(--mono); }
+.confirmacao-prazo.quase { color: var(--warning); }
+.confirmacao-acoes { justify-content: center; }
+.confirmacao-acoes .btn { flex: 1; min-height: 44px; white-space: nowrap; }
+.confirmacao-ajuda { text-align: center; }
+.confirmacao-nota { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--info-bg); color: var(--info); font-size: 13px; }
+.confirmacao-nota.aviso { background: var(--warning-bg); color: var(--warning); }
+.confirmacao-nota svg { flex-shrink: 0; margin-top: 2px; }
+
+@media (max-width: 380px) {
+  .confirmacao-casas span { min-height: 52px; font-size: 21px; }
+  .confirmacao-acoes { flex-direction: column; align-items: stretch; }
+}
+.confirmacao-nota.confirmada { background: var(--success-bg); color: var(--success); }
