@@ -1,0 +1,60 @@
+/* YT-06: quadro de pedidos (design/quadro-pedidos-preview.html). Só transform e opacity animam. */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; align-items: start; }
+html[data-ui="tablet"] .board { grid-auto-columns: 264px; }
+.board .col { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 420px; padding: 10px; border-radius: var(--radius-card); background: var(--surface-2); scroll-snap-align: start; }
+.board .col::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px dashed var(--accent); background: var(--accent-bg); opacity: 0; z-index: -1; transition: opacity var(--fast) var(--ease); pointer-events: none; }
+.board .col.alvo::after { opacity: 1; }
+.col-h { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 8px; padding: 2px 4px 10px; }
+.col-h h3 { margin: 0; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.col-h .n { font-size: var(--fs-s); font-weight: 600; padding: 0 7px; border-radius: 999px; background: var(--surface); color: var(--text-2); line-height: 20px; }
+.col-h .tot { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--text-3); }
+.col-h .lk { color: var(--text-3); display: inline-grid; }
+.col-msg { margin: 0 4px 8px; font-size: var(--fs-sm); color: var(--text-2); display: flex; gap: 6px; align-items: flex-start; }
+.cards { display: grid; gap: 8px; align-content: start; flex: 1; }
+.kc { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 160ms var(--ease); }
+.kc.arrastavel { cursor: grab; }
+.kc::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; box-shadow: var(--lift-shadow); opacity: 0; transition: opacity var(--base) var(--ease); z-index: -1; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .kc:hover { border-color: var(--border-strong); } .kc:hover::after { opacity: .6; } }
+.kc .l1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 28px; font-size: var(--fs-sm); color: var(--text-3); }
+.kc .l1 b { font-family: var(--mono); font-size: var(--fs-md); font-weight: 500; color: var(--text-2); }
+.kc .cli { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.kc .l3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; }
+.kc .val { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.kc .vend { min-width: 0; font-size: var(--fs-sm); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc .mn { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; }
+html[data-ui="tablet"] .kc .mn, html[data-ui="celular"] .kc .mn { width: 44px; height: 44px; top: 0; right: 0; }
+.kc.fantasma { opacity: .35; }
+.kc.fantasma::after { opacity: 0; }
+.kc.voando { position: fixed; left: 0; top: 0; z-index: 400; margin: 0; pointer-events: none; cursor: grabbing; border-color: var(--border-strong); transition: none; will-change: transform; }
+.kc.voando::after { opacity: 1; }
+.kc.chegou { animation: quadro-chegou 420ms var(--ease) 1; }
+@keyframes quadro-chegou { from { transform: scale(.96); opacity: .6; } to { transform: none; opacity: 1; } }
+.kc-vazio { display: grid; place-items: center; text-align: center; min-height: 110px; padding: 12px; border: 1px dashed var(--border-strong); border-radius: 12px; font-size: var(--fs-md); color: var(--text-3); }
+.quadro-nota { margin: 8px 2px 0; font-size: var(--fs-md); color: var(--text-3); }
+
+/* celular: abas por situação */
+.sit-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 0; scroll-snap-type: x proximity; }
+.sit-tabs button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--pill-border); border-radius: 999px; background: var(--surface); font-size: 13.5px; font-weight: 500; color: var(--text-2); scroll-snap-align: start; }
+.sit-tabs button[aria-selected="true"] { border-color: var(--text); color: var(--text); font-weight: 600; }
+.sit-tabs .n { font-size: var(--fs-s); color: var(--text-3); }
+.lst-m { display: grid; gap: 8px; }
+.lst-m .mover { justify-self: start; height: 40px; }
+.tot-m { display: flex; justify-content: space-between; font-size: var(--fs-md); color: var(--text-3); margin: 0 2px 8px; }
+.opc { display: grid; gap: 4px; }
+.opc button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; text-align: left; font-size: 15px; color: var(--text); }
+.opc button small { display: block; font-size: var(--fs-sm); color: var(--text-3); }
+.opc button .ic.r { margin-left: auto; color: var(--text-3); }
+.opc button[aria-disabled="true"] { color: var(--text-3); cursor: not-allowed; }
+.opc button.atual { background: var(--surface-2); }
+
+/* confirmação das automações */
+.auto-l { display: grid; margin: 12px 0 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 14px; }
+.auto-l li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 13.5px; }
+.auto-l li:first-child { border-top: 0; }
+.auto-l li .wi { grid-row: span 2; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-text); }
+.auto-l li small { color: var(--text-3); font-size: var(--fs-md); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kc, .kc::after, .board .col::after { transition-duration: 1ms; }
+  .kc.chegou { animation: none; }
+}

@@ -1,0 +1,38 @@
+/* CRM-G04: cadências de contato. Só tokens; sem animação nova. */
+.cad-passos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cad-passos li { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); font-size: 13.5px; }
+.cad-passos li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.cad-passos small { color: var(--text-3); font-size: var(--fs-sm); margin-left: 4px; }
+.cad-dia { flex: none; min-width: 40px; font-weight: 600; color: var(--text-2); }
+
+.cad-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cad-card { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); min-width: 0; }
+.cad-card.atras { border-color: var(--danger); }
+.cad-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cad-cab > span { min-width: 0; display: grid; gap: 1px; }
+.cad-cab b { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.cad-cab small { font-size: var(--fs-md); color: var(--text-2); }
+.cad-passo { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.cad-passo .ic { flex: none; color: var(--text-2); }
+.cad-passo small { color: var(--text-2); }
+.cad-passo small.venc { color: var(--danger); font-weight: 600; }
+.cad-texto { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cad-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cad-acoes .btn { min-height: 44px; justify-content: center; }
+@media (pointer: fine) { html[data-ui="desktop"] .cad-acoes .btn { min-height: 32px; font-size: var(--fs-md); } }
+.cad-envio { display: grid; gap: 8px; }
+.cad-envio textarea { width: 100%; font-size: 16px; }
+@media (pointer: fine) { html[data-ui="desktop"] .cad-envio textarea { font-size: 13.5px; } }
+
+/* Editor dos modelos */
+.cad-modelos { display: grid; gap: 10px; }
+.cad-modelo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-width: 0; }
+.cad-modelo > span { min-width: 0; display: grid; gap: 1px; }
+.cad-modelo b { overflow-wrap: anywhere; }
+.cad-modelo small { color: var(--text-2); font-size: var(--fs-md); }
+.cad-passo-ed { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.cad-passo-ed .op-duo { align-items: end; }
+.cad-passo-ed textarea { width: 100%; font-size: 16px; }
+@media (pointer: fine) { html[data-ui="desktop"] .cad-passo-ed textarea { font-size: 13.5px; } }
+.cad-passo-ed header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.cad-passo-ed header .btn { min-height: 44px; }

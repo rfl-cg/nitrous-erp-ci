@@ -1,0 +1,7 @@
+.mo-bloco { display: grid; gap: 10px; min-width: 0; }
+.mo-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-md); color: var(--text-2); }
+.mo-vars { display: grid; gap: 10px; }
+.mo-previa-rotulo { margin: 0; font-size: var(--fs-md); color: var(--text-2); }
+.mo-previa { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--info-bg); color: var(--text); font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mo-nota { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--info-bg); color: var(--info); font-size: var(--fs-md); line-height: 1.45; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .mo-bloco :is(input, select) { font-size: var(--campo-fs); min-height: var(--tap); }

@@ -1,0 +1,44 @@
+/* CAD-01: mesclar cadastros duplicados. Sem gradiente, sem vidro; só cor e opacidade mudam. */
+.mescla { display: grid; gap: 14px; min-width: 0; }
+.mescla p { margin: 0; }
+.mescla-dica { color: var(--text-2); font-size: 13px; }
+.mescla-grupo { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-width: 0; }
+.mescla-grupo > header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.mescla-grupo > header .mono { color: var(--text-2); overflow-wrap: anywhere; }
+.mescla-motivo { font-size: var(--fs-sm); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+.mescla-pessoa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--border); }
+.mescla-pessoa:first-of-type { border-top: 0; }
+.mescla-pessoa .rb { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; }
+.mescla-pessoa .rb input { width: 18px; height: 18px; margin: 0; }
+.mescla-pessoa .quem { display: grid; gap: 2px; min-width: 0; }
+.mescla-pessoa .quem b { overflow-wrap: anywhere; }
+.mescla-pessoa .quem small { color: var(--text-3); font-size: var(--fs-md); overflow-wrap: anywhere; }
+.mescla-pessoa .acao { display: flex; gap: 6px; }
+.mescla-fica { font-size: var(--fs-sm); font-weight: 600; color: var(--success); }
+.mescla-campos { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.mescla-cab, .mescla-linha { display: grid; grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: center; padding: 8px 12px; }
+.mescla-cab { background: var(--surface-2); font-size: var(--fs-sm); font-weight: 600; color: var(--text-2); }
+.mescla-linha { border-top: 1px solid var(--border); font-size: 13px; }
+.mescla-linha.igual { color: var(--text-3); }
+.mescla-linha .rot { font-weight: 500; color: var(--text-2); }
+.mescla-linha label { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 28px; overflow-wrap: anywhere; cursor: pointer; }
+.mescla-linha label input { margin-top: 2px; flex: none; }
+.mescla-linha label.on { font-weight: 600; color: var(--text); }
+.mescla-vinculos { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 13px; }
+.mescla-vinculos ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.mescla-vinculos li { display: flex; justify-content: space-between; gap: 10px; color: var(--text-2); }
+.mescla-vinculos li b { font-variant-numeric: tabular-nums; color: var(--text); }
+.mescla-aviso { padding: 10px 12px; border-radius: var(--radius); background: var(--danger-bg); color: var(--danger); font-size: 13px; }
+.mescla-ficha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); font-size: 13.5px; }
+.mescla-ficha .link { font-weight: 600; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .mescla-cab { display: none; }
+  .mescla-linha { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 12px; }
+  .mescla-linha .rot { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .02em; }
+  .mescla-linha label { min-height: 44px; align-items: center; }
+  .mescla-linha label input { width: 20px; height: 20px; margin-top: 0; }
+  .mescla-pessoa { grid-template-columns: auto minmax(0, 1fr); }
+  .mescla-pessoa .acao { grid-column: 1 / -1; }
+  .mescla-pessoa .acao .btn { flex: 1; min-height: 44px; }
+  .mescla-pessoa .rb { width: 44px; height: 44px; }
+}

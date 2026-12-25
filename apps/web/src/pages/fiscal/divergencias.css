@@ -1,0 +1,18 @@
+.dv { display: grid; gap: 14px; min-width: 0; }
+.dv-filtros { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.dv-filtros input, .dv-filtros select { font-size: 16px; min-height: 44px; }
+.dv-filtros .btn, .dv-filtros button { min-height: 44px; }
+.dv-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.dv-resumo > div { padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.dv-resumo b { display: block; font-size: 22px; letter-spacing: -.02em; }
+.dv-resumo small { color: var(--text-2); font-size: var(--fs-md); }
+.dv-ok { margin: 0; color: var(--success); font-weight: 600; }
+.dv-ajuda { margin: 0 0 12px; color: var(--text-2); font-size: 13.5px; }
+.dv-erro { padding: 12px; border-radius: var(--radius); background: var(--danger-bg); color: var(--danger); }
+.dv-grav { font-size: var(--fs-sm); font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--border); }
+.dv-grav.bloqueante { background: var(--danger-bg); color: var(--danger); }
+.dv-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dv-lista li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); min-width: 0; }
+.dv-lista li > div { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.dv-lista small { display: block; color: var(--text-2); font-size: var(--fs-md); }
+.dv-lista .btn { min-height: 44px; display: inline-flex; align-items: center; }

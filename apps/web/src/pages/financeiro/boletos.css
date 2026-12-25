@@ -1,0 +1,69 @@
+/* Boletos bancários (F-06). Prévia: design/financeiro-preview.html, tela "Boletos bancários". */
+.bol-resumo { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+.bol-resumo button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 124px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; text-align: left; font: inherit; color: var(--text); transition: border-color var(--fast), transform var(--fast) var(--ease); }
+.bol-resumo button:hover { border-color: var(--border-strong); }
+@media (prefers-reduced-motion: no-preference) { .bol-resumo button:active { transform: scale(.985); } }
+.bol-resumo button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.bol-resumo span { font-size: var(--fs-sm); color: var(--text-2); }
+.bol-resumo b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bol-benef { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; text-align: left; }
+.bol-benef div { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); }
+.bol-benef b { display: block; font-size: 13px; margin-bottom: 2px; } .bol-benef small { color: var(--text-2); font-size: var(--fs-sm); }
+.bol-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: var(--radius); background: var(--warning-bg); color: var(--text); font-size: var(--fs-md); margin: 0 0 14px; }
+.bol-aviso .ic { flex: none; width: 16px; height: 16px; color: var(--warning); margin-top: 1px; }
+.bol-aviso b { font-weight: 600; }
+.bol-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.bol-como { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: 16px; position: sticky; top: 76px; }
+.bol-como h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.bol-como > p { margin: 0 0 12px; font-size: var(--fs-md); color: var(--text-2); }
+.bol-como ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: passo; }
+.bol-como li { counter-increment: passo; display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: var(--fs-md); color: var(--text-2); }
+.bol-como li::before { content: counter(passo); width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: var(--fs-s); color: var(--text); }
+.bol-como li b { display: block; color: var(--text); font-weight: 500; }
+.bol-como .nota { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--text-2); }
+.bol-como .nota b { color: var(--text); font-weight: 500; }
+.bol-tot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 2px; font-size: 13px; color: var(--text-2); }
+.bol-tot b { color: var(--text); font-variant-numeric: tabular-nums; }
+.bol-arq { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.bol-arq .ic { width: 22px; height: 22px; color: var(--success); flex: none; }
+.bol-arq div { flex: 1; min-width: 0; } .bol-arq b { display: block; } .bol-arq small { color: var(--text-2); }
+.bol-conf input.cell { width: 96px; height: 30px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius); font: inherit; font-size: var(--fs-md); background: var(--surface); color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+.bol-conf input.cell.data { width: 132px; text-align: left; }
+.bol-conf td, .bol-conf th { white-space: nowrap; }
+.bol-dif-ok { color: var(--text-3); } .bol-dif-mau { color: var(--danger); font-weight: 500; }
+.bol-aviso-linha { display: block; color: var(--warning); font-size: var(--fs-s); white-space: normal; max-width: 240px; }
+.bol-regras { margin: 12px 0 0; padding-left: 18px; font-size: var(--fs-md); color: var(--text-2); display: grid; gap: 4px; }
+.bol-regras b { color: var(--text); font-weight: 500; }
+.bol-cfg { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.bol-cfg h3 { margin: 0 0 2px; font-size: 14px; font-weight: 600; } .bol-cfg > p { margin: 0 0 10px; font-size: var(--fs-md); color: var(--text-2); }
+.bol-pend { margin: 8px 0 0; padding-left: 18px; font-size: var(--fs-md); color: var(--danger); }
+.bol-ok { font-size: var(--fs-md); color: var(--success); margin: 8px 0 0; }
+
+/* documento do boleto (tela e impressão) */
+.bol-doc { display: grid; gap: 18px; color: #000; background: #fff; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--fs-xs); line-height: 1.3; }
+.bol-via { border: 1px solid #000; }
+.bol-head { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 12px; padding: 6px 8px; border-bottom: 1px solid #000; }
+.bol-head b { font-size: 14px; } .bol-head .cod { font-size: 16px; font-weight: 700; border-left: 2px solid #000; border-right: 2px solid #000; padding: 0 10px; }
+.bol-head .linha { font-family: var(--mono); font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.bol-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.bol-grid > div { padding: 3px 6px 4px; border-right: 1px solid #000; border-bottom: 1px solid #000; min-height: 34px; min-width: 0; }
+.bol-grid > div:last-child { border-right: 0; }
+.bol-grid > div > span { display: block; font-size: 8.5px; color: #333; text-transform: uppercase; letter-spacing: .02em; }
+.bol-grid > div > b { display: block; font-weight: 500; font-size: var(--fs-s); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bol-grid .c4 { grid-column: span 4; } .bol-grid .c3 { grid-column: span 3; } .bol-grid .c2 { grid-column: span 2; } .bol-grid .c8 { grid-column: span 8; } .bol-grid .c9 { grid-column: span 9; } .bol-grid .c12 { grid-column: span 12; }
+.bol-grid .dir { text-align: right; }
+.bol-grid .tall { min-height: 78px; }
+.bol-barras { padding: 8px 8px 10px; }
+.bol-itf { display: block; width: 103mm; max-width: 100%; height: 13mm; }
+.bol-corte { text-align: right; font-size: 9px; color: #333; border-top: 1px dashed #000; padding-top: 2px; }
+@media (max-width: 1000px) { .bol-pagina { grid-template-columns: 1fr; } .bol-como { position: static; } .bol-benef { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .bol-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bol-grid .c12, .bol-grid .c9, .bol-grid .c8, .bol-grid .c4, .bol-grid .c3, .bol-grid .c2 { grid-column: span 2; } .bol-head { grid-template-columns: auto 1fr; } .bol-head .linha { grid-column: 1 / -1; text-align: left; font-size: var(--fs-xs); } }
+@media print {
+  body:has(.bol-doc) > *:not(.modal-overlay) { display: none !important; }
+  body:has(.bol-doc) .modal-overlay { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+  body:has(.bol-doc) .modal { position: static !important; box-shadow: none !important; border: 0 !important; max-height: none !important; width: auto !important; max-width: none !important; }
+  body:has(.bol-doc) .modal > header, body:has(.bol-doc) .modal > footer, .no-print { display: none !important; }
+  body:has(.bol-doc) .modal-body { padding: 0 !important; overflow: visible !important; }
+  .bol-doc { border: 0; padding: 0; }
+  @page { margin: 12mm; }
+}
