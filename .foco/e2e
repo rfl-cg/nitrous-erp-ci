@@ -1,0 +1,1 @@
+tests/mobile-troca-loja.spec.ts tests/mobile-trocar-empresa.spec.ts tests/cf02-lojas.spec.ts tests/cadastros.spec.ts tests/cf09-ip.spec.ts tests/mobile-navegacao.spec.ts tests/mobile-pedido-passos.spec.ts tests/painel.spec.ts tests/mobile-campo-casca.spec.ts
