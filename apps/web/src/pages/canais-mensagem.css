@@ -1,0 +1,71 @@
+.canais-pg { min-width: 0; max-width: 1100px; }
+.canais-pg .cm-intro { margin: 0 0 16px; font-size: 13.5px; max-width: 760px; }
+.canais-pg .cm-erro { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.canais-pg .cm-canais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.canais-pg .cm-canal { display: grid; gap: 10px; align-content: start; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.canais-pg .cm-canal header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.canais-pg .cm-canal h2 { margin: 0; font-size: 16px; }
+.canais-pg .cm-canal p { margin: 0; font-size: 13px; }
+.canais-pg .cm-nota { padding: 10px 14px; border-radius: var(--radius); background: var(--info-bg); color: var(--info); line-height: 1.45; }
+.canais-pg .cm-form { display: grid; gap: 12px; }
+.canais-pg .cm-ativo { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.canais-pg .cm-titulo { margin: 0 0 10px; font-size: 16px; }
+.canais-pg .cm-resumo { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.canais-pg .cm-chip { padding: 4px 10px; border: 1px solid var(--pill-border); border-radius: 999px; font-size: var(--fs-md); color: var(--text-2); background: var(--surface); }
+.canais-pg .cm-filtros { margin-bottom: 12px; max-width: 260px; }
+.canais-pg .cm-motivo { font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .canais-pg .cm-canais { grid-template-columns: minmax(0, 1fr); }
+  .canais-pg .cm-filtros { max-width: none; }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .canais-pg :is(.btn, select) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .canais-pg input { font-size: var(--campo-fs); min-height: var(--tap); }
+
+/* CH: conexão do número, regras de envio e modelos de texto */
+.canais-pg .cm-conexao { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+.canais-pg .cm-conexao-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.canais-pg .cm-qr { display: grid; justify-items: start; gap: 8px; }
+.canais-pg .cm-qr img { background: #fff; padding: 8px; border-radius: var(--radius); border: 1px solid var(--border); max-width: 100%; height: auto; }
+.canais-pg .cm-qr p { margin: 0; font-size: var(--fs-md); }
+.canais-pg .cm-regras { display: grid; gap: 12px; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; }
+.canais-pg .cm-regras legend { padding: 0 6px; font-size: 13px; font-weight: 600; }
+.canais-pg .cm-regras-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.canais-pg .cm-modelos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.canais-pg .cm-modelo { display: grid; gap: 8px; align-content: start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.canais-pg .cm-modelo h3 { margin: 0; font-size: 14.5px; }
+.canais-pg .cm-modelo textarea { width: 100%; font-size: 13.5px; }
+.canais-pg .cm-vars { display: flex; flex-wrap: wrap; gap: 6px; }
+.canais-pg .cm-var { cursor: pointer; font-family: var(--mono, monospace); }
+.canais-pg .cm-previa-rotulo { margin: 0; font-size: var(--fs-md); }
+.canais-pg .cm-previa { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--info-bg); color: var(--text); font: inherit; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.canais-pg .cm-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 900px) {
+  .canais-pg .cm-modelos { grid-template-columns: minmax(0, 1fr); }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .canais-pg textarea { font-size: var(--campo-fs); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .canais-pg .cm-var { min-height: var(--tap); padding-inline: 12px; }
+
+/* CH-IA: respostas automáticas com IA */
+.canais-pg .cm-ia { display: grid; gap: 12px; margin-bottom: 24px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.canais-pg .cm-ia-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.canais-pg .cm-ia textarea { width: 100%; font-size: 13.5px; }
+.canais-pg .cm-dias { display: flex; flex-wrap: wrap; gap: 6px; }
+.canais-pg .cm-dia { cursor: pointer; font: inherit; font-size: var(--fs-md); }
+.canais-pg .cm-dia.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.canais-pg .cm-ia-regras { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-md); }
+.canais-pg .cm-ia-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: var(--fs-md); }
+@media (max-width: 900px) {
+  .canais-pg .cm-ia-grade { grid-template-columns: minmax(0, 1fr); }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .canais-pg .cm-dia { min-height: var(--tap); padding-inline: 12px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .canais-pg .cm-ia :is(select, textarea) { font-size: var(--campo-fs); }
+
+/* WA-T3: visão de uso e gasto estimado do WhatsApp oficial por categoria da Meta */
+.canais-pg .cm-uso { margin-bottom: 24px; min-width: 0; }
+.canais-pg .cm-uso-filtros { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 10px; margin-bottom: 12px; }
+.canais-pg .cm-uso-franquia { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.canais-pg .cm-uso-franquia .status { margin-left: 8px; }
+.canais-pg .cm-uso-nota { margin: 10px 0 0; font-size: var(--fs-md); max-width: 760px; }
+@media (max-width: 640px) {
+  .canais-pg .cm-uso-filtros { grid-template-columns: minmax(0, 1fr); }
+}

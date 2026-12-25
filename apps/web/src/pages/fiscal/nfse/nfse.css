@@ -1,0 +1,21 @@
+/* NFS-e (Fiscal). Reaproveita fiscal.css, estoque.css e vendas.css. Sem gradientes; valores em tabular-nums. */
+.nfse-steps { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; padding: 0; list-style: none; }
+.nfse-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; font-size: 13px; color: var(--text-2); background: var(--surface); }
+.nfse-steps li .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-s); font-weight: 600; background: var(--surface-2); }
+.nfse-steps li.on { color: var(--text); border-color: var(--accent); }
+.nfse-steps li.on .n { background: var(--accent); color: var(--on-accent); }
+.nfse-steps li.ok .n { background: var(--success-bg); color: var(--success); }
+.nfse-pronto { display: grid; place-items: center; gap: 8px; text-align: center; padding: 28px 12px; }
+.nfse-pronto .selo { padding: 2px 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 500; color: var(--success); background: var(--success-bg); }
+.nfse-pend { margin: 6px 0 0; padding-left: 18px; }
+.nfse-imp { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 10px; align-items: end; padding: 6px 0; }
+.nfse-imp > b { font-size: 13px; padding-bottom: 9px; }
+@media (max-width: 760px) { .nfse-imp { grid-template-columns: 1fr 1fr; } .nfse-imp > b { grid-column: 1 / -1; padding-bottom: 0; } }
+.nfse-totais { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.nfse-totais div { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 8px 12px; background: var(--surface); }
+.nfse-totais small { display: block; color: var(--text-2); font-size: var(--fs-s); }
+.nfse-totais b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nfse-sim { color: var(--warning); background: var(--warning-bg); border-radius: 999px; padding: 1px 8px; font-size: var(--fs-s); font-weight: 500; }
+
+/* X-12b: detalhe da combinação cIndOp/cClassTrib escolhida (quebra em linhas curtas no celular) */
+.ibscbs-detalhe { margin: -4px 0 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }

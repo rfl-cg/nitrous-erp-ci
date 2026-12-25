@@ -1,0 +1,27 @@
+/* MDF-e (MDFE-01). Reaproveita fiscal.css e as tabelas/modais do sistema; sem gradientes. */
+.mdfe-aviso { margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--text-2); font-size: 13px; }
+.mdfe-tab .mdfe-chave { word-break: break-all; }
+.mdfe-chave { font-size: var(--fs-s); color: var(--text-2); word-break: break-all; }
+.mdfe-tab .link-btn { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.mdfe-motivo { display: block; margin-top: 4px; color: var(--text-2); font-size: var(--fs-sm); white-space: normal; overflow-wrap: anywhere; }
+.mdfe-erro { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--border); border-left: 3px solid var(--danger, #c0392b); border-radius: var(--radius); font-size: 13px; overflow-wrap: anywhere; }
+.mdfe-pend { margin: 0 0 12px; padding: 8px 12px 8px 28px; border: 1px solid var(--border); border-left: 3px solid var(--warn, #b7791f); border-radius: var(--radius); font-size: 13px; }
+.mdfe-emitir h3, .mdfe-det h3 { margin: 16px 0 6px; font-size: 13.5px; }
+.mdfe-muns { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.mdfe-muns li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }
+.mdfe-muns span { color: var(--text-2); }
+.mdfe-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: start; }
+.mdfe-form-ac { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.mdfe-rebs { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0; font-size: 13px; }
+.mdfe-chk { display: flex; align-items: center; gap: 8px; font-size: 13px; min-height: 32px; }
+.mdfe-cond { margin: 10px 0; font-size: 13px; }
+.mdfe-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 14px; margin: 10px 0; }
+.mdfe-dl dt { color: var(--text-2); font-size: var(--fs-sm); }
+.mdfe-dl dd { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.mdfe-mun { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.mdfe-eventos { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.mdfe-eventos small { display: block; color: var(--text-2); }
+.mdfe-veic-lista { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.mdfe-veic-lista li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); flex-wrap: wrap; }
+.mdfe-veic-lista small { display: block; color: var(--text-2); font-size: var(--fs-sm); }
+.mdfe-carga { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 13px; }

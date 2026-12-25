@@ -1,0 +1,22 @@
+/* CRM-G02: carteira e territórios. Sem gradiente nem vidro; só cor e opacidade mudam. */
+.carteira { display: grid; gap: 16px; margin-top: 14px; min-width: 0; }
+.carteira-form { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
+.carteira-form .f.s2 { grid-column: 1 / -1; } /* o modal tem 460 px e cabe uma coluna só: «span 2» criaria uma coluna implícita e estouraria a largura */
+.carteira-acoes { display: flex; align-items: flex-end; gap: 8px; }
+.carteira-aviso { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--danger-bg); color: var(--danger); font-size: 13px; grid-column: 1 / -1; }
+.carteira-previa { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); min-width: 0; }
+.carteira-previa dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; margin: 0; }
+.carteira-previa dt { font-size: var(--fs-sm); color: var(--text-2); }
+.carteira-previa dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.carteira-amostra { margin: 0; color: var(--text-2); font-size: 13px; overflow-wrap: anywhere; }
+.carteira-previa .btn { justify-self: start; }
+.carteira-lote { list-style: none; margin: 0 0 10px; padding: 0; display: grid; }
+.carteira-lote li { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.carteira-lote li:first-child { border-top: 0; }
+.carteira .link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-text); cursor: pointer; text-align: left; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .carteira-form { grid-template-columns: minmax(0, 1fr); }
+  .carteira-form .f.s2 { grid-column: auto; }
+  .carteira-acoes .btn, .carteira-previa .btn { width: 100%; min-height: 44px; justify-content: center; }
+  .carteira .link { min-height: 44px; display: inline-flex; align-items: center; }
+}
