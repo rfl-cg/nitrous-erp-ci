@@ -1,0 +1,1 @@
+tests/acesso-campos.spec.ts tests/itens.spec.ts tests/estoque.spec.ts tests/mobile-produto-fornecedor.spec.ts tests/mobile-itens-ajuste-massa.spec.ts tests/mobile-estoque.spec.ts
