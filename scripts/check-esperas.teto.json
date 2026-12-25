@@ -1,0 +1,86 @@
+{
+  "e2e/tests/dock.spec.ts": {
+    "max": 3,
+    "motivo": "Duas de 150 ms: o gesto de arrastar precisa ficar parado antes de soltar para a velocidade projetada ser zero (tempo real do ponteiro). Uma de 1200 ms: espera negativa, a dock com foco dentro não pode esconder durante o atraso de ocultar."
+  },
+  "e2e/tests/helpers/toque.ts": {
+    "max": 1,
+    "motivo": "`seguraMs` do `arrastar` (TEST-34, antes no mobile-horarios-grade): a grade de horários só começa a pintar depois de 250 ms de toque parado (pressão longa de tempo real); o spec passa `seguraMs: 400`."
+  },
+  "e2e/tests/helpers/totp.ts": {
+    "max": 1,
+    "motivo": "1000 ms dentro do laço de `proximoCodigoTOTP` que espera a próxima janela TOTP de 30 s (tempo real do relógio; o código só muda quando o passo muda). TEST-80: era uma cópia em mobile-duas-etapas e outra em mobile-console-dono."
+  },
+  "e2e/tests/mobile-ajuda-implantacao.spec.ts": {
+    "max": 1,
+    "motivo": "500 ms antes de apertar «?»: o atalho alterna a ajuda (abre e fecha); repetir a tecla até dar certo inverte o estado, então não dá para esperar por condição. Candidato: expor um data-attribute de atalhos prontos."
+  },
+  "e2e/tests/mobile-avisos-email.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 1500 ms: depois do primeiro e-mail, confirma que a segunda execução da rotina não manda um segundo."
+  },
+  "e2e/tests/mobile-campo-apresentacao.spec.ts": {
+    "max": 3,
+    "motivo": "segurar(): o «Sair» é de segurar por um tempo real (500 e 1500 ms). As outras duas (900 e 300 ms) são esperas negativas: soltar antes da hora e o «voltar» do aparelho não podem sair da apresentação."
+  },
+  "e2e/tests/mobile-campo-desempenho.spec.ts": {
+    "max": 1,
+    "motivo": "400 ms depois de «Mostrar mais» dentro da medição de rolagem: o tempo faz parte do cenário medido (a janela cheia assenta antes de medir). Candidato: esperar a contagem de itens crescer."
+  },
+  "e2e/tests/mobile-campo-leitor.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 600 ms: a mesma etiqueta lida em sequência não pode somar duas vezes."
+  },
+  "e2e/tests/mobile-campo-reenvio.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 4 s: com só o catálogo falhando, confirma que o app não fica repetindo a sincronização sem parar (antes eram dezenas de pedidos por segundo)."
+  },
+  "e2e/tests/mobile-canais-etiquetas.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 500 ms: depois de abrir a etiqueta em outra aba, confirma que nenhum download foi disparado."
+  },
+  "e2e/tests/mobile-conversa-opera.spec.ts": {
+    "max": 1,
+    "motivo": "500 ms gravando antes de parar: o servidor recusa áudio com menos de 0,3 s, então a gravação precisa durar de verdade (tempo real do microfone falso); não há condição na tela que marque «já tem áudio suficiente»."
+  },
+  "e2e/tests/mobile-desempenho.spec.ts": {
+    "max": 2,
+    "motivo": "8000 ms: o cenário mede o app ocioso lendo a tela inicial, quando ele busca os chunks em segundo plano (tempo real de propósito). 300 ms: assentar dos eventos de entrada dentro da medição de desempenho."
+  },
+  "e2e/tests/mobile-financeiro-codigo-barras.spec.ts": {
+    "max": 1,
+    "motivo": "500 ms depois do Tab no campo do código de barras: o preenchimento dos campos vem do cálculo local do blur, sem requisição nem marca na tela para esperar. Candidato: expor data-attribute de código lido."
+  },
+  "e2e/tests/mobile-formularios.spec.ts": {
+    "max": 1,
+    "motivo": "Não convertido nesta tarefa: o arquivo está em branch em andamento (evitar conflito). Converter depois do merge."
+  },
+  "e2e/tests/mobile-modo-ligacao.spec.ts": {
+    "max": 1,
+    "motivo": "1700 ms: a janela do eco (JANELA_ECO_MS = 1500 ms) descarta de propósito o «confirmo» dito logo depois da fala do assistente; o teste espera a janela passar como uma pessoa."
+  },
+  "e2e/tests/mobile-notificacoes-email.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 3000 ms: depois do primeiro e-mail do aviso, confirma que a rotina não manda um segundo."
+  },
+  "e2e/tests/mobile-notificacoes.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 5000 ms: com o aviso desligado, o sino não pode receber nada depois que o evento já foi gravado."
+  },
+  "e2e/tests/mobile-orcamento-revisoes.spec.ts": {
+    "max": 1,
+    "motivo": "700 ms para a camada (gaveta) terminar de abrir antes do preenchimento: a animação não expõe estado final. Candidato: esperar o data-state da camada."
+  },
+  "e2e/tests/mobile-resumo-diario.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 1500 ms: depois do primeiro resumo por e-mail, confirma que a segunda execução da rotina não manda outro."
+  },
+  "e2e/tests/observabilidade.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 750 ms: sem DSN, nenhum envio ao Sentry pode sair (inclui a importação opcional e o envio assíncrono)."
+  },
+  "e2e/tests/relatorios.spec.ts": {
+    "max": 1,
+    "motivo": "Espera negativa de 1200 ms: depois do primeiro download do clique duplo em Exportar, confirma que um segundo download não chega."
+  }
+}
