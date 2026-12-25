@@ -1,0 +1,295 @@
+package app_test
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"nitrous/api/internal/platform/br"
+	"nitrous/api/internal/platform/config"
+	"nitrous/api/internal/platform/mail"
+)
+
+// Tela que quebra vira e-mail ao dono sem o usuário reportar; e os avisos deixam de repetir a toda hora.
+
+type sentryFalso struct {
+	mu       sync.Mutex
+	projetos map[string][]map[string]any
+	fora     map[string]bool
+}
+
+func (f *sentryFalso) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	partes := strings.Split(strings.Trim(r.URL.Path, "/"), "/") // api/0/projects/<org>/<projeto>/issues
+	if r.Header.Get("Authorization") != "Bearer token-de-teste" || len(partes) != 6 || f.fora[partes[4]] {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	lista := f.projetos[partes[4]]
+	if lista == nil {
+		lista = []map[string]any{}
+	}
+	_ = json.NewEncoder(w).Encode(lista)
+}
+
+func (f *sentryFalso) mudar(fn func()) { f.mu.Lock(); defer f.mu.Unlock(); fn() }
+
+func problema(id, titulo, culprit string) map[string]any {
+	return map[string]any{"shortId": id, "title": titulo, "culprit": culprit, "count": "5", "userCount": 2, "level": "error", "issueCategory": "error",
+		"firstSeen": "2026-12-25T12:00:00Z", "lastSeen": "2026-12-25T12:05:00Z", "permalink": "https://sentry.nitrous.test/issues/" + id}
+}
+
+// prepararAvisos zera o histórico, deixa só os alertas ligados (sem resumo diário) e fixa as datas informadas; no fim devolve as
+// datas como estavam, porque plataforma_config vale para os outros testes.
+func prepararAvisos(t *testing.T, h *harness, vps, dominio string) {
+	t.Helper()
+	ctx := context.Background()
+	antes := map[string]string{}
+	rows, err := h.db.Sys.Query(ctx, `SELECT chave, valor FROM plataforma_config WHERE chave IN ('vps_vence_em', 'dominio_vence_em')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var k, v string
+		if err := rows.Scan(&k, &v); err != nil {
+			t.Fatal(err)
+		}
+		antes[k] = v
+	}
+	rows.Close()
+	t.Cleanup(func() {
+		execSys(t, h, `DELETE FROM plataforma_config WHERE chave IN ('vps_vence_em', 'dominio_vence_em')`)
+		for k, v := range antes {
+			execSys(t, h, `INSERT INTO plataforma_config (chave, valor) VALUES ($1, $2)`, k, v)
+		}
+	})
+	execSys(t, h, `TRUNCATE plataforma_alertas`)
+	execSys(t, h, `DELETE FROM plataforma_config WHERE chave IN ('vps_vence_em', 'dominio_vence_em', 'resumo_ultimo')`)
+	for k, v := range map[string]string{"vps_vence_em": vps, "dominio_vence_em": dominio, "resumo": `{"ativo":false,"hora":8,"alertas":true}`} {
+		execSys(t, h, `INSERT INTO plataforma_config (chave, valor) VALUES ($1, $2) ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor`, k, v)
+	}
+}
+
+// relogio roda a rotina de alertas avançando o relógio do console e devolve os e-mails que saíram nessa rodada.
+func relogio(t *testing.T, h *harness, inicio time.Time) (rodar func(avanco time.Duration) []mail.Msg, agora func() time.Time) {
+	svc := h.app.Plataforma
+	memoria := h.app.Mail.(*mail.Memoria)
+	atual := inicio
+	svc.Now = func() time.Time { return atual }
+	t.Cleanup(func() { svc.Now = time.Now })
+	return func(avanco time.Duration) []mail.Msg {
+		t.Helper()
+		atual = atual.Add(avanco)
+		antes := len(memoria.Todas())
+		svc.ResetarPassoAlertas()
+		if err := svc.Avisar(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		var novos []mail.Msg
+		for _, m := range memoria.Todas()[antes:] {
+			if m.Para == emailDono && strings.Contains(m.Corpo, "O console do Nitrous detectou") {
+				novos = append(novos, m)
+			}
+		}
+		return novos
+	}, func() time.Time { return atual }
+}
+
+func comTexto(msgs []mail.Msg, s string) (n int) {
+	for _, m := range msgs {
+		if strings.Contains(m.Corpo, s) {
+			n++
+		}
+	}
+	return n
+}
+
+func TestPlataformaProblemaNovoDoSentryAvisaUmaVez(t *testing.T) {
+	falso := &sentryFalso{projetos: map[string][]map[string]any{}, fora: map[string]bool{}}
+	srv := httptest.NewServer(falso)
+	defer srv.Close()
+	h := setupCfg(t, func(c *config.Config) {
+		consoleCfg(c)
+		c.Console.SentryURL, c.Console.SentryToken, c.Console.SentryOrg = srv.URL, "token-de-teste", "org"
+		c.Console.SentryProj = "nitrous-api, nitrous-web"
+	})
+	prepararAvisos(t, h, "2030-01-10", "2030-01-10")
+	dono := donoComDuasEtapas(t, h)
+	rodar, _ := relogio(t, h, time.Now())
+	var todos []mail.Msg
+	passo := func(avanco time.Duration) []mail.Msg {
+		n := rodar(avanco)
+		todos = append(todos, n...)
+		return n
+	}
+	passo(0) // o que já havia para avisar (backup não visível etc.) sai antes e não se mistura
+	if n := len(passo(6 * time.Minute)); n != 0 {
+		t.Fatalf("nada de novo, nenhum e-mail: %d", n)
+	}
+
+	tela := problema("NITROUS-WEB-1", "TypeError: cliente maria@nitrous.test CPF 123.456.789-09", "/vendas/vendas/$id?busca=Maria+Silva")
+	cron := problema("NITROUS-API-7", "Cron failure: backup-base", "")
+	ruido := problema("NITROUS-WEB-8", "ResizeObserver loop limit exceeded", "")
+	aviso := problema("NITROUS-API-9", "certificado vencido", "")
+	aviso["level"] = "warning"
+	falso.mudar(func() {
+		falso.projetos["nitrous-web"] = []map[string]any{tela, ruido}
+		falso.projetos["nitrous-api"] = []map[string]any{problema("NITROUS-API-1", "*errors.errorString: POST /v1/x", "POST /v1/x"), cron, aviso}
+	})
+	novos := passo(6 * time.Minute)
+	if len(novos) != 1 {
+		t.Fatalf("os problemas novos saem num e-mail só, em até 10 minutos: %d", len(novos))
+	}
+	corpo := novos[0].Corpo
+	for _, quer := range []string{"Tela com erro: /vendas/vendas/$id (NITROUS-WEB-1)", "Erro no servidor: POST /v1/x (NITROUS-API-1)",
+		"2 pessoas afetadas, 5 ocorrências", "https://sentry.nitrous.test/issues/NITROUS-WEB-1", "Para parar:"} {
+		if !strings.Contains(corpo, quer) {
+			t.Errorf("falta %q no e-mail:\n%s", quer, corpo)
+		}
+	}
+	for _, fora := range []string{"maria@nitrous.test", "123.456.789-09", "Maria", "NITROUS-API-7", "NITROUS-WEB-8", "NITROUS-API-9"} {
+		if strings.Contains(corpo+novos[0].Assunto, fora) {
+			t.Errorf("%q não podia sair:\n%s", fora, corpo)
+		}
+	}
+	var guardado string
+	if err := h.db.Sys.QueryRow(context.Background(), `SELECT titulo FROM plataforma_alertas WHERE chave = 'erros|sentry:NITROUS-WEB-1'`).Scan(&guardado); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(guardado, "maria") || strings.Contains(guardado, "Maria") {
+		t.Fatalf("título guardado com dado pessoal: %q", guardado)
+	}
+	passo(6 * time.Minute)
+	passo(time.Hour)
+	if n := comTexto(todos, "NITROUS-WEB-1)"); n != 1 {
+		t.Fatalf("o mesmo problema sai uma vez só: %d", n)
+	}
+
+	// um projeto fora do ar não esconde o outro, e o problema dele não conta como resolvido
+	falso.mudar(func() {
+		falso.fora["nitrous-api"] = true
+		falso.projetos["nitrous-web"] = []map[string]any{tela, problema("NITROUS-WEB-2", "RangeError", "/estoque/compras")}
+	})
+	if n := passo(6 * time.Minute); len(n) != 1 || comTexto(n, "NITROUS-WEB-2)") != 1 {
+		t.Fatalf("o projeto que responde continua avisando: %+v", n)
+	}
+	const semLeitura = "O console não consegue ler o Sentry"
+	passo(6 * time.Minute)
+	passo(6 * time.Minute)
+	passo(6 * time.Minute)
+	if n := comTexto(todos, semLeitura); n != 1 {
+		t.Fatalf("a falha repetida de leitura avisa uma vez: %d", n)
+	}
+	if comTexto(todos, "nitrous-api. Enquanto isso") != 1 {
+		t.Fatal("o aviso diz qual projeto não responde")
+	}
+	var est struct {
+		Sentry struct {
+			Disponivel bool
+			Problemas  []struct{ Codigo string }
+		}
+	}
+	dono.do("GET", "/v1/plataforma/erros", nil).JSON(&est)
+	var codigos []string
+	for _, p := range est.Sentry.Problemas {
+		codigos = append(codigos, p.Codigo)
+	}
+	if est.Sentry.Disponivel || !slices.Contains(codigos, "NITROUS-WEB-2") || !slices.Contains(codigos, "NITROUS-API-1") {
+		t.Fatalf("a tela junta os projetos e guarda o último resultado do que falhou: %+v", est.Sentry)
+	}
+	falso.mudar(func() { falso.fora["nitrous-api"] = false })
+	passo(6 * time.Minute)
+	if n := comTexto(todos, "NITROUS-API-1)"); n != 1 {
+		t.Fatalf("a volta do projeto não repete o aviso: %d", n)
+	}
+
+	// resolvido no Sentry e voltou: avisa de novo
+	falso.mudar(func() { falso.projetos["nitrous-web"] = nil })
+	passo(6 * time.Minute)
+	var resolvido bool
+	if err := h.db.Sys.QueryRow(context.Background(), `SELECT resolvido_em IS NOT NULL FROM plataforma_alertas WHERE chave = 'erros|sentry:NITROUS-WEB-1'`).Scan(&resolvido); err != nil || !resolvido {
+		t.Fatalf("o alerta se resolve quando o Sentry resolve: %v %v", resolvido, err)
+	}
+	falso.mudar(func() { falso.projetos["nitrous-web"] = []map[string]any{tela} })
+	passo(6 * time.Minute)
+	if n := comTexto(todos, "NITROUS-WEB-1)"); n != 2 {
+		t.Fatalf("voltou depois de resolvido: %d", n)
+	}
+
+	// uma leva de problemas vira um e-mail só, com contagem
+	falso.mudar(func() {
+		lista := []map[string]any{tela}
+		for i := 10; i < 22; i++ {
+			lista = append(lista, problema(fmt.Sprintf("NITROUS-WEB-%d", i), "TypeError", "/itens/produtos"))
+		}
+		falso.projetos["nitrous-web"] = lista
+	})
+	leva := passo(6 * time.Minute)
+	if len(leva) != 1 {
+		t.Fatalf("a leva sai num e-mail só: %d", len(leva))
+	}
+	if leva[0].Assunto != "Alerta do Nitrous: 12 problemas novos no Sentry" || !strings.Contains(leva[0].Corpo, "E mais 7 problemas novos no Sentry") ||
+		strings.Count(leva[0].Corpo, "Tela com erro:") != 5 {
+		t.Fatalf("resumo da leva: %q\n%s", leva[0].Assunto, leva[0].Corpo)
+	}
+	if n := passo(6 * time.Minute); len(n) != 0 {
+		t.Fatalf("a leva não repete: %+v", n)
+	}
+}
+
+func TestPlataformaAvisoDeDataNoMaximoUmPorDiaEPara(t *testing.T) {
+	h := setupConsole(t)
+	// relógio fixo: o vencimento é 01/03/2027 às 23:59 de Brasília
+	prepararAvisos(t, h, "2027-03-01", "")
+	donoComDuasEtapas(t, h)
+	rodar, agora := relogio(t, h, time.Date(2027, 2, 25, 12, 0, 0, 0, br.Local()))
+	type envio struct {
+		em    time.Time
+		corpo string
+	}
+	var envios []envio
+	coletar := func(avanco time.Duration) {
+		t.Helper()
+		for _, m := range rodar(avanco) {
+			if strings.Contains(m.Corpo, "Domínio") {
+				t.Fatalf("data vazia não gera e-mail: %s", m.Corpo)
+			}
+			if strings.Contains(m.Corpo, "VPS (hospedagem)") {
+				envios = append(envios, envio{agora(), m.Corpo})
+			}
+		}
+	}
+	coletar(0)
+	for agora().Before(time.Date(2027, 4, 1, 0, 0, 0, 0, br.Local())) {
+		coletar(6 * time.Hour)
+	}
+	if len(envios) < 3 || len(envios) > 8 {
+		t.Fatalf("envios da VPS em 5 semanas: %d", len(envios))
+	}
+	for i := 1; i < len(envios); i++ {
+		if d := envios[i].em.Sub(envios[i-1].em); d < 24*time.Hour {
+			t.Errorf("dois e-mails da mesma data em %v (%v)", d, envios[i].em)
+		}
+	}
+	ultimo := envios[len(envios)-1]
+	fim := time.Date(2027, 3, 8, 23, 59, 0, 0, br.Local())
+	if ultimo.em.Before(fim) || ultimo.em.After(fim.Add(24*time.Hour)) || !strings.Contains(ultimo.corpo, "Confirme a data no console: este é o último aviso.") {
+		t.Fatalf("o último sai passados 7 dias do vencimento e pede a conferência: %v\n%s", ultimo.em, ultimo.corpo)
+	}
+	for _, e := range envios[:len(envios)-1] {
+		if strings.Contains(e.corpo, "último aviso") {
+			t.Errorf("só o último se despede: %v", e.em)
+		}
+	}
+	if !strings.Contains(envios[0].corpo, "«Informar datas»") {
+		t.Errorf("o e-mail diz onde a data é editada:\n%s", envios[0].corpo)
+	}
+}
