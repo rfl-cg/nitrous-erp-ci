@@ -1,0 +1,11 @@
+{
+  "_ajuda": "Regras de ruído do Sentry (MEL-01). Cada regra tem `motivo` e ao menos um de `titulo`, `culprit`, `mensagem` (regex jq/Oniguruma). Todas as chaves presentes precisam casar. Problema ignorado não vira issue no GitHub.",
+  "regras": [
+    { "motivo": "Relatório de CSP do Cloudflare Insights", "mensagem": "static\\.cloudflareinsights\\.com" },
+    { "motivo": "Extensão do navegador", "mensagem": "(chrome|moz|safari)-extension://" },
+    { "motivo": "Extensão do navegador (script injetado)", "culprit": "^(chrome|moz|safari)-extension" },
+    { "motivo": "Monitores antigos, trocados pelos retencao-* em 18/12/2026 (lotes 38 a 40): o Sentry segue esperando por eles", "titulo": "^Cron failure: (idempotencia-expurgo|rotas-retencao|oauth-clientes-expurgo|audit-expurgo)$" },
+    { "motivo": "ResizeObserver inofensivo", "titulo": "ResizeObserver loop (limit exceeded|completed with undelivered notifications)" },
+    { "motivo": "Falha de rede do navegador sem ação possível", "titulo": "^(TypeError: )?(Failed to fetch|Load failed|NetworkError when attempting to fetch resource)\\.?$" }
+  ]
+}
