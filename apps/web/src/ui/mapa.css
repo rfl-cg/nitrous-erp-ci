@@ -1,0 +1,43 @@
+/* Mapa das rotas de visita (LX-05). Só transform e opacity se movem; sem degradê nem vidro. */
+.mapa { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-2); touch-action: none; user-select: none; -webkit-user-select: none; min-height: 160px; contain: layout paint; }
+.mapa.clicavel { cursor: crosshair; }
+.mapa-pecas { position: absolute; inset: 0; }
+.mapa-pecas img { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; pointer-events: none; }
+.mapa-sv { position: absolute; inset: 0; pointer-events: none; }
+.mapa-trajeto { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.mapa-raio { fill: color-mix(in srgb, var(--info) 14%, transparent); stroke: var(--info); stroke-width: 2; stroke-dasharray: 6 4; }
+.mapa-pino { position: absolute; left: -14px; top: -34px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 2px solid var(--text-2); border-radius: 50% 50% 50% 0; background: var(--surface); color: var(--text); font-size: var(--fs-xs); font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+.mapa-pino > span { rotate: 45deg; pointer-events: none; }
+/* o giro de -45° do pino vai no transform, depois do translate (Mapa.tsx): com a propriedade `rotate` ele girava também o deslocamento e o pino saía do ponto */
+.mapa-pino.feito { background: var(--success); border-color: var(--success); color: #fff; }
+.mapa-pino.agora { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.mapa-pino.cont { background: var(--warning); border-color: var(--warning); color: #fff; }
+.mapa-pino.novo { background: var(--info); border-color: var(--info); color: #fff; }
+.mapa-pino.risco { background: var(--danger); border-color: var(--danger); color: #fff; }
+.mapa-pino.buraco { background: var(--surface); border: 2px dashed var(--danger); color: var(--danger); }
+.mapa-pino.sel { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent); }
+.mapa-grupo { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; padding: 0; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 50%; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
+@media (pointer: coarse) { .mapa-grupo { left: -22px; top: -22px; width: 44px; height: 44px; } }
+.mapa-eu { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--info); border: 3px solid #fff; box-shadow: 0 0 0 6px color-mix(in srgb, var(--info) 22%, transparent); pointer-events: none; }
+.mapa-ctl { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; }
+.mapa-ctl button { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--pill-border); border-radius: 12px; background: var(--surface); color: var(--text-2); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+@media (pointer: coarse) { .mapa-ctl button { width: 44px; height: 44px; } }
+.mapa-attr { position: absolute; right: 6px; bottom: 4px; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text-2); font-size: 10.5px; pointer-events: none; }
+.mapa-off { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 16px; background: var(--surface-2); color: var(--text-2); font-size: 13px; text-align: center; pointer-events: none; }
+.mapa-off .ic { width: 28px; height: 28px; }
+
+/* Mapa vetorial (MAPA-01, MapaVetor.tsx): o MapLibre cuida do gesto; pinos, botões e crédito seguem o mesmo visual do mapa raster. */
+.mapa.mapa-v { touch-action: auto; user-select: auto; -webkit-user-select: auto; }
+.mapa.mapa-v > .mapa-v-tela { position: absolute; inset: 0; width: 100%; height: 100%; } /* o .maplibregl-map traz position: relative */
+.mapa-v.clicavel .maplibregl-canvas-container.maplibregl-interactive { cursor: crosshair; }
+.mapa-v .mapa-ctl { z-index: 2; }
+.mapa-pino-w { position: relative; width: 0; height: 0; }
+.mapa-pino-w .mapa-pino { font-family: inherit; cursor: pointer; rotate: -45deg; } /* no mapa vetorial o MapLibre posiciona o contêiner; o giro do pino fica no próprio botão (no raster vai no transform) */
+.mapa-eta { position: absolute; left: 17px; top: -36px; white-space: nowrap; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); font-size: var(--fs-s); font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(0, 0, 0, .22); pointer-events: none; }
+.mapa-eu-v { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--info); border: 3px solid #fff; box-shadow: 0 0 0 6px color-mix(in srgb, var(--info) 22%, transparent); }
+.mapa-v .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in srgb, var(--surface) 85%, transparent); color: var(--text-2); font-size: 10.5px; font-family: inherit; }
+.mapa-v .maplibregl-ctrl-attrib a { color: var(--text-2); }
+.mapa-v .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); }
+.mapa-v .maplibregl-ctrl-attrib-button { filter: none; }
+[data-theme="dark"] .mapa-v .maplibregl-ctrl-attrib-button { filter: invert(1); }
+.mapa-v .maplibregl-cooperative-gesture-screen { font-family: inherit; font-size: 14px; }

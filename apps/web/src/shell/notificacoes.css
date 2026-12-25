@@ -1,0 +1,69 @@
+/* Sino do topo e lista de avisos (W-02). Só transform e opacity animam; nada de gradiente. */
+.sino-pop { width: 400px; max-width: calc(100vw - 24px); padding: 0 !important; }
+.sino-carregando { display: grid; place-items: center; padding: 28px; }
+.sino-painel { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.sino-painel > * { min-width: 0; }
+.sino-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 12px 8px; }
+.sino-topo b { font-weight: 600; font-size: 14px; }
+.sino-topo .sp { flex: 1; }
+.sino-topo .btn { white-space: normal; text-align: left; }
+.sino-novas { color: var(--accent-text); font-size: var(--fs-sm); font-weight: 600; }
+.sino-abas { display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.sino-abas button { flex: none; padding: 8px 10px; border: 0; background: transparent; color: var(--text-2); font-size: 13px; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.sino-abas button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.sino-lista { max-height: min(60vh, 440px); overflow-y: auto; overscroll-behavior: contain; }
+.sino-vazio { display: grid; justify-items: center; gap: 6px; padding: 28px 20px; text-align: center; color: var(--text-2); font-size: 13px; }
+.sino-vazio b { color: var(--text); font-weight: 600; }
+.sino-vazio .big { width: 34px; height: 34px; color: var(--text-3); }
+.sino-rodape { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--border); }
+
+/* um aviso (painel e lista) */
+.ni { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; text-decoration: none; position: relative; }
+.ni:last-child { border-bottom: 0; }
+.ni:hover { background: var(--hover); }
+.ni.unread { background: var(--accent-bg); }
+.ni.unread:hover { background: var(--selected); }
+.ni-ic { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.ni-ic .ic { width: 18px; height: 18px; }
+.ni-ic.t-err { color: var(--danger); background: var(--danger-bg); }
+.ni-ic.t-warn { color: var(--warning); background: var(--warning-bg); }
+.ni-ic.t-ok { color: var(--success); background: var(--success-bg); }
+.ni-ic.t-info { color: var(--info); background: var(--info-bg); }
+.ni-b { display: block; flex: 1; min-width: 0; }
+.ni-b b { display: block; font-weight: 500; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.ni.unread .ni-b b { font-weight: 600; }
+.ni-b .tx { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--fs-md); line-height: 1.35; overflow-wrap: anywhere; }
+.ni-meta { display: flex; flex-wrap: wrap; gap: 0 6px; margin-top: 4px; color: var(--text-3); font-size: var(--fs-s); }
+.ni-meta span + span::before { content: "·"; margin-right: 6px; }
+.ni .dt { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; margin-top: 6px; }
+
+/* no toque o painel é uma folha (Sheet): a largura é a da folha */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sino-painel { width: 100%; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sino-lista { max-height: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sino-abas button { min-width: 44px; min-height: 44px; }
+html[data-ui="celular"] .sino-abas { flex-wrap: wrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sino-topo .btn, :is(html[data-ui="celular"], html[data-ui="tablet"]) .sino-rodape .btn { min-height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .ni { padding: 12px 14px; }
+
+/* IA-03: o resumo do dia dentro do sino */
+.ni-resumo { display: block; cursor: default; padding: 0; }
+.resumo-sino { padding: 10px 12px 8px; }
+.resumo-sino .rs-topo { display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.resumo-sino .rs-topo .ic { width: 16px; height: 16px; color: var(--accent); }
+.resumo-sino .rs-intro { margin: 6px 0 4px; color: var(--text-2); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.resumo-sino .rs-item { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.resumo-sino .rs-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: 6px; background: var(--text-3); }
+.resumo-sino .rs-dot.g-alta { background: var(--danger); }
+.resumo-sino .rs-dot.g-media { background: var(--warning); }
+.resumo-sino .rs-corpo { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.resumo-sino .rs-linha { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.resumo-sino .rs-linha b { font-weight: 600; overflow-wrap: anywhere; }
+.resumo-sino .rs-valor { flex: none; font-weight: 600; }
+.resumo-sino small { color: var(--text-2); font-size: var(--fs-md); line-height: 1.35; overflow-wrap: anywhere; }
+.resumo-sino .rs-destaque { color: var(--text-3); }
+.resumo-sino .rs-acoes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.resumo-sino .rs-acoes .btn { padding-left: 6px; padding-right: 8px; }
+.resumo-sino .rs-acoes .ic { width: 14px; height: 14px; }
+.resumo-sino .rs-rodape { display: flex; gap: 6px; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--border); color: var(--text-3); font-size: var(--fs-sm); line-height: 1.35; }
+.resumo-sino .rs-rodape .ic { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .resumo-sino .rs-acoes .btn { min-height: 44px; }
