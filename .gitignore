@@ -1,0 +1,48 @@
+# dependências e builds
+node_modules/
+dist/
+api/bin/
+api/data/
+*.exe
+*.log
+
+# segredos: nunca versionar (modelos: deploy/.env.example e deploy/.env.production.example)
+.env
+**/.env
+.env.*
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+
+# resultados de teste
+test-results/
+playwright-report/
+e2e/test-results/
+e2e/playwright-report/
+# REPO-01: rodadas com --output test-results-b etc. e traces nunca entram (guarda: scripts/check-artefatos.mjs)
+e2e/test-results*/
+e2e/playwright-report*/
+**/trace.zip
+
+# editores e agentes (configurações locais de cada pessoa)
+.claude/settings.local.json
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# perfis de cobertura da CI local (scripts/ci-local.sh)
+api/.cobertura*.out
+
+dist-sentry/
+
+# skills de UI (docs/DESIGN-UI.md): binário baixado pelo impeccable, configuração local dele e caches do Python
+.agents/skills/impeccable/scripts/bin/
+.impeccable/config.local.json
+__pycache__/
+.impeccable/hook.cache.json
+e2e/E:/
+
+# binário local do comando nitrous (go build ./cmd/nitrous)
+/api/cmd/nitrous/nitrous
