@@ -1,0 +1,6 @@
+{
+  "ConversarInput": {
+    "max": 1,
+    "motivo": "`modelo` é o nome do modelo de IA, escolhido da lista que a API devolve (o service recusa o que não está nela); não é texto livre digitado."
+  }
+}
