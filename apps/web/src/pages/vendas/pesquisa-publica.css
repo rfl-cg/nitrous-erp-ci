@@ -1,0 +1,27 @@
+/* NPS-01: página pública da pesquisa de satisfação. Só transform/opacity; nada de gradiente. */
+.pesquisa-pub { min-height: 100dvh; display: grid; place-items: start center; padding: 40px 16px 64px; background: var(--bg); }
+.pesquisa-card { width: 100%; max-width: 640px; display: grid; gap: 14px; padding: 28px 24px; border: 1px solid var(--border); border-radius: var(--radius-lg, 12px); background: var(--surface); color: var(--text); }
+.pesquisa-card h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+.pesquisa-card p { margin: 0; }
+.pesquisa-marca { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--text-2); overflow-wrap: anywhere; }
+.pesquisa-notas { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+.pesquisa-nota { min-height: 48px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform .12s ease, background-color .12s ease; }
+.pesquisa-nota:hover { background: var(--surface-2); }
+.pesquisa-nota:active { transform: scale(.96); }
+.pesquisa-nota:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pesquisa-nota.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pesquisa-pontas { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-md); color: var(--text-2); }
+.pesquisa-comentario { display: grid; gap: 6px; font-size: 13.5px; color: var(--text-2); }
+.pesquisa-comentario textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; resize: vertical; }
+.pesquisa-comentario textarea:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.pesquisa-aviso { padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.pesquisa-card .btn.primary { min-height: 48px; font-size: 16px; }
+.pesquisa-obrigado { justify-items: center; text-align: center; padding-block: 40px; }
+.pesquisa-ok { width: 56px; height: 56px; color: var(--success); }
+@media (max-width: 640px) {
+  .pesquisa-pub { padding-top: 20px; }
+  .pesquisa-card { padding: 22px 16px; }
+  .pesquisa-notas { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pesquisa-nota { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) { .pesquisa-nota { transition: none; } .pesquisa-nota:active { transform: none; } }

@@ -1,0 +1,37 @@
+/* Estoque › Contagens (LX-08). Só transform/opacity animam; sem degradê nem vidro. */
+.ct-st { margin-left: 10px; vertical-align: middle; font-size: var(--fs-md); }
+.ct-meta { margin: -4px 0 12px; font-size: 13px; }
+.ct-kpis { margin-bottom: 12px; }
+.ct-aviso { margin-bottom: 12px; }
+.ct-aviso b { display: flex; align-items: center; gap: 6px; }
+.ct-cont { display: block; max-width: 46ch; overflow-wrap: anywhere; }
+.ct-ac { white-space: nowrap; text-align: right; }
+.ct-ac .btn + .btn { margin-left: 6px; }
+.ct-rodape { margin-top: 12px; font-size: var(--fs-md); max-width: 80ch; }
+.pos-t { color: var(--success); }
+.neg-t { color: var(--danger); }
+@media (max-width: 760px) { .ct-ac .btn { min-height: 44px; } .ct-st { display: inline-block; margin: 6px 0 0; } }
+/* Contagem cíclica (EST-01). */
+.cc-painel { margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.cc-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cc-topo b { display: inline-flex; align-items: center; gap: 6px; }
+.cc-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.cc-txt { margin: 8px 0 0; font-size: 13.5px; max-width: 80ch; }
+.cc-painel .table-wrap { margin-top: 10px; }
+.cc-liga { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 760px) { .cc-acoes { width: 100%; } .cc-acoes .btn { flex: 1 1 auto; min-height: 44px; } } /* base pelo conteúdo: o botão longo desce para a própria linha em vez de estourar */
+/* EST-06: cobertura de contagem por classe (só transform/opacity animam; sem degradê nem vidro). */
+.cc-cob { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.cc-cob-i { min-width: 0; }
+.cc-cob-t { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-md); margin-bottom: 6px; }
+.cc-barra { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.cc-barra i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transform-origin: left center; transform: scaleX(var(--p, 0)); }
+.cc-cob-n { margin-top: 6px; font-size: 13px; font-weight: 600; }
+.cc-cob-n small { font-weight: 400; }
+@media (max-width: 760px) { .cc-cob { grid-template-columns: 1fr; } }
+/* EST-06c: atrasados da cobertura. */
+.cc-atr { margin-top: 14px; }
+.cc-atr-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cc-filtro { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 760px) { .cc-filtro { width: 100%; } .cc-filtro .btn { flex: 1; } }
+@media (pointer: coarse) { .cc-filtro .btn { min-height: 44px; } }

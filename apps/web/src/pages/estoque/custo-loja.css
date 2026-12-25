@@ -1,0 +1,49 @@
+/* OE-21: custo por loja (tela, aba da ficha e diálogo de reavaliação). Sem gradientes; só transform/opacity animam. */
+.custo-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.custo-resumo > div { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; min-width: 0; }
+.custo-resumo span { display: block; font-size: var(--fs-sm); color: var(--text-2); }
+.custo-resumo b { display: block; font-size: 17px; font-weight: 600; margin-top: 2px; }
+.custo-resumo small { display: block; font-size: var(--fs-sm); color: var(--text-2); margin-top: 1px; }
+.num.up { color: var(--warning); }
+.num.dn { color: var(--success); }
+.tt { font: var(--fs-sm) var(--mono); color: var(--text-3); margin-left: 6px; }
+
+.custo-painel { margin-top: 16px; min-width: 0; max-width: 100%; }
+.custo-cabeca { display: flex; max-width: 100%; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.custo-lojas { display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 280px; min-width: 0; max-width: 100%; }
+.custo-loja { display: block; flex: 1 1 240px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; min-width: 0; cursor: pointer; }
+.custo-loja:hover { background: var(--hover); }
+.custo-loja.on { border-color: var(--accent); background: var(--accent-bg); }
+.custo-loja span { display: block; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.custo-loja b { display: block; font-size: 20px; font-weight: 600; margin: 2px 0; }
+.custo-loja small { display: block; font-size: var(--fs-sm); color: var(--text-2); }
+.custo-tit { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.custo-curva { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 10px 12px; }
+.custo-curva svg { display: block; width: 100%; height: 120px; }
+.custo-curva .eixo { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); color: var(--text-2); margin-top: 4px; }
+.custo-nota { margin-top: 12px; font-size: var(--fs-md); }
+
+.custo-dialogo .custo-aviso { margin: 0 0 12px; font-size: 13px; color: var(--text-2); }
+.custo-dialogo textarea { width: 100%; font: inherit; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 8px 10px; resize: vertical; }
+
+@media (max-width: 640px) {
+  .custo-cabeca > .btn { width: 100%; justify-content: center; min-height: 44px; }
+}
+@media (max-width: 900px) {
+  .custo-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* toque: alvos de 44 px e campos de 16 px (docs/modulos/mobile.md) */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .custo-loja { min-height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .custo-dialogo :is(input, select, textarea) { min-height: 44px; font-size: 16px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .custo-dialogo textarea { min-height: 88px; }
+
+/* No tablet, rótulos longos de loja e produto não devem empurrar a ação para fora da tabela. */
+html[data-ui="tablet"] table.custo-tabela :is(th, td:first-child) { white-space: normal; }
+html[data-ui="tablet"] table.custo-tabela td:first-child { overflow-wrap: anywhere; }
+html[data-ui="tablet"] table.custo-tabela .btn { min-height: var(--tap); }
+
+/* IT-01: histórico de valores na ficha do item */
+.hv-serie { margin-top: 14px; }
+.hv-serie .custo-tit { margin-bottom: 8px; }
+.hv-serie .table-wrap { margin-top: 10px; }

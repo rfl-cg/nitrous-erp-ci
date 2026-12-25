@@ -1,0 +1,20 @@
+/* LX-07b: quadro das entregas. Reaproveita o quadro de pedidos (quadro.css); aqui só o que é das entregas. */
+.kc .end { font-size: var(--fs-md); color: var(--text-2); overflow-wrap: anywhere; }
+.kc .l3 .vol { font-size: var(--fs-md); font-weight: 600; white-space: nowrap; }
+.kc .pend { display: flex; flex-wrap: wrap; gap: 4px; }
+.kc.ocupado { opacity: .55; pointer-events: none; }
+.ent-q-barra { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.ent-q-barra .visao { margin-left: auto; }
+.ent-q-nota { margin: 0 0 10px; font-size: 13px; color: var(--text-2); }
+.ent-q-prova { display: flex; flex-direction: column; gap: 14px; }
+.ent-q-prova .ent-foto { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.ent-q-prova .ent-foto img { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--radius-card); border: 1px solid var(--border); }
+.ent-q-prova .ent-foto .btn { min-height: 44px; }
+.ent-q-prova .ent-campo input { min-height: 44px; font-size: 16px; }
+.ent-q-prova .ent-campo.f > span { font-size: inherit; font-weight: inherit; color: inherit; } /* o rótulo via `Field` fica como o dos outros campos da prova (igual a `campo/entregas.css`, ROB-99) */
+.ent-q-prova .eq-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ent-q-prova .eq-chip { min-height: 44px; padding: 0 14px; border: 1px solid var(--pill-border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+.ent-q-prova .eq-chip.on { border-color: var(--accent); background: var(--surface-2); font-weight: 600; }
+.ent-q-lista { margin: 8px 0 0; padding-left: 18px; color: var(--text-2); font-size: 13.5px; }
+/* Alvo de toque de 44 px no «Mover para…» do quadro das entregas (o quadro de pedidos fica como está). */
+.lst-m .mover { height: 44px; }

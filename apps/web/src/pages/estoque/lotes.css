@@ -1,0 +1,86 @@
+/* OE-26: lote e validade. Veio de design/lote-validade-preview.html. Só transform/opacity animam; nada de gradiente. */
+.lote-lista { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.lote-linha, .lote-opcao { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-width: 0; }
+.lote-linha + .lote-linha, .lote-opcao + .lote-opcao { border-top: 1px solid var(--border); }
+.lote-id { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.lote-id b { font-weight: 500; font-size: 13.5px; }
+.lote-id small { flex-basis: 100%; color: var(--text-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.lote-saldo { flex: none; min-width: 64px; text-align: right; font-weight: 600; }
+.lote-opcao.bloq { background: var(--surface-2); color: var(--text-3); }
+.lote-opcao .lote-qtd { width: 88px; flex: none; text-align: right; }
+.lote-vazio { margin: 0; padding: 14px; color: var(--text-2); font-size: 13px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+.lote-sub { margin: 0 0 10px; color: var(--text-2); font-size: 13px; }
+.lote-soma { margin: 12px 0 0; font-size: 13px; }
+.lote-soma.ok { color: var(--success); }
+.lote-soma.erro { color: var(--danger); }
+.lote-aviso { margin: 8px 0 0; font-size: var(--fs-md); color: var(--warning); }
+.lote-escolha { min-width: 0; }
+
+/* campos da entrada (lote, validade, fabricação) */
+.lote-campos { display: grid; grid-template-columns: minmax(120px, 1.2fr) minmax(130px, 1fr) minmax(130px, 1fr); gap: 10px; align-items: start; min-width: 0; }
+.lote-campos .f { min-width: 0; }
+.lote-campos input { width: 100%; box-sizing: border-box; min-width: 0; }
+
+/* cabeçalho e cartões da tela «A vencer» */
+.lote-resumo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.lote-resumo > div { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 14px; min-width: 0; }
+.lote-resumo span { display: block; font-size: var(--fs-sm); color: var(--text-2); }
+.lote-resumo b { display: block; font-size: 17px; font-weight: 600; margin-top: 2px; }
+.lote-resumo small { display: block; font-size: var(--fs-sm); color: var(--text-2); margin-top: 1px; }
+.lote-resumo .risco b { color: var(--danger); }
+.lote-codigo { font-weight: 500; }
+
+/* chip «Lote» na linha da venda */
+.lote-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 6px; padding: 3px 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: var(--fs-sm); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.lote-chip:hover { background: var(--hover); }
+.lote-chip.erro { border-color: var(--danger); color: var(--danger); }
+.lote-nota { display: block; margin-top: 2px; font-size: var(--fs-s); color: var(--text-2); }
+
+/* aba «Lote e validade» da ficha do produto */
+.lote-config { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.lote-config .toggles { margin-top: 0; padding-top: 0; border-top: 0; grid-column: 1 / -1; }
+.lote-config .dias { display: flex; align-items: center; gap: 8px; }
+.lote-config .dias input { width: 90px; }
+.lote-bloco { margin-top: 18px; }
+.lote-bloco h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .lote-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lote-config { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .lote-campos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* toque: alvos de 44 px e campos de 16 px (docs/modulos/mobile.md) */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.lote-opcao .lote-qtd, .lote-campos input, .lote-config input, .lote-config select) { min-height: 44px; font-size: 16px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .lote-chip { min-height: 44px; padding: 8px 14px; font-size: 13px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .lote-opcao { min-height: 56px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .lote-opcao .lote-qtd { width: 104px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .lote-baixa { min-height: 44px; }
+
+/* lote dentro da célula do produto (ajuste, compra): a célula do .itab não quebra linha, os campos sim */
+.itab td .lote-cel { white-space: normal; margin-top: 8px; min-width: 300px; max-width: 480px; }
+.itab td .lote-cel .lote-chip { white-space: normal; }
+
+/* LOT-02: rastreio do lote (recall). Mesma linguagem das listas de lote; nada além de cor e borda dos tokens. */
+.rastro { min-width: 0; }
+.rastro-resumo { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rastro-h { margin: 16px 0 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.rastro-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rastro-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.rastro-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.rastro-linha { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 14px; min-width: 0; width: 100%; }
+.rastro-lista > li + li { border-top: 1px solid var(--border); }
+.rastro-quem { min-width: 0; flex: 1 1 auto; }
+.rastro-quem b { display: block; font-weight: 500; font-size: 13.5px; }
+.rastro-quem small, .rastro-qtd small { display: block; color: var(--text-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.rastro-qtd { flex: none; text-align: right; font-weight: 600; }
+.rastro-pick { background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: var(--tap, 44px); }
+@media (hover: hover) { .rastro-pick:hover { background: var(--hover); } }
+.rastro-busca { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rastro-campo { display: flex; align-items: center; gap: 8px; }
+.rastro-campo input { flex: 1 1 auto; min-width: 0; font-size: 16px; }
+.lote-rastrear { margin-right: 6px; }
+@media (max-width: 720px) { .rastro-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lote-baixa + .lote-baixa { margin-left: 6px; }

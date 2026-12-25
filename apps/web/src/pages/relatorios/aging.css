@@ -1,0 +1,29 @@
+/* FIN-09: barras empilhadas do aging. Só cor e tamanho, sem animação nem gradiente. */
+.ag-graf { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: 12px 14px; margin-bottom: 14px; }
+.ag-graf { position: relative; }
+.ag-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ag-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0 0 10px; padding: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.ag-leg li { display: inline-flex; align-items: center; gap: 6px; }
+.ag-leg i, .ag-seg { background: var(--ag); }
+.ag-leg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.ag-0 { --ag: var(--success); } .ag-1 { --ag: var(--c1); } .ag-2 { --ag: var(--c2); } .ag-3 { --ag: var(--c3); } .ag-4 { --ag: var(--c4); } .ag-5 { --ag: var(--danger); }
+.ag-barras { display: grid; gap: 8px; }
+.ag-nota { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--text-3); }
+.ag-bloco { display: grid; gap: 4px; }
+button.ag-linha { width: 100%; background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+button.ag-linha:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ag-det { list-style: none; margin: 0 0 4px; padding: 0 0 0 4px; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: var(--fs-md); color: var(--text-2); }
+.ag-det li { display: inline-flex; align-items: center; gap: 6px; }
+.ag-det i { width: 10px; height: 10px; border-radius: 2px; background: var(--ag); display: inline-block; }
+.ag-linha { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.ag-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-trilho { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--surface-2, var(--border)); min-width: 0; }
+.ag-seg { display: block; flex-basis: 0; min-width: 2px; }
+.ag-tot { font-weight: 600; font-size: 13px; white-space: nowrap; }
+.ag-acoes { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .ag-linha { grid-template-columns: 1fr auto; }
+  .ag-trilho { grid-column: 1 / -1; grid-row: 2; }
+  .ag-acoes .btn { min-height: 44px; }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .ag-acoes .btn { min-height: var(--tap, 44px); }

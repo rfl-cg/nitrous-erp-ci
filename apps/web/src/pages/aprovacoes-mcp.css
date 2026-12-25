@@ -1,0 +1,88 @@
+.am-pg { min-width: 0; max-width: 1100px; }
+.am-pg .am-intro { margin: 0 0 14px; font-size: 13.5px; max-width: 760px; }
+.am-pg .am-abas { margin-bottom: 14px; }
+.am-pg .am-filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.am-pg .am-filtros input { width: 320px; max-width: 100%; }
+.am-pg .am-filtros select { width: auto; min-width: 170px; }
+.am-pg .am-erro { margin: 8px 0; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.am-pg .am-resumo { max-width: 340px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+/* a célula com a lista de mudanças quebra linha (senão empurra «Abrir» para fora) e, no cartão do celular, ocupa a largura toda */
+.am-pg :is(.am-resumo, .cartao-campo):has(.aprov-mudancas) { white-space: normal; grid-column: 1 / span 2; }
+.am-pg td.am-resumo:has(.aprov-mudancas) { padding-block: 8px; }
+.am-pg .am-oculto { display: block; }
+.am-parte { color: var(--danger); font-weight: 600; }
+.am-pg .am-voltar { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13px; color: var(--text-2); min-height: 32px; }
+.am-pg .am-quem { margin: 4px 0 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.am-pg .am-alerta { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.am-pg .am-desfecho { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); font-size: 13.5px; background: var(--surface-2); overflow-wrap: anywhere; }
+.am-pg .am-desfecho.aprovada { color: var(--success); background: var(--success-bg); }
+.am-pg .am-desfecho.falhou, .am-pg .am-desfecho.rejeitada { color: var(--danger); background: var(--danger-bg); }
+.am-aprovacao { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; color: inherit; }
+.am-pg .am-card { margin-bottom: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.am-pg .am-card h2 { margin: 0 0 10px; font-size: 14.5px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.am-pg .am-card blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--border-strong); color: var(--text-2); font-size: 13.5px; overflow-wrap: anywhere; }
+.am-pg .am-card p { margin: 0; }
+.am-pg .am-diff { margin: 0; }
+.am-pg .am-antes { color: var(--text-2); }
+.am-pg .am-diff td { overflow-wrap: anywhere; }
+.am-pg .am-tec summary { cursor: pointer; font-weight: 600; font-size: 14px; min-height: 32px; display: flex; align-items: center; }
+.am-pg .am-kv { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 6px 14px; margin: 10px 0; font-size: 13.5px; }
+.am-pg .am-kv dt { color: var(--text-2); }
+.am-pg .am-kv dd { margin: 0; overflow-wrap: anywhere; }
+.am-pg .am-json { margin: 8px 0; padding: 12px; border-radius: 8px; background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.5; overflow: auto; max-height: 300px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.am-pg .am-regra-tela { font-size: 13px; }
+.am-pg .am-decisao { display: flex; justify-content: flex-end; gap: 10px; margin: 16px 0; }
+.am-pg .am-decisao p { font-size: 13.5px; }
+.am-modal-p { margin: 0 0 10px; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+.am-liberar { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.am-liberar .am-modal-p { margin: 0; }
+.am-liberar .btn { align-self: flex-start; min-height: 44px; }
+.am-pg .am-lote-barra { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.am-pg .am-lote-barra .btn { min-height: 44px; }
+.am-lote-lista { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 40vh; overflow-y: auto; }
+.am-lote-item { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 4px; overflow-wrap: anywhere; cursor: pointer; }
+.am-lote-item input { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.am-lote-item span { display: flex; flex-direction: column; min-width: 0; }
+.am-lote-total { margin: 0 0 10px; font-size: 14px; }
+.am-motivo { width: 100%; min-height: 84px; padding: 10px 12px; font: inherit; font-size: 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); resize: vertical; }
+.am-pg .am-nota { margin: 0 0 14px; font-size: 13.5px; max-width: 760px; }
+.am-pg .am-regra-lista { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.am-pg .am-regra { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.am-pg .am-regra-txt { display: grid; gap: 2px; min-width: 0; }
+.am-pg .am-regra-txt small { color: var(--text-2); font-size: var(--fs-md); }
+.am-pg .am-ferr { font-size: var(--fs-s); overflow-wrap: anywhere; }
+.am-pg .am-regra select { width: auto; min-width: 190px; flex: none; }
+.am-pg .am-config { display: grid; gap: 14px; margin-bottom: 14px; }
+.am-pg .am-horas { max-width: 260px; }
+.am-pg .am-dono { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.am-pg .am-dono div { display: grid; gap: 2px; min-width: 0; }
+.am-pg .am-dono small { color: var(--text-2); font-size: var(--fs-md); }
+@media (max-width: 900px) {
+  .am-pg .page-head { align-items: stretch; flex-direction: column; gap: 12px; }
+  .am-pg .am-filtros input { width: 100%; }
+  .am-pg .am-filtros select { flex: 1 1 160px; }
+  .am-pg .am-kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .am-pg .am-kv dd { margin-bottom: 8px; }
+}
+@media (max-width: 700px) {
+  /* Antes e depois empilham em cartões: nada de rolagem lateral no celular */
+  .am-pg .am-diff table, .am-pg .am-diff tbody, .am-pg .am-diff tr, .am-pg .am-diff td { display: block; width: 100%; }
+  .am-pg .am-diff { border: 0; background: none; box-shadow: none; }
+  .am-pg .am-diff tr, .am-pg .am-diff tr:last-child { background: none; }
+  .am-pg .am-diff thead { display: none; }
+  .am-pg .am-diff tr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .am-pg .am-diff td { padding: 2px 0; border: 0; background: none; }
+  .am-pg .am-diff td::before { content: attr(data-rotulo) ": "; color: var(--text-2); font-size: var(--fs-sm); }
+  .am-pg .am-diff td:first-child { font-weight: 600; }
+  .am-pg .am-diff td:first-child::before { content: ""; }
+  .am-pg .am-regra { flex-direction: column; align-items: stretch; }
+  .am-pg .am-regra select { min-width: 0; width: 100%; }
+  .am-pg .am-dono { flex-direction: row; }
+  /* Aprovar e Rejeitar ficam à vista embaixo, acima da barra do sistema */
+  .am-pg .am-decisao { position: sticky; bottom: 0; z-index: 5; margin: 16px 0 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+  .am-pg .am-decisao .btn { flex: 1 1 0; min-height: 44px; justify-content: center; }
+}
+
+/* No tablet, o resumo e o nome do agente podem quebrar linha para manter Revisar à vista. */
+html[data-ui="tablet"] .am-pg .am-fila :is(td:first-child, .am-resumo) { white-space: normal; overflow-wrap: anywhere; }
+html[data-ui="tablet"] .am-pg [data-testid="am-revisar"] { min-height: var(--tap); }

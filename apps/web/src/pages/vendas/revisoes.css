@@ -1,0 +1,33 @@
+/* ORC-01: revisões do orçamento. Comparação lado a lado; em tela estreita vira coluna única, cada lado com o seu rótulo. */
+.rev-topo { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.rev-lista { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.rev-lista li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.rev-info { display: grid; gap: 2px; min-width: 0; }
+.rev-motivo { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.rev-escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.rev-escolha label { display: grid; gap: 4px; }
+.rev-escolha select { width: 100%; font-size: 16px; min-height: 44px; }
+.rev-comp section { margin-top: 16px; }
+.rev-comp h4 { margin: 0 0 8px; font-size: 13px; color: var(--text-2); font-weight: 600; }
+.rev-par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rev-par > div { min-width: 0; overflow-wrap: anywhere; font-size: 13.5px; }
+.rev-cab { padding-bottom: 10px; border-bottom: 1px solid var(--border-strong); }
+.rev-cab > div { display: grid; gap: 2px; }
+.rev-cab b { font-size: 18px; font-weight: 600; }
+.rev-linha, .rev-campo { padding: 10px 12px; border: 1px solid var(--border); border-left-width: 3px; border-radius: 8px; margin-bottom: 8px; background: var(--surface); }
+.rev-linha.adicionada { border-left-color: var(--success); }
+.rev-linha.removida { border-left-color: var(--danger); }
+.rev-linha.alterada { border-left-color: var(--accent); }
+.rev-linha-nome { margin-bottom: 6px; }
+.rev-selo { display: inline-block; font-size: var(--fs-s); font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+.rev-selo.adicionada { color: var(--success); }
+.rev-selo.removida { color: var(--danger); }
+.rev-dif { margin: 14px 0 0; text-align: right; }
+@media (max-width: 720px) {
+  .rev-lista li { grid-template-columns: 1fr auto; }
+  .rev-lista li .btn { grid-column: 1 / -1; min-height: 44px; justify-content: center; }
+  .rev-par { grid-template-columns: 1fr; gap: 6px; }
+  .rev-par > div[data-rotulo]::before { content: attr(data-rotulo) ": "; font-size: var(--fs-s); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.03em; }
+  .rev-cab { grid-template-columns: 1fr 1fr; }
+  .rev-topo .btn { width: 100%; min-height: 44px; justify-content: center; }
+}
