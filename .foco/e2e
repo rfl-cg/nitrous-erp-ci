@@ -1,0 +1,1 @@
+tests/zz-rev62t-probe.spec.ts -g "sobrevive|recarga"
