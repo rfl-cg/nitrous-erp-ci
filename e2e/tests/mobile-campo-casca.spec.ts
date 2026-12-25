@@ -1,0 +1,190 @@
+import { expect, test, type BrowserContext, type Page, type TestInfo } from "@playwright/test";
+import { gavetaDoMenu } from "./helpers/navegacao";
+import { verificaLayout } from "./helpers/layout";
+import { perfil, contextoDoPerfil } from "./helpers/perfil";
+import { entrar, emailsUnicos, cadastrarEmpresa, SENHA } from "./helpers/empresa";
+
+// VC-02: casca do Modo vendedor (/campo): entrada por perfil, barra inferior, pedido em andamento que sobrevive a sair e voltar.
+// Roda no desktop (nada de menu novo; a rota abre numa coluna central) e nos perfis de toque.
+
+const run = Date.now().toString(36);
+const LAYOUT = { navegacao: ".cp-top, .cp-fbar, .cp-prod" };
+
+const barraPedido = (page: Page) => page.getByTestId("campo-barra-pedido");
+const maisSheet = (page: Page) => page.getByRole("dialog", { name: "Mais" });
+
+/** Mexe no pedido guardado no aparelho (IndexedDB) para simular o tempo passando. */
+async function envelhecer(page: Page, horas: number) {
+  await page.evaluate(async (h) => {
+    const db = await new Promise<IDBDatabase>((ok, erro) => {
+      const r = indexedDB.open("nitrous-campo");
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => erro(r.error);
+    });
+    await new Promise<void>((ok, erro) => {
+      const tx = db.transaction("rascunhos", "readwrite");
+      const s = tx.objectStore("rascunhos");
+      const c = s.openCursor();
+      c.onsuccess = () => {
+        const cur = c.result;
+        if (!cur) return;
+        cur.update({ ...cur.value, mexido_em: new Date(Date.now() - h * 3_600_000).toISOString() });
+        cur.continue();
+      };
+      tx.oncomplete = () => ok();
+      tx.onerror = () => erro(tx.error);
+    });
+    db.close();
+  }, horas);
+}
+
+test.describe.serial("Modo vendedor: casca (VC-02)", () => {
+  let ctx: BrowserContext;
+  let page: Page;
+  let info: TestInfo;
+  let toque = false;
+  let vendedor = ""; // criado no beforeAll com o perfil: o describe roda uma vez por arquivo e os perfis o compartilham
+  const produto = `Produto Campo ${run}`;
+
+  test.beforeAll(async ({ browser }, testInfo) => {
+    info = testInfo;
+    toque = perfil(testInfo).toque;
+    ctx = await contextoDoPerfil(browser, testInfo);
+    page = await ctx.newPage();
+    const sufixo = testInfo.project.name;
+    const emails = emailsUnicos("campo", testInfo);
+    const emailAdmin = emails("admin");
+    vendedor = emails("vend");
+    await cadastrarEmpresa(page, `Campo ${run} ${sufixo}`, emailAdmin, { nome: "Admin Campo" });
+
+    const login = await page.request.post("/v1/auth/login", { data: { email: emailAdmin, senha: SENHA } });
+    const h = { Authorization: `Bearer ${(await login.json()).access_token}` };
+    const loja = (await (await page.request.get("/v1/lojas", { headers: h })).json())[0].id;
+    const p = await page.request.post("/v1/produtos", { headers: h, data: { nome: produto, custo: "10,00", lojas: [{ loja_id: loja, atual: "8" }] } });
+    expect(p.ok(), await p.text()).toBeTruthy();
+    const grupo = await (await page.request.post("/v1/grupos-acesso", { headers: h, data: { nome: "Vendedor campo", permissoes: ["vendas.orcamentos.ver", "vendas.orcamentos.criar", "vendas.vendas.ver", "itens.produtos.ver"] } })).json();
+    const f = await page.request.post("/v1/funcionarios", { headers: h, data: { nome: "Vera Vendedora", email: vendedor, lojas: [loja], acesso: { permitir: true, grupo_id: grupo.id, senha: SENHA } } });
+    expect(f.ok(), await f.text()).toBeTruthy();
+  });
+  test.afterAll(async () => {
+    await ctx.close();
+  });
+
+  test("dono: o ERP abre normal, com o atalho «Modo vendedor» só na gaveta do toque", async () => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Admin");
+    if (!toque) {
+      await expect(page.locator(".dock")).toBeVisible();
+      await expect(page.getByText("Modo vendedor")).toHaveCount(0); // nenhum item de menu no computador
+      return;
+    }
+    await page.getByTestId("menu-gaveta").tap();
+    await expect(gavetaDoMenu(page)).toBeVisible();
+    await expect(gavetaDoMenu(page).getByTestId("gaveta-modo-vendedor")).toBeVisible();
+    await gavetaDoMenu(page).getByTestId("gaveta-modo-vendedor").tap();
+    await expect(page).toHaveURL(/\/campo$/);
+  });
+
+  test("a casca não tem dock nem cabeçalho do ERP e tem a barra do pedido", async () => {
+    await page.goto("/campo");
+    await expect(page.getByTestId("campo-catalogo")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Catálogo");
+    await expect(page.locator(".dock")).toHaveCount(0);
+    await expect(page.locator("header.top")).toHaveCount(0);
+    const nav = page.getByRole("navigation", { name: "Modo vendedor" });
+    await expect(nav.getByRole("link", { name: "Catálogo" })).toHaveAttribute("aria-current", "page");
+    await expect(barraPedido(page)).toContainText("Novo pedido");
+    await expect(nav.getByRole("link", { name: "Pedidos" })).toBeVisible();
+    await expect(page.getByTestId("campo-mais")).toBeVisible();
+    if (!toque) {
+      const col = (await page.locator("main.cp-col").boundingBox())!;
+      expect(col.width).toBeLessThanOrEqual(480);
+    } else {
+      await verificaLayout(page, LAYOUT);
+    }
+  });
+
+  test("adicionar, sair, voltar: o pedido em andamento continua", async () => {
+    await page.goto("/campo");
+    await page.getByRole("searchbox", { name: "Buscar produto" }).fill(produto);
+    // a busca tem um atraso (120 ms) e, quando entra, a lista é remontada: espera o resultado dela antes de tocar na linha
+    await expect(page.getByTestId("campo-resumo")).toContainText("1 resultado");
+    const linha = page.getByTestId("campo-produto").filter({ hasText: produto });
+    await expect(linha).toHaveCount(1);
+    await linha.getByRole("button", { name: `Adicionar ${produto}` }).click();
+    await expect(page.getByTestId("campo-barra-itens")).toHaveText("1 item · 1 un");
+    await linha.getByRole("button", { name: `Mais ${produto}` }).click();
+    await expect(page.getByTestId("campo-barra-itens")).toHaveText("1 item · 2 un");
+    const num = (t: string) => Number(t.replace(/[^\d,]/g, "").replace(",", "."));
+    const preco = linha.locator(".cp-pz");
+    // o preço sai da mesma leitura que o poll aprovou: a linha usa `content-visibility: auto`, e o `innerText` de uma linha recém-montada é vazio
+    let unit = 0;
+    await expect.poll(async () => (unit = num(await preco.innerText()))).toBeGreaterThan(0);
+    const total = await page.getByTestId("campo-barra-total").innerText();
+    expect(num(total)).toBeCloseTo(2 * unit, 2);
+
+    // sai do modo (recarrega o app) e volta
+    await page.goto("/vendas");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Vendas");
+    await page.goto("/campo");
+    await expect(page.getByTestId("campo-barra-itens")).toHaveText("1 item · 2 un");
+    await expect(page.getByTestId("campo-barra-total")).toHaveText(total);
+
+    await barraPedido(page).click();
+    await expect(page).toHaveURL(/\/campo\/pedido$/);
+    await expect(page.getByTestId("campo-linha")).toContainText(produto);
+    await expect(page.getByTestId("campo-total")).toHaveText(total);
+    if (toque) await verificaLayout(page, LAYOUT);
+  });
+
+  test("pedido parado há mais de 8 h fica guardado e pede uma escolha; passado de 30 dias, some", async () => {
+    await envelhecer(page, 10);
+    await page.goto("/campo/pedido");
+    await expect(page.getByTestId("campo-parado")).toBeVisible();
+    await expect(page.getByTestId("campo-linha")).toContainText(produto);
+    await expect(barraPedido(page)).toContainText("Pedido parado");
+    await page.getByRole("button", { name: "Continuar este pedido" }).click();
+    await expect(page.getByTestId("campo-parado")).toHaveCount(0);
+    await expect(barraPedido(page)).not.toContainText("Pedido parado");
+
+    await envelhecer(page, 31 * 24);
+    await page.goto("/campo/pedido");
+    await expect(page.getByText("Nenhum item no pedido")).toBeVisible();
+    await expect(barraPedido(page)).toContainText("Novo pedido");
+  });
+
+  test("Mais: «Voltar ao ERP» para quem não é vendedor", async () => {
+    await page.goto("/campo");
+    await page.getByTestId("campo-mais").click();
+    await expect(maisSheet(page)).toBeVisible();
+    await expect(page.getByTestId("campo-voltar-erp")).toBeVisible();
+    await page.getByTestId("campo-voltar-erp").click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Admin");
+    if (toque) await expect(page.getByTestId("menu-gaveta")).toBeVisible();
+    else await expect(page.locator(".dock")).toBeVisible();
+  });
+
+  test("vendedor: abre direto em /campo no toque, sem «Voltar ao ERP»; no computador abre o Início", async ({ browser }, testInfo) => {
+    const c2 = await contextoDoPerfil(browser, testInfo);
+    const p2 = await c2.newPage();
+    try {
+      await entrar(p2, vendedor);
+      if (!toque) {
+        await expect(p2).toHaveURL(/\/$/);
+        await expect(p2.locator(".dock")).toBeVisible();
+        return;
+      }
+      await expect(p2).toHaveURL(/\/campo$/);
+      await expect(p2.getByTestId("campo-catalogo")).toBeVisible();
+      await expect(barraPedido(p2)).toContainText("Novo pedido"); // o pedido do dono não é dele
+      await expect(p2.getByTestId("campo-produto").filter({ hasText: produto })).toHaveCount(1);
+      await p2.getByTestId("campo-mais").tap();
+      await expect(maisSheet(p2)).toBeVisible();
+      await expect(p2.getByTestId("campo-voltar-erp")).toHaveCount(0);
+      await verificaLayout(p2, LAYOUT);
+    } finally {
+      await c2.close();
+    }
+  });
+});
