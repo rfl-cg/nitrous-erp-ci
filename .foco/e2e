@@ -1,0 +1,1 @@
+tests/acesso-sessoes.spec.ts tests/painel --repeat-each=2
