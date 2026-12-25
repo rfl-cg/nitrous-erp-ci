@@ -1,0 +1,6 @@
+{
+  "message": "A fiscal document with this key already exists",
+  "error": "duplicated_fiscal_key",
+  "status": 400,
+  "cause": []
+}
