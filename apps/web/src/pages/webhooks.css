@@ -1,0 +1,67 @@
+.webhooks-pg { min-width: 0; max-width: 1100px; }
+.webhooks-pg .wh-intro { margin: 0 0 16px; font-size: 13.5px; max-width: 760px; }
+.webhooks-pg .wh-busca { max-width: 360px; margin-bottom: 14px; }
+.webhooks-pg .wh-erro { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.webhooks-pg .wh-url { font-size: var(--fs-sm); color: var(--text-2); overflow-wrap: anywhere; word-break: break-all; }
+.webhooks-pg .wh-eventos { font-size: var(--fs-sm); max-width: 260px; overflow-wrap: anywhere; }
+.webhooks-pg .wh-acoes { white-space: nowrap; }
+.webhooks-pg .wh-acoes .btn + .btn { margin-left: 6px; }
+.webhooks-pg .wh-voltar { display: inline-block; margin: 0 0 12px; font-size: 13px; color: var(--text-2); }
+.webhooks-pg .wh-resumo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; min-width: 0; }
+.webhooks-pg .wh-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.webhooks-pg .wh-stat { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.webhooks-pg .wh-stat span, .webhooks-pg .wh-stat small { font-size: var(--fs-sm); color: var(--text-2); }
+.webhooks-pg .wh-stat b { font-size: 20px; font-weight: 600; }
+.webhooks-pg .wh-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.webhooks-pg .wh-filtros select { min-width: 180px; }
+.webhooks-pg .wh-ck { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; white-space: normal; overflow-wrap: anywhere; }
+.webhooks-pg .wh-http { font-family: var(--mono, ui-monospace, monospace); font-size: var(--fs-md); padding: 1px 6px; border-radius: 6px; background: var(--surface-2); }
+.webhooks-pg .wh-http.h2 { color: var(--success); background: var(--success-bg); }
+.webhooks-pg .wh-http.h3, .webhooks-pg .wh-http.h4 { color: var(--warning); background: var(--warning-bg); }
+.webhooks-pg .wh-http.h5 { color: var(--danger); background: var(--danger-bg); }
+.webhooks-pg .wh-card { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.webhooks-pg .wh-pequeno { margin: 0; font-size: 13px; }
+.webhooks-pg .wh-linha-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.webhooks-pg .wh-ativo { display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.webhooks-pg .wh-assina summary { cursor: pointer; font-size: 13px; color: var(--text-2); min-height: 32px; display: flex; align-items: center; }
+.webhooks-pg .wh-assina pre, .wh-corpo { margin: 8px 0 0; padding: 12px; border-radius: 8px; background: var(--surface-2); font-size: var(--fs-sm); line-height: 1.5; overflow: auto; max-height: 280px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wh-form { display: grid; gap: 14px; min-width: 0; }
+.wh-nota { padding: 10px 14px; border-radius: var(--radius); background: var(--info-bg); color: var(--info); font-size: 13px; line-height: 1.45; }
+.wh-nota.wh-aviso { background: var(--warning-bg); color: var(--warning); }
+.wh-nota.wh-erro-nota { background: var(--danger-bg); color: var(--danger); }
+.wh-nota.wh-canceladas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.wh-form .wh-erro { padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.wh-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wh-lb { margin-bottom: 6px; font-size: var(--fs-md); font-weight: 600; color: var(--text-2); }
+.wh-rq { color: var(--danger); }
+.wh-eventos-form { display: grid; gap: 8px; min-width: 0; }
+.wh-eventos-form .err { color: var(--danger); font-size: var(--fs-md); }
+.wh-grupo { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; }
+.wh-grupo-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 13.5px; }
+.wh-grupo-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; padding-top: 4px; }
+.wh-ck { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 13px; overflow-wrap: anywhere; }
+.wh-ck input { width: 18px; height: 18px; flex: none; }
+.wh-segredo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface-2); }
+.wh-segredo .mono { font-size: 13px; overflow-wrap: anywhere; word-break: break-all; min-width: 0; }
+.wh-kv { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 13.5px; }
+.wh-kv dt { color: var(--text-2); }
+.wh-kv dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.wh-trecho { max-height: 120px; overflow: auto; font-size: var(--fs-sm); white-space: pre-wrap; }
+@media (max-width: 900px) {
+  .webhooks-pg .page-head { align-items: stretch; flex-direction: column; gap: 16px; }
+  .webhooks-pg .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .webhooks-pg .actions .btn { flex: 1 1 auto; }
+  .webhooks-pg .wh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .webhooks-pg .wh-busca { max-width: none; }
+  .webhooks-pg .wh-busca input { width: 100%; }
+  .wh-kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .wh-kv dd { margin-bottom: 8px; }
+}
+@media (max-width: 520px) {
+  .wh-grid2, .wh-grupo-lista { grid-template-columns: minmax(0, 1fr); }
+  .wh-segredo { flex-direction: column; align-items: stretch; }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .webhooks-pg :is(.btn, .wh-filtros select) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .webhooks-pg .wh-ck, :is(html[data-ui="celular"], html[data-ui="tablet"]) .wh-form .wh-ck { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .wh-form :is(.btn) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .wh-form :is(input, select):not([type="checkbox"]) { font-size: var(--campo-fs); min-height: var(--tap); }

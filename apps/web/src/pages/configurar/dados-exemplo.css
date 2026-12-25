@@ -1,0 +1,26 @@
+/* DEMO-01: bloco «Dados de exemplo». Só tokens do app; nenhuma animação própria (o toast e o botão já respondem). */
+.dex { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.dex-top { display: flex; align-items: flex-start; gap: 12px; }
+.dex-ico { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-bg); color: var(--accent-text); }
+.dex-ico .ic { width: 20px; height: 20px; }
+.dex-txt { flex: 1; min-width: 0; }
+.dex-txt b { display: block; font-size: 14px; font-weight: 600; }
+.dex-txt small { display: block; margin-top: 2px; font-size: var(--fs-md); line-height: 1.45; color: var(--text-2); }
+.dex-conta { margin: 0; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.dex-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.dex-acoes .btn { display: inline-flex; align-items: center; gap: 8px; }
+.dex-acoes .btn .ic { width: 16px; height: 16px; }
+.dex-aviso { margin: 0; }
+.dex-aviso ul { margin: 6px 0 0; padding-left: 18px; }
+@media (max-width: 640px) {
+  .dex-top { flex-wrap: wrap; }
+  .dex-txt { flex-basis: calc(100% - 48px); } /* sem isto o selo não desce e espreme o texto numa coluna */
+  .dex-top .cfg-tag { margin-left: 48px; }
+  .dex-acoes { flex-direction: column; }
+  .dex-acoes .btn { width: 100%; justify-content: center; min-height: 44px; }
+}
+.dex-plano { border: 0; padding: 0; background: transparent; }
+.cfg-dex { margin-top: 16px; text-align: left; }
+@media (pointer: coarse) {
+  .dex .btn { min-height: 44px; }
+}

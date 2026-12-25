@@ -1,0 +1,87 @@
+.cv-pg { min-width: 0; }
+.cv-grade { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 14px; min-height: 60vh; }
+.cv-lista, .cv-painel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.cv-lista { display: grid; align-content: start; gap: 10px; padding: 12px; max-height: calc(100dvh - 190px); overflow: auto; }
+.cv-busca { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
+.cv-busca input { flex: 1; min-width: 0; height: var(--btn-h); border: 0; outline: none; background: transparent; font: inherit; font-size: 13.5px; color: var(--text); }
+.cv-filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-filtros .cm-chip { cursor: pointer; font: inherit; font-size: var(--fs-md); padding: 4px 10px; border: 1px solid var(--pill-border); border-radius: 999px; background: var(--surface); color: var(--text-2); }
+.cv-filtros .cm-chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.cv-itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cv-item { position: relative; display: grid; gap: 2px; width: 100%; text-align: left; padding: 10px 36px 10px 10px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; font: inherit; color: var(--text); cursor: pointer; }
+.cv-item:hover { background: var(--bg); }
+.cv-item.sel { border-color: var(--accent); background: var(--accent-bg); }
+.cv-item-topo { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.cv-item-topo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-item-topo small { color: var(--text-3); flex: none; }
+.cv-item-previa { color: var(--text-2); font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-bolinha { position: absolute; right: 10px; bottom: 10px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: var(--fs-s); line-height: 20px; text-align: center; }
+.cv-painel { display: grid; min-height: 420px; overflow: hidden; }
+.cv-vazio { display: grid; place-items: center; padding: 24px; color: var(--text-3); font-size: 14px; }
+.cv-fio { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; max-height: calc(100dvh - 190px); }
+.cv-fio-cab { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.cv-fio-nome { display: grid; flex: 1; min-width: 0; }
+.cv-fio-nome b, .cv-fio-nome small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-fio-nome small { color: var(--text-2); font-size: var(--fs-sm); }
+.cv-voltar { display: none; }
+.cv-msgs { display: grid; align-content: start; gap: 8px; padding: 12px; overflow: auto; background: var(--bg); }
+.cv-bolha { display: grid; gap: 2px; max-width: min(520px, 86%); padding: 8px 12px; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--surface); }
+.cv-bolha p { margin: 0; font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cv-bolha small { color: var(--text-3); font-size: var(--fs-s); }
+.cv-bolha.saida { justify-self: end; background: var(--accent-bg); border-color: var(--accent); }
+.cv-bolha .cv-erro { color: var(--danger); }
+.cv-compor { display: grid; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.cv-aviso { margin: 0; padding: 8px 12px; border-radius: var(--radius); background: var(--info-bg); color: var(--info); font-size: var(--fs-md); }
+.cv-linha { display: flex; gap: 8px; align-items: flex-end; }
+.cv-linha textarea { flex: 1; min-width: 0; font-size: 13.5px; }
+@media (max-width: 900px) {
+  .cv-grade { grid-template-columns: minmax(0, 1fr); }
+  .cv-lista { max-height: none; }
+  .cv-pg[data-aberta="1"] .cv-lista { display: none; }
+  .cv-pg[data-aberta="0"] .cv-painel { display: none; }
+  .cv-voltar { display: inline-flex; }
+  .cv-fio { max-height: calc(100dvh - 150px); }
+}
+/* celular: o selo do consentimento desce para a segunda linha, senão sobra uma letra do nome */
+@media (max-width: 520px) {
+  .cv-fio-cab { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 4px; }
+  .cv-fio-cab .status { grid-column: 2; grid-row: 2; justify-self: start; }
+  .cv-fio-nome small { white-space: normal; }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cv-pg :is(.btn, .cv-item, .cm-chip) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cv-pg :is(input, textarea) { font-size: var(--campo-fs); }
+@media (prefers-reduced-motion: no-preference) { .cv-item { transition: background var(--fast), border-color var(--fast); } }
+
+/* CH-IA: estado da IA na conversa, decisões na linha do tempo e selo «precisa de atendente» */
+.cv-precisa { justify-self: start; margin-top: 2px; padding: 1px 8px; border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-size: var(--fs-s); }
+.cv-ia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--info-bg); color: var(--info); font-size: var(--fs-md); }
+.cv-ia span { flex: 1; min-width: 180px; }
+.cv-ia.precisa_atendente { background: var(--warning-bg); color: var(--warning); }
+.cv-nota-ia { justify-self: center; max-width: 92%; margin: 0; padding: 2px 10px; border-radius: 999px; border: 1px dashed var(--border-strong); color: var(--text-2); font-size: var(--fs-s); text-align: center; overflow-wrap: anywhere; }
+.cv-bolha.ia { border-style: dashed; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cv-ia .btn { min-height: var(--tap); }
+
+/* WhatsApp oficial (WA-T1): barra de modelo aprovado na conversa */
+.cv-oficial-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-md); }
+.cv-modelo-modal { display: grid; gap: 12px; min-width: 0; }
+.cv-modelo-dest { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cv-oficial-barra .btn { min-height: var(--tap); }
+
+/* conversas-57: o arquivo do cliente na bolha e o «Ler pedido» */
+.cv-arq { display: grid; gap: 6px; min-width: 0; }
+.cv-foto { display: grid; place-items: center; width: min(240px, 100%); min-height: 120px; border-radius: var(--radius); overflow: hidden; background: var(--surface-2); }
+.cv-foto img { display: block; max-width: 100%; max-height: 240px; object-fit: contain; }
+.cv-foto-vazia { padding: 8px; color: var(--text-3); font-size: var(--fs-sm); text-align: center; }
+.cv-audio { width: min(280px, 100%); }
+.cv-arq-linha { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; }
+.cv-arq-nome { min-width: 0; overflow-wrap: anywhere; }
+.cv-arq-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.cv-bolha .cv-arq-aviso { font-size: var(--fs-md); color: var(--text-2); font-style: italic; }
+.cv-rascunho { display: grid; gap: 10px; min-width: 0; }
+.cv-rascunho p { margin: 0; font-size: 13.5px; }
+/* CONV-57a: espaço dos arquivos de números sem cadastro */
+.cv-espaco { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-2); font-size: var(--fs-md); }
+.cv-junto { white-space: nowrap; }
+.cv-espaco.cheio { border-color: var(--warning); background: var(--warning-bg); color: var(--warning); }
+.cv-espaco-modal { display: grid; gap: 12px; min-width: 0; margin: 0; }
+.cv-espaco-modal p { margin: 0; color: var(--text-2); overflow-wrap: anywhere; }
