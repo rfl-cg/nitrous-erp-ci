@@ -1,0 +1,30 @@
+/* TROCA-LOJA-62: cortina laranja da troca de loja. Tempos e curvas da prévia aprovada: entra em 408 ms, fica e sai em
+   442 ms (1,7 s no total). Só transform e opacity. Fica acima de dock, gaveta, janelas e avisos. */
+.cortina { position: fixed; inset: 0; z-index: 10002; overflow: hidden; pointer-events: none; }
+.cortina-pano {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: calc(24px + var(--safe-t, 0px)) calc(24px + var(--safe-r, 0px)) calc(24px + var(--safe-b, 0px)) calc(24px + var(--safe-l, 0px));
+  background: var(--accent-forte); color: var(--on-accent); pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  animation: cortina-entra 408ms cubic-bezier(.7, 0, .2, 1) both;
+}
+.cortina-pano.sai { animation: cortina-sai 442ms cubic-bezier(.7, 0, .2, 1) both; }
+.cortina-pano svg { flex: none; width: clamp(34px, 3.5vw, 44px); height: clamp(34px, 3.5vw, 44px); animation: cortina-surge 320ms cubic-bezier(.2, .8, .2, 1) 260ms both; }
+.cortina-pano p { margin: 10px 0 0; font-size: clamp(14px, 1.4vw, 18px); animation: cortina-surge 320ms cubic-bezier(.2, .8, .2, 1) 260ms both; }
+.cortina-mascara { display: block; max-width: 100%; overflow: hidden; }
+.cortina-pano b {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  padding-bottom: .08em; font-size: clamp(38px, 5vw, 60px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em;
+  animation: cortina-nome 420ms cubic-bezier(.2, .8, .2, 1) 330ms both;
+}
+@keyframes cortina-entra { from { transform: translateX(-101%); } to { transform: none; } }
+@keyframes cortina-sai { from { transform: none; } to { transform: translateX(101%); } }
+@keyframes cortina-surge { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cortina-nome { from { transform: translateY(100%); } to { transform: none; } }
+/* Menos movimento: nada desliza, o painel com a frase só aparece e some. */
+@media (prefers-reduced-motion: reduce) {
+  .cortina-pano { animation: cortina-aparece 150ms linear both; }
+  .cortina-pano.sai { animation: cortina-some 150ms linear both; pointer-events: none; }
+  .cortina-pano svg, .cortina-pano p, .cortina-pano b { animation: none; }
+}
+@keyframes cortina-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cortina-some { from { opacity: 1; } to { opacity: 0; } }
