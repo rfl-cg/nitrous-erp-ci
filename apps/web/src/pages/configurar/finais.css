@@ -1,0 +1,82 @@
+/* Telas 10 a 14 de «Configurar o Nitrous» e o fluxo do convidado (ONB-03). Visual da prévia design/onboarding-preview.html. */
+.cfg-stl .stv { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px; flex: none; }
+.cfg-why { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--info-bg); color: var(--text); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+.cfg .cfg-why .ic { width: 26px; height: 26px; color: var(--info); }
+
+/* janelas com os componentes das telas do sistema */
+.cfg-janela.canais-pg { max-width: none; }
+
+/* no seu bolso */
+.cfg-bolso { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: start; margin-top: 8px; }
+.cfg-passos { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.cfg-passos li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 14.5px; line-height: 1.45; }
+.cfg-passos li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 12.5px; font-weight: 700; flex: none; color: var(--text-2); }
+.cfg-passos .ic { width: 16px; height: 16px; vertical-align: -3px; color: var(--text-2); }
+.cfg-instalei { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cfg-qrbox { width: 170px; text-align: center; font-size: 12.5px; color: var(--text-3); overflow-wrap: anywhere; }
+.cfg-qrbox img { display: block; margin: 0 auto 6px; background: #fff; border-radius: 12px; padding: 4px; border: 1px solid var(--border); }
+.cfg-swrow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; margin-top: 12px; }
+.cfg-swrow .t { flex: 1; min-width: 0; font-size: 14px; }
+.cfg-swrow .t small { display: block; color: var(--text-3); font-size: 12.5px; margin-top: 2px; }
+
+/* tour */
+.cfg-tour { overflow: hidden; border-radius: 16px; touch-action: pan-y; }
+.cfg-tour-trk { display: flex; transition: transform var(--slow) var(--ease-in-out); }
+.cfg-tc { flex: 0 0 100%; min-width: 0; padding: 2px; }
+.cfg-tc-art { height: 200px; border-radius: 14px; background: var(--surface-2); display: grid; place-items: center; margin-bottom: 16px; overflow: hidden; }
+.cfg-scr .cfg-tc h2 { font-size: 20px; margin: 0 0 6px; letter-spacing: -.015em; }
+.cfg-tc p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.5; }
+.cfg kbd { font-family: var(--mono); font-size: 11.5px; color: var(--text-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--surface); }
+.cfg-tdots { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+.cfg-tdots button { width: 28px; height: 28px; border: 0; background: transparent; display: grid; place-items: center; padding: 0; }
+.cfg-tdots button i { width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: transform var(--base) var(--ease); }
+.cfg-tdots button[aria-current="true"] i { background: var(--accent); transform: scale(1.25); }
+.cfg-art-dock { display: flex; gap: 6px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--float-shadow); }
+.cfg-art-dock span { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; color: var(--text-2); }
+.cfg-art-dock span.on { background: var(--accent-bg); color: var(--accent-text); }
+.cfg-art-k { width: 82%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--float-shadow); overflow: hidden; font-size: 13px; }
+.cfg-art-k div { display: flex; align-items: center; gap: 8px; padding: 8px 14px; }
+.cfg-art-k .q { padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); }
+.cfg-art-k .q kbd { margin-left: auto; }
+.cfg-art-k .on { background: var(--hover); }
+.cfg-art-ai { width: 82%; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.cfg-art-ai .m { align-self: flex-end; max-width: 80%; background: var(--accent); color: var(--on-accent); padding: 8px 12px; border-radius: 12px 12px 4px 12px; }
+.cfg-art-ai .a { align-self: flex-start; max-width: 88%; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px 12px 12px 4px; line-height: 1.45; }
+.cfg-art-sc { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+
+/* pronto */
+.cfg-hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 8px; }
+.cfg-ring { width: 84px; height: 84px; border-radius: 50%; background: var(--success-bg); display: grid; place-items: center; margin-bottom: 18px; animation: cfg-pop var(--slow) var(--ease-spring) both; }
+.cfg-ring span { width: 58px; height: 58px; border-radius: 50%; background: var(--success); color: var(--on-accent); display: grid; place-items: center; animation: cfg-pop var(--slow) .12s var(--ease-spring) both; }
+[data-theme="dark"] .cfg-ring span { color: var(--bg); }
+.cfg .cfg-ring .ic { width: 30px; height: 30px; }
+@keyframes cfg-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.cfg-sum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.cfg-scr .cfg-sum h3 { font-size: 13px; margin: 0 0 8px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+.cfg-sum ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.cfg-sum li { display: flex; align-items: center; gap: 8px; min-height: 34px; font-size: 13.5px; }
+.cfg-sum .okl .ic { color: var(--success); width: 15px; height: 15px; }
+.cfg-sum .pdl .ic { color: var(--warning); width: 15px; height: 15px; }
+.cfg-sum li .btn { margin-left: auto; }
+.cfg-sum li .btn .ic { color: inherit; }
+
+/* convidado */
+.cfg-foto { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.cfg-foto .pc { width: 96px; height: 96px; border-radius: 50%; background: var(--c3-bg); color: var(--c3); display: grid; place-items: center; font-size: 32px; font-weight: 700; flex: none; overflow: hidden; }
+.cfg-foto .pc img { width: 100%; height: 100%; object-fit: cover; }
+.cfg-foto .acts { display: flex; flex-direction: column; gap: 8px; }
+
+@container cfg (max-width: 640px) {
+  .cfg-bolso, .cfg-sum { grid-template-columns: minmax(0, 1fr); }
+  .cfg-qrbox, .cfg-passos .cfg-so-qr { display: none; }
+  .cfg-stl .stv { flex-direction: column; align-items: flex-end; }
+}
+@media (pointer: coarse) {
+  .cfg-tdots button { width: 44px; height: 44px; }
+  .cfg-sum li { min-height: 44px; }
+  .cfg .cfg-swrow .btn, .cfg .cfg-foto .btn, .cfg .cfg-bolso .btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfg .cfg-tour-trk, .cfg .cfg-tdots button i { transition: none !important; transform-origin: center; }
+  .cfg-ring, .cfg-ring span { animation: none; }
+}
