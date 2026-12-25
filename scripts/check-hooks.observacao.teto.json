@@ -1,0 +1,14 @@
+{
+  "apps/web/src/assistente-ia/conversa/ligacao/ModoLigacao.tsx": {
+    "max": 1,
+    "motivo": "Contador de segundos da ligação (setSeg(x => x + 1)): conta tiques, não lê o relógio; não é o «agora» do useAgora."
+  },
+  "apps/web/src/assistente-ia/conversa/ligacao/provedor.ts": {
+    "max": 1,
+    "motivo": "Laço de medição do nível do microfone (AnalyserNode) fora do React, numa classe de provedor de voz: não há componente nem estado para um gancho."
+  },
+  "apps/web/src/pages/cadastros/LinhaTempoCliente.tsx": {
+    "max": 1,
+    "motivo": "Rolagem infinita: o sentinela no fim da lista pede a próxima página a cada vez que entra na tela (CRM-G01); useQuandoPerto/useSecaoVisivel disparam uma vez só, não repetem."
+  }
+}
