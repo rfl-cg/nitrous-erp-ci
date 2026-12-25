@@ -1,0 +1,63 @@
+{
+  "financeiro/cnab.TestLerRetornoGrandeTerminaRapido": {
+    "max": 1,
+    "motivo": "Arquivo grande: pula só com `go test -short`, que a CI não usa (dado). Condicional: sem pulo na CI.",
+    "condicional": true
+  },
+  "app.TestFiscalValorLiquidoEmissao": {
+    "max": 1,
+    "motivo": "A emissão usa a data real e pula antes da vigência (26/10/2026, relógio). Condicional: depois da data não pula mais.",
+    "condicional": true
+  },
+  "platform/sincronia.TestProximoELerCursorIdaEVolta": {
+    "max": 1,
+    "motivo": "Pula se a máquina não tem tzdata para UTC, America/Sao_Paulo ou Asia/Tokyo (ambiente de dado). Condicional.",
+    "condicional": true
+  },
+  "estoque.TestMenosDiasContaDiasCorridosNoFusoDoInstante": {
+    "max": 1,
+    "motivo": "Pula se o tzdata carregado não tiver o horário de verão de 2018 (ambiente de dado). Condicional.",
+    "condicional": true
+  },
+  "app.TestAcessoGerarRotas": {
+    "max": 1,
+    "motivo": "Gerador de platform/acesso/rotas_acoes.go: pula sempre, só roda com NITROUS_GERAR_ROTAS=1 (ferramenta, não teste)."
+  },
+  "assistente/avaliacao.TestIAAvaliacaoReal": {
+    "max": 1,
+    "motivo": "Avaliação com provedor real de IA (custo externo): nunca roda na CI, só sob comando via scripts/avaliar-assistente.sh."
+  },
+  "canais/amazon.TestContratoConectorAmazon/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "canais/conector/fake.TestContratoConectorFalso/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "canais/magalu.TestContratoConectorMagalu/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "canais/ml.TestContratoConectorMercadoLivre/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "canais/shopee.TestContratoConectorShopee/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "canais/shopify.TestContratoConectorShopify/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "canais/tray.TestContratoConectorTray/reset_em_milissegundos_absurdo_não_trava_a_fila": {
+    "max": 1,
+    "motivo": "Subteste opcional do contrato de canais (MundoComReset): só a Nuvemshop devolve espera em cabeçalho de reset."
+  },
+  "conversa.TestMotivosSemPedidoIgualAoDaTela": {
+    "max": 1,
+    "motivo": "Lê apps/web/src/pages/campo/rota-local.ts: pula na imagem de teste Go, que monta só api/ (o ci-local roda nativo e não pula). Condicional.",
+    "condicional": true
+  }
+}
