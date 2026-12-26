@@ -1,0 +1,416 @@
+/*
+ * Toque (celular e tablet). Tudo aqui mora sob html[data-ui="celular"|"tablet"], escrito por shell/modo-ui.ts:
+ * o desktop (mouse, ou tela larga) não é afetado por nenhuma regra deste arquivo.
+ */
+
+/* ---------- Tokens de toque ---------- */
+html[data-ui="celular"],
+html[data-ui="tablet"] {
+  --tap: 44px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --campo-fs: 16px; /* 16 px evita o zoom automático do iOS ao focar um campo */
+  --top-h: 56px;
+}
+/* No toque a densidade é sempre confortável (ignora "Compacta"). */
+html[data-ui="celular"][data-density="compact"],
+html[data-ui="tablet"][data-density="compact"] { --row: 40px; --pad: 16px; }
+
+/* Estouros de largura ficam visíveis (para serem corrigidos), em vez de cortados pelo `overflow-x: clip` do desktop. */
+html[data-ui="celular"] body,
+html[data-ui="tablet"] body { overflow-x: visible; }
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) { font-size: var(--campo-fs); }
+
+/* Altura de tela: dvh acompanha a barra de endereço do navegador móvel. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth { min-height: 100dvh; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .modal { max-height: 90dvh; }
+html[data-ui="celular"] .drawer { height: 78dvh; }
+
+/* ---------- Cabeçalho ---------- */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .top {
+  height: calc(var(--top-h) + var(--safe-t));
+  padding: var(--safe-t) max(10px, var(--safe-r)) 0 max(10px, var(--safe-l));
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 320px) auto;
+  gap: 8px;
+}
+html[data-ui="celular"] .top { grid-template-columns: minmax(0, 1fr) auto auto; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .top-left { min-width: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .top .icon-btn { width: var(--tap); height: var(--tap); flex: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .brand { border-right: 0; padding-right: 0; margin-right: 0; flex: none; }
+html[data-ui="celular"] .brand span { display: none; }
+/* nome da loja numa linha só, com reticências */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .filial-btn { height: var(--tap); min-width: 0; flex: 0 1 auto; padding: 0 6px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .filial-btn > div { min-width: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .filial-btn .n,
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .filial-btn small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ui="celular"] .filial-btn small,
+html[data-ui="celular"] .filial-btn > .ic:first-child { display: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .search { height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .search .kbd { display: none; }
+html[data-ui="celular"] .search { width: var(--tap); padding: 0; justify-content: center; }
+html[data-ui="celular"] .search span { display: none; }
+/* conta, tema e sair moram na gaveta; os atalhos de teclado não servem no toque */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .top-right :is(.avatar-btn, .icon-btn[aria-label="Ajuda"]) { display: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .top-right { gap: 0; }
+
+/* ---------- Página: sem dock, ocupa a largura toda ---------- */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page { max-width: none; padding: 16px max(14px, var(--safe-r)) calc(24px + var(--safe-b)) max(14px, var(--safe-l)); }
+html[data-ui="tablet"] .page { padding-inline: max(24px, var(--safe-l)) max(24px, var(--safe-r)); }
+
+/* ---------- Gaveta de navegação ---------- */
+.gv-raiz { position: fixed; inset: 0; z-index: 60; visibility: hidden; pointer-events: none; transition: visibility 0s linear var(--base); }
+.gv-raiz.aberta { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+html[data-ui="desktop"] .gv-raiz { display: none; }
+.gv-scrim { position: absolute; inset: 0; background: var(--overlay); opacity: 0; transition: opacity var(--base); }
+.gv-raiz.aberta .gv-scrim { opacity: 1; }
+.gv {
+  position: absolute; top: 0; bottom: 0; left: 0; width: min(86vw, 340px); display: flex; flex-direction: column;
+  background: var(--surface); border-right: 1px solid var(--border-strong); box-shadow: var(--float-shadow);
+  padding: var(--safe-t) 0 var(--safe-b) var(--safe-l); touch-action: pan-y; overscroll-behavior: contain;
+  transform: translateX(-100%); transition: transform var(--base) var(--ease);
+}
+.gv-raiz.aberta .gv { transform: none; }
+html.gv-aberta { overflow: hidden; }
+
+.gv-h { flex: none; display: flex; align-items: center; justify-content: space-between; height: var(--top-h); padding: 0 8px 0 16px; border-bottom: 1px solid var(--border); }
+.gv-h .brand { border-right: 0; padding-right: 0; margin: 0; }
+.gv-x { width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-2); }
+.gv-x .ic { width: 20px; height: 20px; }
+.gv-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+
+.gv-it { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text); font-size: 15px; font-weight: 500; text-align: left; text-decoration: none; }
+.gv-it .ic { width: 20px; height: 20px; color: var(--text-2); }
+.gv-it.on { background: var(--accent-bg); color: var(--accent); }
+.gv-it.on .ic { color: var(--accent); }
+.gv-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-seta { width: 16px; height: 16px; transition: transform var(--fast) var(--ease); }
+.gv-it[aria-expanded="true"] .gv-seta { transform: rotate(180deg); }
+.gv-subs { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 6px 20px; margin-left: 22px; border-left: 1px solid var(--border); }
+.gv-subs[hidden] { display: none; }
+.gv-grupo { display: flex; flex-direction: column; gap: 2px; }
+.gv-t { padding: 10px 12px 2px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.gv-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text); font-size: 15px; text-align: left; text-decoration: none; }
+.gv-sub .ic { color: var(--accent); }
+.gv-sub.on { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+
+.gv-f { flex: none; border-top: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; max-height: 55%; overflow-y: auto; }
+.gv-user { display: flex; align-items: center; gap: 12px; padding: 6px 12px 10px; font-size: 14px; font-weight: 500; min-width: 0; }
+.gv-user > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-user small { display: block; color: var(--text-3); font-size: 12px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.gv-user .avatar { flex: none; }
+.gv-tema { cursor: default; min-height: 56px; }
+.gv-tema .seg button { min-width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; padding: 0; }
+.gv-tema .seg .ic { width: 18px; height: 18px; color: inherit; }
+
+.documento-acoes { display: grid; gap: 12px; }
+.documento-acoes .btn { min-height: 44px; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+.documento-acoes .btn.primary { color: #111110; }
+.documento-acoes textarea { width: 100%; min-height: 96px; font-size: 16px; }
+
+@media screen {
+  html[data-ui="celular"] .doc { padding: 16px 12px; overflow-wrap: anywhere; }
+  html[data-ui="celular"] .doc .tot { max-width: 100%; }
+  html:not([data-ui="desktop"]) .doc-bar { flex-wrap: wrap; }
+}
+@media print {
+  .sheet-grab, .modal-overlay:has(.documento-acoes) { display: none !important; }
+}
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .savebar .actions .btn.documento-imprimir { display: inline-flex; }
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .toolbar .right.documento-imprimir { display: flex; flex-wrap: wrap; }
+/* M-07: somente o modo de toque recebe a geometria dos formulários. */
+/* Formulários: celular em 1 coluna; tablet em retrato em 2 colunas; tablet em paisagem (>= 900 px) usa o layout do computador, só com alvos de 44 px. */
+html[data-ui="celular"] :is(.form-layout, .fgrid, .g4, .crow):not(.asst *) { grid-template-columns: minmax(0, 1fr) !important; min-width: 0; }
+html[data-ui="celular"] .f:is(.s2, .s4) { grid-column: auto; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.fsec, .f, .ped-card) { min-width: 0; }
+@media (max-width: 899px) {
+  html[data-ui="tablet"] :is(.fgrid, .g4):not(.asst *) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; min-width: 0; }
+  html[data-ui="tablet"] :is(.form-layout, .crow):not(.asst *) { grid-template-columns: minmax(0, 1fr) !important; min-width: 0; }
+  html[data-ui="tablet"] .f:is(.s2, .s4) { grid-column: 1 / -1; }
+}
+/* o índice das seções vira abas rolantes quando não há espaço para a coluna lateral */
+html[data-ui="celular"] .form-nav { display: flex; flex-direction: row; align-self: start; position: sticky; top: var(--top-h); overflow-x: auto; gap: 8px; z-index: 10; background: var(--surface); }
+@media (max-width: 899px) {
+  html[data-ui="tablet"] .form-nav { display: flex; flex-direction: row; align-self: start; position: sticky; top: var(--top-h); overflow-x: auto; gap: 8px; z-index: 10; background: var(--surface); }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .form-nav a { flex: none; min-height: 44px; }
+/* a barra de salvar fica fixa acima do teclado; --teclado dá folga no fim da página para o campo subir acima dela */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has(.savebar) { padding-bottom: calc(120px + var(--safe-b) + var(--teclado, 0px)); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .savebar { position: fixed; left: var(--safe-l); right: var(--safe-r); bottom: max(0px, calc(100dvh - var(--vv-h, 100dvh) - var(--vv-top, 0px))); margin: 0; border-radius: 0; padding-bottom: max(10px, var(--safe-b)); animation: none; }
+html[data-ui="celular"] .savebar { flex-wrap: wrap; }
+@media (max-width: 899px) { html[data-ui="tablet"] .savebar { flex-wrap: wrap; } }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(input, select, textarea) { scroll-margin-block: 100px; font-size: 16px; }
+/* alvos de toque de 44 px: campos de uma linha, botão de busca dentro do campo e botões da barra */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(input, select):not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]):not(table:not(.linhas-cartoes) *) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .f :is(input, select), :is(html[data-ui="celular"], html[data-ui="tablet"]) .crow :is(input, select, .mini), :is(html[data-ui="celular"], html[data-ui="tablet"]) .inbtn .btn, :is(html[data-ui="celular"], html[data-ui="tablet"]) .money :is(input, i) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .busca-abrir { width: 100%; min-height: 44px; text-align: left; font: inherit; font-size: 16px; color: var(--text-2); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 10px; }
+.busca-folha { min-width: 0; max-width: 100%; }
+.sheet:has(.busca-folha) .modal-body { overflow-x: hidden; }
+.busca-folha input { box-sizing: border-box; max-width: 100%; width: 100%; min-height: 44px; font: inherit; font-size: 16px; }
+.busca-folha [role="option"] { display: block; width: 100%; min-height: 48px; text-align: left; background: var(--surface); color: var(--text); border: 0; border-bottom: 1px solid var(--border); padding: 12px; font: inherit; }
+.busca-folha small { display: block; color: var(--text-2); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet:has(.busca-folha) { height: 100%; max-height: 100%; border-radius: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes { display: block; min-width: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes thead { display: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes tbody { display: grid; gap: 12px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes td { display: block; min-width: 0; width: auto; height: auto; padding: 8px; white-space: normal; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes td.nome { grid-column: 1 / -1; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes :is(input.cell, select) { max-width: 100%; min-height: 44px; font-size: 16px; }
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .kbd { display: none; }
+
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-2); text-align: left; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes :is(.icon-btn, .desc-cell button) { min-width: 44px; min-height: 44px; }
+html[data-ui="celular"] .asst-ab .in { flex-wrap: wrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .ck { white-space: normal; min-width: 0; }
+/* X-39b / CON-06: casilha «local de entrega na NF-e» da venda e «chave para automação» têm alvo de 44 px no toque. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .ck-toque { min-height: 44px; }
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes td[data-label="Desconto"] { grid-column: 1 / -1; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes .desc-cell { flex-wrap: wrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .linhas-cartoes input.cell.txt { min-width: 0; }
+
+html[data-ui="celular"] .savebar .actions { flex-wrap: wrap; justify-content: flex-end; width: 100%; min-width: 0; }
+@media (max-width: 899px) { html[data-ui="tablet"] .savebar .actions { flex-wrap: wrap; justify-content: flex-end; width: 100%; min-width: 0; } }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .savebar .actions .btn:not(.primary) { display: inline-flex; }
+/* M-06: conteúdo compartilhado com a tabela; desktop preserva o DOM original. */
+.lista-cartoes { display: grid; gap: 8px; min-width: 0; }
+.lista-cartao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); content-visibility: auto; contain-intrinsic-size: auto 180px; }
+.lista-cartao.sel { border-color: var(--accent); background: var(--accent-bg); }
+.cartao-campo { min-width: 0; overflow-wrap: anywhere; }
+.cartao-campo small { display: block; color: var(--text-2); font-size: 12px; }
+.cartao-campo.acoes { grid-column: 2; justify-self: end; }
+.cartao-todos { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+/* caixa de seleção dos cartões com alvo de 44 px (o tamanho das caixas vem de --caixa, styles.css) */
+:is(.cartao-todos, .cartao-campo.selecao) input { --caixa: 44px; border-radius: 10px; }
+:is(.cartao-todos, .cartao-campo.selecao) input[type="checkbox"]::before { width: 20px; height: 20px; }
+:is(.cartao-todos, .cartao-campo.selecao) input[type="checkbox"]:indeterminate::before { width: 18px; height: 3px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .row-act { opacity: 1; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .row-act .icon-btn { width: 44px; height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) tbody tr { animation: none; }
+
+/* M-06: barra do lote no celular (a regra "Mais ações" some do cabeçalho em ≤ 760 px). */
+.lote-cartoes { flex-wrap: wrap; position: fixed; z-index: 35; left: 8px; right: 8px; bottom: calc(8px + var(--safe-b)); display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--float-shadow); }
+.lote-cartoes .count { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; }
+.lote-cartoes .btn { min-height: var(--tap); }
+html[data-ui="celular"] .lista-cartoes:has(.lote-cartoes) { padding-bottom: 76px; }
+
+/* M-09: a regra global de ≤ 760 px esconde as ações secundárias; no celular elas voltam nos cabeçalhos das listas (quebram de linha). */
+html[data-ui="celular"] .page-head .actions { flex-wrap: wrap; }
+/* Tablet: o botão não encolhe (nowrap), então a barra que não cabe estourava a página (ficha do item a 820 px); quebra só quando não cabe. */
+html[data-ui="tablet"] .page-head .actions { flex-wrap: wrap; justify-content: flex-end; }
+html[data-ui="celular"] .page-head .actions .btn:not(.primary) { display: inline-flex; min-height: 44px; }
+
+/* M-14: configurações, auxiliares, início e autenticação; desktop preservado. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.page:has([data-m14]), .gerais, .empresa-form, .auth, .modal:has([data-testid="senha-atual"])) :is(.btn, .icon-btn, .tab, .ck, .cfg-row) { min-height: 44px; min-width: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) :is(.actions, .pager, .adv-foot) { flex-wrap: wrap; gap: 8px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) :is(.secret, .info-mcp, .map-row, .stepper) { min-width: 0; overflow-wrap: anywhere; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) .secret code { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) .lista-cartao { grid-template-columns: minmax(0, 1fr); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) .lista-cartao :is(.handle, .r) { white-space: normal; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) .lista-cartao .handle { display: flex; gap: 8px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) :is(.form-body, .fgrid, .empresa-grid, .map-row) { grid-template-columns: minmax(0, 1fr) !important; min-width: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .asst :is(.fiscal-rtc-grid, .fiscal-rtc-ajuda .fgrid) { grid-template-columns: minmax(0, 1fr); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fiscal-rtc-ajuda summary { min-height: 44px; font-size: 14px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .page:has([data-m14]) .f:is(.s2, .s4) { grid-column: auto; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .empresa-grid { grid-template-columns: minmax(0, 1fr); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .empresa-acoes { position: sticky; bottom: max(0px, calc(100dvh - var(--vv-h, 100dvh) - var(--vv-top, 0px))); background: var(--surface); gap: 12px; padding-bottom: max(16px, var(--safe-b)); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth { padding: max(var(--pt), var(--safe-t)) max(var(--px), var(--safe-r)) max(var(--pb), var(--safe-b)) max(var(--px), var(--safe-l)); }
+/* a linha do rótulo «Senha» cresce para o «Esqueci a senha» ter 44 px sem cobrir o campo */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth-senha .f > span { display: flex; align-items: center; min-height: 44px; margin: -10px 0 -6px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth .auth-forgot { top: -10px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth :is(.auth-forgot, .auth-alt a) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.auth .auth-form > .btn.primary, .modal .auth-form .btn) { position: sticky; bottom: max(8px, calc(100dvh - var(--vv-h, 100dvh) - var(--vv-top, 0px))); }
+/* nas telas de entrada, sem ação possível ou com erro à vista o botão não flutua por cima dos campos nem da mensagem */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth .auth-form > .btn.primary:disabled:not([aria-busy="true"]),
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .auth .auth-form:has(.alert, .err) > .btn.primary { position: static; }
+html[data-ui="celular"] .page:has([data-m14]) :is(.stats, .type-pick) { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-ui="celular"] .page:has([data-m14]) .stepper { flex-wrap: wrap; }
+
+/* G-01 (achados da galeria): tudo dentro de html[data-ui="celular"|"tablet"]; o computador não muda. */
+/* Linha secundária do tablet: o que sai das colunas (prioridade 2 abaixo de 900 px, e 3 sempre) fica sob a coluna principal. */
+html[data-ui="tablet"] .cel-sec { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--text-2); white-space: normal; }
+html[data-ui="tablet"] .cel-sec b { font-weight: 500; }
+@media (min-width: 900px) { html[data-ui="tablet"] .sec-p2 { display: none; } }
+@media (max-width: 899px) { html[data-ui="tablet"] :is(th, td).col-p2 { display: none; } }
+html[data-ui="tablet"] .table-wrap td:has(> .cel-sec) { white-space: normal; }
+/* Categorias DRE: a lista de contas do plano quebra em linhas (sem isso a tabela passa de 3000 px a 1024) */
+html[data-ui="tablet"] .fin-tree td.muted { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+.cartao-campo.sec small { color: var(--text-2); }
+
+/* Tabelas de registros no celular viram cartões (`cartoes-cel`): primeira célula em linha inteira, as demais com o rótulo da coluna.
+   Os rótulos vêm de `data-label` ou, na falta, do cabeçalho (shell/dica-rolagem.ts). */
+html[data-ui="celular"] .table-wrap:has(> .cartoes-cel) { border: 0; background: transparent; overflow: visible; }
+html[data-ui="celular"] .cartoes-cel { display: block; min-width: 0; }
+html[data-ui="celular"] .cartoes-cel thead { display: none; }
+html[data-ui="celular"] .cartoes-cel tbody { display: grid; gap: 10px; }
+html[data-ui="celular"] .cartoes-cel tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 6px; overflow: hidden; }
+html[data-ui="celular"] .cartoes-cel td { display: block; min-width: 0; width: auto; height: auto; padding: 6px 8px; border: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+html[data-ui="celular"] .cartoes-cel td:first-child, html[data-ui="celular"] .cartoes-cel td[colspan], html[data-ui="celular"] .cartoes-cel td.nome { grid-column: 1 / -1; }
+html[data-ui="celular"] .cartoes-cel td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-2); font-weight: 400; }
+html[data-ui="celular"] .cartoes-cel td.r { text-align: left; }
+html[data-ui="celular"] .cartoes-cel tr.tot { grid-template-columns: minmax(0, 1fr) auto; }
+html[data-ui="celular"] .cartoes-cel tr.tot td[colspan] { grid-column: auto; }
+html[data-ui="celular"] .cartoes-cel tr.tot td:last-child { text-align: right; }
+html[data-ui="celular"] .cartoes-cel :is(input.cell, select) { width: 100% !important; max-width: 100%; min-width: 0; min-height: var(--tap); font-size: 16px; text-align: left; }
+html[data-ui="celular"] .cartoes-cel input.cell.num { text-align: right; }
+html[data-ui="celular"] .cartoes-cel .icon-btn { min-width: var(--tap); min-height: var(--tap); }
+/* a célula das ações ocupa a linha inteira do cartão: em meia coluna, 3 ou 4 botões de 44 px não cabem e vazam para fora do cartão */
+html[data-ui="celular"] .cartoes-cel td:has(> .row-act) { grid-column: 1 / -1; }
+html[data-ui="celular"] .cartoes-cel .row-act { flex-wrap: wrap; }
+/* fornecedores do produto: a linha (nome, código, remover) vira uma coluna no celular, sem estourar o cartão */
+html[data-ui="celular"] .mini-list.lista-fornecedores li { grid-template-columns: minmax(0, 1fr); }
+/* no toque o botão de remover tem 44 px (alvo mínimo): a última coluna acompanha, senão ele passa da linha */
+html[data-ui="tablet"] .mini-list.lista-fornecedores li { grid-template-columns: minmax(0, 1fr) 180px var(--tap); }
+:where(html[data-ui="celular"], html[data-ui="tablet"]) .mini-list.lista-fornecedores li > * { min-width: 0; }
+
+/* DRE: matriz de meses. A categoria fica à esquerda e o Total à direita, sempre à vista; o meio rola. */
+:where(html[data-ui="celular"], html[data-ui="tablet"]) .matriz-dre .fin-dre :is(th, td):is(:first-child, :last-child) { position: sticky; z-index: 1; background: var(--surface); }
+:where(html[data-ui="celular"], html[data-ui="tablet"]) .matriz-dre .fin-dre :is(th, td):first-child { left: 0; box-shadow: 1px 0 0 var(--border); }
+:where(html[data-ui="celular"], html[data-ui="tablet"]) .matriz-dre .fin-dre :is(th, td):last-child { right: 0; box-shadow: -8px 0 8px -6px var(--overlay), -1px 0 0 var(--border); font-weight: 600; }
+html[data-ui="celular"] .matriz-dre .fin-dre :is(td, th) { padding: 0 10px; }
+html[data-ui="celular"] .matriz-dre .fin-dre td:first-child { min-width: 148px; max-width: 148px; white-space: normal; }
+html[data-ui="celular"] .matriz-dre .fin-dre tr.filha td:first-child { padding-left: 26px; }
+
+/* Aviso de rolagem lateral (abas, índice das seções e tabelas): a borda com mais conteúdo desbota; a aba ativa vem para o meio. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.tabs:not(.vertical), .form-nav, .table-wrap:not(.matriz-dre)):is([data-mais-dir], [data-mais-esq]) {
+  --m-esq: 0px; --m-dir: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--m-esq), #000 calc(100% - var(--m-dir)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--m-esq), #000 calc(100% - var(--m-dir)), transparent 100%);
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is([data-mais-dir]) { --m-dir: 32px !important; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is([data-mais-esq]) { --m-esq: 32px !important; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .tabs:not(.vertical) { scroll-snap-type: x proximity; scroll-padding-inline: 32px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .tabs:not(.vertical) .tab { scroll-snap-align: center; white-space: nowrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .form-nav a { white-space: nowrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .form-nav { scroll-snap-type: x proximity; scroll-padding-inline: 32px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .form-nav a { scroll-snap-align: center; }
+
+/* Contas a pagar/receber: a busca avançada divide a linha com o campo de busca em vez de ficar sozinha. */
+html[data-ui="celular"] .fin-cards ~ .toolbar .filter-input { width: auto; flex: 1 1 160px; min-width: 0; }
+/* Etiquetas: «Criar modelo» alinhado ao texto vizinho. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .link-modelo { padding-inline: 0; min-height: var(--tap); }
+/* a cor da linha (recebimento/pagamento) vale para o cartão inteiro, não só para cada célula */
+html[data-ui="celular"] .cartoes-cel tr :is(td, th) { background: transparent !important; }
+html[data-ui="celular"] .cartoes-cel tr.row-green { background: color-mix(in srgb, var(--success) 6%, var(--surface)); }
+html[data-ui="celular"] .cartoes-cel tr.row-pink { background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
+html[data-ui="celular"] .cartoes-cel tr.tot { background: var(--surface-2); }
+/* MOB-10: prévia da planilha (11 colunas, conferência lado a lado) não vira cartão: rola dentro do .table-wrap, com a coluna "Linha" fixa e sombra de borda. */
+html[data-ui="celular"] .previa-planilha :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 6px 0 6px -6px color-mix(in srgb, var(--text) 25%, transparent); }
+html[data-ui="celular"] .previa-planilha thead th:first-child { z-index: 3; background: var(--surface-2); }
+html[data-ui="celular"] .previa-planilha tr.linha-erro td:first-child { background: color-mix(in srgb, var(--danger-bg) 55%, var(--surface)); }
+html[data-ui="celular"] .cartoes-cel td:empty { display: none; }
+/* A regra de ≤ 760 px que esconde a 5ª coluna só vale em células com `.col5-oculta-cel` (styles.css; helper `col5Cel` em ui/ListaCartoes.tsx). */
+/* A 5ª coluna do relatório vira cartão só até 760 px, onde a tabela já vira cartões (relatorios.css); acima disso é tabela. */
+@media (max-width: 760px) {
+  html[data-ui="celular"] .rel-tabela td:nth-child(5) { display: flex; }
+}
+/* linha secundária do tablet: cada item numa peça só, e a coluna principal com folga para não quebrar palavra a palavra */
+/* G-06: um valor longo sem espaço (chave da NF-e) quebra dentro do seu trecho em vez de empurrar a coluna Valor para fora da tela */
+html[data-ui="tablet"] .cel-sec > span { white-space: normal; overflow-wrap: anywhere; }
+html[data-ui="tablet"] td:has(> .cel-sec) { min-width: 200px; }
+/* tablet em pé (< 900 px): as listas largas do fluxo de caixa também viram cartões (classe `cartoes-tab`) */
+@media (max-width: 899px) {
+  html[data-ui="tablet"] .table-wrap:has(> .cartoes-tab) { border: 0; background: transparent; overflow: visible; }
+  html[data-ui="tablet"] .cartoes-tab { display: block; min-width: 0; }
+  html[data-ui="tablet"] .cartoes-tab thead { display: none; }
+  html[data-ui="tablet"] .cartoes-tab tbody { display: grid; gap: 10px; }
+  html[data-ui="tablet"] .cartoes-tab tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 6px; overflow: hidden; }
+  html[data-ui="tablet"] .cartoes-tab td { display: block; min-width: 0; width: auto; height: auto; padding: 6px 8px; border: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  html[data-ui="tablet"] .cartoes-tab td:first-child, html[data-ui="tablet"] .cartoes-tab td[colspan], html[data-ui="tablet"] .cartoes-tab td.nome { grid-column: 1 / -1; }
+  html[data-ui="tablet"] .cartoes-tab td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-2); font-weight: 400; }
+  html[data-ui="tablet"] .cartoes-tab td.r { text-align: left; }
+  html[data-ui="tablet"] .cartoes-tab tr.tot { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-ui="tablet"] .cartoes-tab tr.tot td[colspan] { grid-column: auto; }
+  html[data-ui="tablet"] .cartoes-tab tr.tot td:last-child { text-align: right; }
+  html[data-ui="tablet"] .cartoes-tab :is(input.cell, select) { width: 100% !important; max-width: 100%; min-width: 0; min-height: var(--tap); font-size: 16px; text-align: left; }
+  html[data-ui="tablet"] .cartoes-tab input.cell.num { text-align: right; }
+  html[data-ui="tablet"] .cartoes-tab .icon-btn { min-width: var(--tap); min-height: var(--tap); }
+  html[data-ui="tablet"] .cartoes-tab tr :is(td, th) { background: transparent !important; }
+  html[data-ui="tablet"] .cartoes-tab tr.row-green { background: color-mix(in srgb, var(--success) 6%, var(--surface)); }
+  html[data-ui="tablet"] .cartoes-tab tr.row-pink { background: color-mix(in srgb, var(--danger) 6%, var(--surface)); }
+  html[data-ui="tablet"] .cartoes-tab tr.tot { background: var(--surface-2); }
+}
+
+/* M-16 / G-02: alvo de toque único de 44 px para os controles de ação (botões, chips, abas de módulo, botões de ícone, segmentos).
+   Vale em todas as telas e nas camadas em portal (Modal, Sheet, Popover). Fora: selos (.pill), a barra superior (regra própria acima)
+   e as tabelas densas, que no toque viram cartões (.linhas-cartoes) ou rolam dentro do próprio quadro. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.btn, .chip, .tab, .icon-btn, .seg button, .fin-seg button, .fin-link):not(header.top *, table:not(.linhas-cartoes) *) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.btn, .chip, .icon-btn):not(header.top *, table:not(.linhas-cartoes) *) { min-width: var(--tap); }
+/* o mínimo acima substitui o automático do flex: ao lado de um texto que ocupa a linha, o botão não pode encolher abaixo do rótulo */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.note, .fis-dest-resumo) > .btn { flex: none; }
+
+/* M-17: interruptor (Switch) com alvo de toque de 44 px em todas as telas. A própria caixa do botão vira 56×44 (transparente)
+   e a trilha de 36×20 é desenhada por ::before, então o visual não muda. O botão está no fluxo, então não sobrepõe os vizinhos. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .switch { width: 56px; height: var(--tap); background: transparent; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .switch::before { content: ""; position: absolute; left: 10px; right: 10px; top: 12px; bottom: 12px; border-radius: 999px; background: var(--border-strong); transition: background-color var(--fast); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .switch[aria-checked="true"]::before { background: var(--accent); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .switch i { top: 14px; left: 12px; }
+
+/* G-05: abas do fluxo de caixa e aviso com botão (Fiscal › Opções auxiliares) quebram linha em vez de estourar a tela. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fin-seg { display: flex; flex-wrap: wrap; max-width: 100%; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fis-banner { flex-wrap: wrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fis-banner button { max-width: 100%; white-space: normal; }
+
+/* G-05 (360 px e tablet em pé): cartões do financeiro em uma coluna; botões do cabeçalho de seção quebram linha;
+   Subir/Descer das situações empilham para a tabela caber; colunas de prioridade 2 já saem pela TabelaResponsiva. */
+@media (max-width: 380px) { html[data-ui="celular"] :is(.fin-cards, .fx-cards) { grid-template-columns: 1fr; } }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fsec header .hbtn { flex-wrap: wrap; }
+
+/* G-06: o lançamento (Financeiro › contas a receber/pagar › Visualizar) não estoura. A coluna única é `minmax(0, 1fr)`:
+   com `1fr` ela cresce até o conteúdo mais largo (os cartões de baixa com «Estornar») e a página ganha rolagem lateral. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fin-ver { grid-template-columns: minmax(0, 1fr); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fin-ver > :is(div, aside) { min-width: 0; }
+/* Valores longos sem espaço (chave da NF-e, observação) quebram dentro da célula; as duas colunas dos dados têm o mesmo tamanho. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fin-kv div > b { overflow-wrap: anywhere; min-width: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fin-ver .fsec > p { overflow-wrap: anywhere; }
+@media (max-width: 640px) { :is(html[data-ui="celular"], html[data-ui="tablet"]) .fin-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+html[data-ui="tablet"] td.handle { white-space: normal; }
+html[data-ui="tablet"] td.handle .btn { display: flex; padding-inline: 8px; } /* «Subir»/«Descer» na tabela das situações do Estoque: com 14 px de cada lado ela estourava 7 px no tablet em pé (820) */
+html[data-ui="tablet"] td.handle .btn + .btn { margin-top: 4px; }
+
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fiscal-qr :is(.fiscal-qr-opcoes, .fiscal-rtc-ajuda .fgrid) { grid-template-columns: minmax(0, 1fr); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fiscal-qr-icone { display: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .fiscal-csc-apagar .btn { width: 100%; }
+
+/* N-05: campo Campanha do pedido, alvos de 44 px no toque. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .campanha-roi { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .campanha-roi .btn { min-height: 44px; min-width: 44px; }
+/* ANX-02: anexos (ui/Anexos.tsx, variante tabela): alvos de 44 px no toque; a tabela rola dentro do .table-wrap */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .anexos :is(.icon-btn, .drop) { min-width: 44px; min-height: 44px; }
+
+/* Itens de menu do Popover (ui/ui.tsx) na folha de toque — ⋮ das listas, ações de Cheques (CHQ-01) etc.: no toque o
+   Popover vira Sheet, sem o `.pop`, e os itens ficavam com o estilo nativo de botão (24 px). Alvo de 44 px e fonte de 16 px.
+   Vale em qualquer nível (como o `.pop .it` do computador): os menus agrupam itens em divs (tags e grupo em lote, período). */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .modal-body :is(.modal-body > .it, :is(button, a).it) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; background: transparent; border-radius: var(--radius); font: inherit; font-size: 16px; color: var(--text); text-align: left; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .modal-body .it :is(.end, .chk) { margin-left: auto; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet .modal-body .it small { display: block; color: var(--text-3); font-size: 12px; }
+
+/* PAG-01: «Carregar mais» da lista paginada pela API, alvo de toque de 44 px e centralizado. */
+.carregar-mais { justify-content: center; }
+.carregar-mais .btn { min-height: var(--tap); min-width: 44px; }
+
+/* UI-13: motivo de botão desabilitado (`Motivo`, ui/ui.tsx). No computador o `title` basta e o texto fica escondido;
+   no toque ele aparece abaixo do botão, em linha própria nas barras de ação. */
+.motivo { display: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .motivo { display: block; flex: 1 1 100%; max-width: 100%; margin: 0; font-size: 12px; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.pop, .sheet .modal-body) .it:has(.motivo) { flex-wrap: wrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.pop, .sheet .modal-body) .it .motivo { padding-left: 28px; text-align: left; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .row-act:has(.motivo) { flex-wrap: wrap; justify-content: flex-end; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .row-act .motivo { text-align: right; }
+/* No tablet a barra `.actions` não quebra linha por padrão: com o motivo (base 100%) ela quebra, senão aperta os botões. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .actions:has(> .motivo) { flex-wrap: wrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cand-opcao .motivo { grid-column: 1 / -1; }
+
+/* UX-28: chips de filtro rápido (`.quick .q`) com alvo de toque de 44 px; no computador seguem com 30 px (styles.css).
+   A fileira `.quick` já quebra linha, então o chip mais alto não cria rolagem lateral. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .q { height: auto; min-height: var(--tap); }
+/* OBS-08: «Copiar» do código do erro com alvo de toque e texto de 16 px */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .codigo-erro { font-size: 16px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .codigo-erro .btn { min-height: var(--tap); min-width: 44px; font-size: 16px; }
