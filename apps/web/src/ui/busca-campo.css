@@ -1,0 +1,4 @@
+/* BuscaCampo (BuscaSelect): o estilo anda com o componente, não com a tela que o abre. O campo ganha a borda da base de styles.css. */
+.sel-busca { position: relative; }
+:where(.sel-busca > input) { width: 100%; height: var(--btn-h); padding: 0 10px; font-size: 13.5px; }
+:where(.sel-busca > input):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
