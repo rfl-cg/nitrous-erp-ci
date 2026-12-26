@@ -1,0 +1,23 @@
+.resumo-diario { min-width: 0; max-width: 860px; }
+.resumo-diario .rd-intro { margin: 0 0 16px; font-size: 13.5px; }
+.resumo-diario .rd-card { margin-bottom: 12px; padding: 4px 16px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.resumo-diario .rd-card h2 { margin: 12px 0 2px; font-size: 14px; font-weight: 600; }
+.resumo-diario .rd-card > .muted { margin: 0 0 4px; font-size: 12.5px; }
+.resumo-diario .toggle-row small { display: block; overflow-wrap: anywhere; }
+.resumo-diario .rd-linha { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding-top: 8px; }
+.resumo-diario .rd-hora { width: 160px; }
+.resumo-diario .rd-hora input { font-size: 16px; }
+.resumo-diario .rd-dias, .resumo-diario .rd-dest { min-width: 0; margin: 0; padding: 0; border: 0; }
+.resumo-diario legend { padding: 0; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.resumo-diario .rd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.resumo-diario .rd-chip { min-width: 44px; min-height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; }
+.resumo-diario .rd-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+.resumo-diario .rd-dest { display: grid; gap: 4px; padding-top: 10px; }
+.resumo-diario .rd-dest .ck { min-height: 44px; white-space: normal; flex-wrap: wrap; overflow-wrap: anywhere; }
+.resumo-diario .rd-dest .ck input { width: 20px; height: 20px; flex: none; }
+.resumo-diario .rd-erro { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .resumo-diario .rd-chip { min-height: 44px; }
+@media (max-width: 900px) {
+  .resumo-diario .page-head { align-items: stretch; flex-direction: column; gap: 16px; }
+  .resumo-diario .actions { display: flex; flex-direction: column; align-items: stretch; }
+}

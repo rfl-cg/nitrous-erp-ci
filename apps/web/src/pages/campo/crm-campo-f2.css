@@ -1,0 +1,101 @@
+/*
+ * CRM de campo, fase 2 (sugestão de pedido, metas e ranking, painel do supervisor). Tudo sob `.sg-*`, `.mt-*` e `.pn-*`; só `transform` e
+ * `opacity` animam, e `prefers-reduced-motion` desliga o movimento. Os tokens vêm de styles.css; nada de cor solta.
+ */
+
+/* ---- Sugestão de pedido ---- */
+.sg-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; scrollbar-width: none; }
+.sg-chips::-webkit-scrollbar { display: none; }
+.sg-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); font-size: 13.5px; font-weight: 600; }
+.sg-chip[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-text); }
+.sg-chip .count { font-size: 12px; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); text-align: center; }
+.sg-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sg { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.sg.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent-bg) 60%, var(--surface)); }
+.sg.sem { opacity: .75; }
+.sg .tile { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 11px; background: var(--c-bg, var(--surface-2)); color: var(--c, var(--text-2)); }
+.sg-tx { min-width: 0; display: grid; gap: 2px; }
+.sg-tx b { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.sg-tx small { font-size: 12.5px; color: var(--text-3); line-height: 1.35; overflow-wrap: anywhere; }
+.sg-why { display: inline-flex; align-items: center; justify-self: start; font-size: 11.5px; font-weight: 600; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); }
+.sg-why.costuma_levar { background: var(--info-bg); color: var(--info); }
+.sg-why.faltou { background: var(--warning-bg); color: var(--warning); }
+.sg-why.parecidos { background: var(--c3-bg); color: var(--c3); }
+.sg-pz { text-align: right; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; display: grid; gap: 6px; justify-items: end; }
+.sg-stp { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); }
+.sg-stp button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-2); }
+.sg-stp b { min-width: 28px; text-align: center; font-size: 14.5px; }
+.sg-add { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent-text); display: grid; place-items: center; }
+.sg-add:disabled { border-color: var(--border-strong); color: var(--text-3); }
+.sg-fim { height: 150px; flex: none; }
+.sg-aviso { font-size: 12.5px; color: var(--text-2); }
+.sg-ped-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+
+/* ---- Metas e ranking ---- */
+.mt-card { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.mt-card.acc { background: var(--accent-bg); border-color: var(--accent); }
+.mt-prog { display: grid; gap: 6px; }
+.mt-prog .l { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-2); }
+.mt-prog .l b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.mt-prog .l b span { font-weight: 400; color: var(--text-3); }
+.mt-track { position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); }
+.mt-track i { position: absolute; inset: 0; border-radius: 999px; background: var(--accent); transform-origin: 0 50%; transition: transform 600ms var(--ease, ease-out); }
+.mt-track.ok i { background: var(--success); }
+.mt-track.w i { background: var(--warning); }
+.mt-track.dg i { background: var(--danger-solid); }
+.mt-track .ritmo { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); opacity: .65; }
+.mt-track.s { height: 6px; }
+.mt-hint { font-size: 12px; color: var(--text-3); }
+.mt-total { font-size: 30px; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.mt-lab { margin: 6px 4px 0; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.mt-rank { display: grid; padding: 4px 14px; }
+.mt-li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.mt-li:first-child { border-top: 0; }
+.mt-li.voce { background: var(--accent-bg); margin: 0 -14px; padding: 10px 14px; border-radius: 10px; border-top-color: transparent; }
+.mt-li b { font-size: 13.5px; font-weight: 600; display: block; overflow-wrap: anywhere; }
+.mt-li small { font-size: 12.5px; color: var(--text-3); display: block; }
+.mt-pct { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
+.rank-n { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--surface-2); font-weight: 700; font-size: 12px; font-variant-numeric: tabular-nums; }
+.rank-n.p1 { background: var(--warning-bg); color: var(--warning); }
+.mt-regras { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--text-2); }
+.mt-regras .ic { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.mt-mes { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mt-mes b { font-size: 14px; }
+
+/* ---- Painel do supervisor e metas (computador) ---- */
+.pn-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.pn-kpis .stat .crm-dica { margin-top: 4px; display: block; }
+.pn-duas { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.pn-card { padding: 14px; display: grid; gap: 12px; align-content: start; }
+.pn-card h3 { margin: 0; font-size: 15px; display: flex; flex-direction: column; gap: 2px; }
+.pn-card h3 small { font-weight: 400; color: var(--text-2); font-size: 12.5px; }
+.pn-vend { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.pn-vend:first-child { border-top: 0; padding-top: 0; }
+.pn-vend b { font-size: 13.5px; font-weight: 600; display: block; }
+.pn-vend small { font-size: 12.5px; color: var(--text-3); display: block; }
+.pn-vend .mt-track { margin-top: 5px; }
+.pn-ini { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 700; background: var(--c-bg, var(--c1-bg)); color: var(--c, var(--c1)); }
+.pn-flag { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.pn-flag.contestada { background: var(--danger-bg); }
+.pn-flag.curta, .pn-flag.sem_checkout { background: var(--warning-bg); }
+.pn-flag .ic { width: 20px; height: 20px; }
+.pn-flag.contestada .ic { color: var(--danger); }
+.pn-flag.curta .ic, .pn-flag.sem_checkout .ic { color: var(--warning); }
+.pn-flag b { font-size: 13.5px; display: block; }
+.pn-flag small { font-size: 12.5px; color: var(--text-2); display: block; line-height: 1.4; }
+.pn-leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--text-2); }
+.pn-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.pn-leg i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.pn-leg i.o { background: transparent; border: 2px solid var(--c); }
+.mt-form { display: grid; gap: 12px; padding: 14px; }
+.mt-form .row-s { display: flex; gap: 8px; flex-wrap: wrap; }
+.mt-form .row-s .btn { flex: 1; min-height: 44px; justify-content: center; }
+.mt-sug { font-size: 12.5px; color: var(--text-2); }
+.mt-sug button { border: 0; background: transparent; padding: 0; color: var(--accent-text); font-weight: 600; text-decoration: underline; cursor: pointer; min-height: 24px; }
+@media (pointer: coarse) { .mt-sug button { min-height: 44px; } }
+@media (max-width: 1100px) {
+  .pn-duas { grid-template-columns: minmax(0, 1fr); }
+  .pn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .pn-kpis { gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .mt-track i { transition-duration: 1ms; } }
