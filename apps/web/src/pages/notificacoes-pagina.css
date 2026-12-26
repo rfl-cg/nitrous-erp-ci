@@ -1,0 +1,55 @@
+/* Lista e preferências de notificações (W-02). */
+.notif-pagina { min-width: 0; max-width: 980px; }
+.notif-pagina .eyebrow a { color: inherit; }
+.notif-pagina .eyebrow a:hover { color: var(--text); }
+.notif-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 10px; }
+.notif-filtros > input { flex: 1 1 240px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; outline: none; transition: border-color var(--fast), box-shadow var(--fast); }
+.notif-filtros > input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.notif-filtros > input::placeholder { color: var(--text-3); }
+.notif-filtros select { max-width: 100%; }
+.notif-filtros .chip { height: 36px; }
+.notif-grupo { margin: 14px 2px 6px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.notif-itens { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.notif-linha { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
+.notif-linha:last-child { border-bottom: 0; }
+.notif-linha .ni { border-bottom: 0; flex: 1; min-width: 0; }
+.notif-linha .notif-lida { align-self: center; margin-right: 6px; flex: none; }
+.notif-carregando { opacity: .6; transition: opacity var(--fast); }
+.notif-estado { display: grid; justify-items: center; gap: 8px; padding: 36px 16px; text-align: center; color: var(--text-2); }
+.notif-estado b { color: var(--text); }
+.notif-erro { margin-bottom: 12px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.notif-pagina .pager { flex-wrap: wrap; gap: 8px; }
+.notif-intro { margin: 8px 0 14px; font-size: 13.5px; max-width: 70ch; }
+.notif-card { display: flex; flex-direction: column; gap: 0; margin-bottom: 12px; padding: 4px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.notif-card > div:first-child:not(.notif-pref) { padding: 12px 0; }
+.notif-card:has(> span.notif-embreve) { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.notif-card small { display: block; color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.notif-card b { font-weight: 600; font-size: 14px; }
+.notif-embreve { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); }
+.notif-grupo-prefs { margin: 12px 0 2px; font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: none; }
+.notif-pref { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); min-height: 44px; }
+.notif-grupo-prefs + .notif-pref { border-top: 0; }
+.notif-pref-t { min-width: 0; flex: 1; }
+.notif-critico { display: flex !important; align-items: center; gap: 4px; margin-top: 2px; color: var(--warning) !important; }
+.notif-pref-cs { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
+.notif-pref-c select { min-width: 176px; max-width: 100%; }
+.notif-email { flex-direction: column; }
+.notif-email-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+.notif-pref-c { display: flex; align-items: center; gap: 10px; flex: none; font-size: 12.5px; color: var(--text-2); }
+.switch-trava { display: inline-flex; opacity: .6; pointer-events: none; }
+.notif-acoes { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 0 24px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .notif-pagina :is(.btn, .chip) { min-height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .notif-pagina :is(input, select) { font-size: 16px; min-height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .notif-pagina .notif-lida { width: 44px; height: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .notif-pagina .switch { min-width: 44px; }
+@media (max-width: 640px) {
+  .notif-filtros > * { flex: 1 1 100%; }
+  .notif-filtros .chip { justify-content: center; }
+  .notif-pref { flex-direction: column; align-items: stretch; gap: 8px; }
+  .notif-pref-cs { align-items: stretch; }
+  .notif-pref-c { justify-content: space-between; }
+  .notif-pref-c select { flex: 1 1 0; min-width: 0; max-width: 220px; }
+  .notif-email-acoes .btn { flex: 1 1 100%; }
+  .notif-acoes { flex-direction: column-reverse; }
+  .notif-acoes .btn { width: 100%; }
+}
