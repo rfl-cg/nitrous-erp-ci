@@ -1,0 +1,1 @@
+^(TestPrivacidade.*|TestMescla.*|TestConversaNaoEscolheSozinhoOQueSoParece|TestBuscaGeral.*|TestConversa.*|TestLerPedido.*)$
