@@ -1,0 +1,1 @@
+tests/mobile-cnpj-desfazer.spec.ts tests/mobile-cnpj-automatico.spec.ts tests/cf02-lojas.spec.ts tests/mobile-primeiro-acesso.spec.ts tests/mobile-cadastro-etapas.spec.ts tests/mobile-fornecedor-preco.spec.ts tests/mobile-reposicao-recebimento.spec.ts tests/mobile-erro-listas-vendas-estoque.spec.ts
