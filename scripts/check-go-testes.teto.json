@@ -1,0 +1,134 @@
+{
+  "sleep": {
+    "api/internal/app/campo_catalogo_revisao_test.go": {
+      "max": 4,
+      "motivo": "20 a 30 ms que separam a marca do teste do updated_at do banco (relógios diferentes); sai quando o dbtest ganhar um relógio do banco"
+    },
+    "api/internal/app/campo_catalogo_test.go": {
+      "max": 1,
+      "motivo": "30 ms que separam a marca do teste do updated_at do banco"
+    },
+    "api/internal/app/campo_endurece_test.go": {
+      "max": 5,
+      "motivo": "20 a 30 ms que separam a marca do teste do updated_at do banco"
+    },
+    "api/internal/app/canais_test.go": {
+      "max": 1,
+      "motivo": "3 ms entre rodadas para o próximo instante ser maior que o anterior"
+    },
+    "api/internal/app/embalagens_test.go": {
+      "max": 2,
+      "motivo": "30 ms que separam a marca do teste do updated_at do banco"
+    },
+    "api/internal/app/lotes_test.go": {
+      "max": 1,
+      "motivo": "20 ms entre duas entradas para a data de entrada do FIFO diferir"
+    }
+  },
+  "sessao-mcp": {
+    "api/internal/app/alcada_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/banco_api_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/cadastros_test.go": {
+      "max": 4,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/canais_anuncios_test.go": {
+      "max": 2,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/canais_etiquetas_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/canais_pedidos_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/canais_publicar_test.go": {
+      "max": 2,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/contabilidade_contrib_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/contabilidade_f3_test.go": {
+      "max": 2,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/contabilidade_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/duas_etapas_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/edicao_concorrente_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/entregas_cargas_dia_test.go": {
+      "max": 2,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/fiscal_adocao_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/fiscal_conciliacao_revisao_sol_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/fiscal_homologacao_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/fiscal_ibscbs_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/ia_acoes_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/mcp_aprovacao_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/mensageria_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/migracao_gestaoclick_test.go": {
+      "max": 2,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/nfse_ibscbs_escolha_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/oauth_test.go": {
+      "max": 7,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/seguranca_minha_senha_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/seguranca_s01_test.go": {
+      "max": 2,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    },
+    "api/internal/app/w04_idempotencia_test.go": {
+      "max": 1,
+      "motivo": "a chave vem de outro jeito (token do contador, duas chaves, variável da chave, falha esperada); sai quando o teste passar a usar h.sessaoMCP/h.chaveMCP"
+    }
+  }
+}
