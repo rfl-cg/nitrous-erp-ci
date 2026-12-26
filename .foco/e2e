@@ -1,0 +1,1 @@
+tests/mobile-seletor-loja.spec.ts tests/mobile-paleta.spec.ts tests/mobile-bundle-lazy.spec.ts tests/mobile-menu.spec.ts tests/mobile-troca-loja.spec.ts tests/mobile-reportar-problema.spec.ts tests/mobile-assistente-ia.spec.ts tests/mobile-toque-lotes-27-28.spec.ts tests/cadastros.spec.ts tests/relatorios.spec.ts tests/tamanho-tela.spec.ts tests/tamanho-tela-rotas.spec.ts
