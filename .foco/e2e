@@ -1,0 +1,1 @@
+tests/mobile-zz-prova-sug63.spec.ts -g "Esc na lista longa" --retries=0
