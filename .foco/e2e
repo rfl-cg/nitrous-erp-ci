@@ -1,0 +1,1 @@
+tests/mobile-campo*.spec.ts tests/painel.spec.ts tests/cadastros.spec.ts tests/mobile-cadastros-itens.spec.ts tests/mobile-empresa-dados.spec.ts tests/mobile-numeracoes.spec.ts tests/mobile-loja-formulario.spec.ts tests/mobile-troca-loja.spec.ts tests/mobile-trocar-empresa.spec.ts
