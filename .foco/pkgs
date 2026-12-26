@@ -1,0 +1,1 @@
+-race ./internal/buscaglobal/ ./internal/app/ ./internal/platform/busca/ ./internal/mcpserver/
