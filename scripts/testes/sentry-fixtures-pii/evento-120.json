@@ -1,0 +1,1 @@
+{"release":{"version":"abc1234"},"tags":[{"key":"environment","value":"homolog-joao@cliente.com"}],"entries":[{"type":"exception","data":{"values":[{"stacktrace":{"frames":[{"filename":"internal/app/cpf-123.456.789-09.go","lineNo":3,"function":"Salvar","inApp":true}]}}]}}]}
