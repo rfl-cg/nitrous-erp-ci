@@ -1,0 +1,10 @@
+{"Time":"2026-12-09T07:45:07.213922352-03:00","Action":"run","Package":"nitrous/api/internal/platform/db","Test":"TestAguardar/banco_de_testes_responde"}
+{"Time":"2026-12-09T07:45:07.21393384-03:00","Action":"output","Package":"nitrous/api/internal/platform/db","Test":"TestAguardar/banco_de_testes_responde","Output":"=== RUN   TestAguardar/banco_de_testes_responde\n","OutputType":"frame"}
+{"Time":"2026-12-09T07:45:07.214081519-03:00","Action":"output","Package":"nitrous/api/internal/platform/db","Test":"TestAguardar/banco_de_testes_responde","Output":"    aguardar_test.go:41: NITROUS_TEST_DATABASE_URL não definida\n"}
+{"Time":"2026-12-09T07:45:07.214155946-03:00","Action":"output","Package":"nitrous/api/internal/platform/db","Test":"TestAguardar/banco_de_testes_responde","Output":"--- SKIP: TestAguardar/banco_de_testes_responde (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T07:45:07.214959688-03:00","Action":"skip","Package":"nitrous/api/internal/platform/db","Test":"TestAguardar/banco_de_testes_responde","Elapsed":0}
+{"Time":"2026-12-09T07:45:15.572384329-03:00","Action":"run","Package":"nitrous/api/internal/fiscal/notas","Test":"TestValorLiquidoImpostoSeletivo"}
+{"Time":"2026-12-09T07:45:15.572436819-03:00","Action":"output","Package":"nitrous/api/internal/fiscal/notas","Test":"TestValorLiquidoImpostoSeletivo","Output":"=== RUN   TestValorLiquidoImpostoSeletivo\n","OutputType":"frame"}
+{"Time":"2026-12-09T07:45:15.572448776-03:00","Action":"output","Package":"nitrous/api/internal/fiscal/notas","Test":"TestValorLiquidoImpostoSeletivo","Output":"    valor_liquido_test.go:125: banco de teste ausente\n"}
+{"Time":"2026-12-09T07:45:15.572535863-03:00","Action":"output","Package":"nitrous/api/internal/fiscal/notas","Test":"TestValorLiquidoImpostoSeletivo","Output":"--- SKIP: TestValorLiquidoImpostoSeletivo (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-09T07:45:15.572549076-03:00","Action":"skip","Package":"nitrous/api/internal/fiscal/notas","Test":"TestValorLiquidoImpostoSeletivo","Elapsed":0}
