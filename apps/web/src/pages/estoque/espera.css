@@ -1,0 +1,15 @@
+/* Estoque › Lista de espera (EST-08) e o modal «Avisar quando chegar». Só transform/opacity animam; sem degradê nem vidro. */
+.espera-filtros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.espera-cli { display: flex; gap: 8px; align-items: center; }
+.espera-cli input { flex: 1; min-width: 0; }
+.espera-obs { display: block; max-width: 36ch; overflow-wrap: anywhere; }
+.espera-ac { white-space: nowrap; text-align: right; }
+.espera-ac .btn + .btn, .espera-ac .btn + a.btn { margin-left: 6px; }
+.espera-btn { margin-top: 6px; }
+@media (max-width: 1024px) { .espera-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .espera-filtros { grid-template-columns: minmax(0, 1fr); }
+  .espera-ac { white-space: normal; }
+}
+/* alvo de toque de 44 px em qualquer aparelho de toque (o tablet em pé, 820 px, passa dos 760 px) */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.espera-ac .btn, .espera-btn, .espera-cli .btn) { min-height: 44px; }
