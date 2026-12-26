@@ -1,0 +1,202 @@
+{
+  "apps/web/src/ajuda/textos.ts": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/assistente-ia/conversa/Cartoes.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/lib/offline/rede.ts": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/CreditoPreAutorizado.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/PushPreferencias.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/cadastros/GradeHorarios.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Cliente360.tsx": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/ComecoPedido.tsx": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Contagem.tsx": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/DitarVisita.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Entregas.tsx": {
+    "max": 4,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/EscolherCliente.tsx": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Execucao.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Fecho.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Hoje.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Layout.tsx": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/ProspeccaoNova.tsx": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Rascunhos.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Revisar.tsx": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Rota.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Sincronia.tsx": {
+    "max": 4,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/Sugestao.tsx": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/repetir.ts": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/campo/visita-ditada.ts": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/financeiro/CreditoCliente.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/relatorios/CarteiraRisco.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/relatorios/ClientesInativos.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/pages/vendas/CrmCampoExec.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/shell/modules.ts": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "apps/web/src/ui/MapaRaster.tsx": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/atendente/conversa.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/cadastros/campo_http.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/conversa/comandos.go": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/conversa/parser.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/entregas/rua.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/estoque/contagens.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/estoque/lotes_rastreio.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/financeiro/conciliacao_regras.go": {
+    "max": 4,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/financeiro/credito_cliente.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/mcpserver/entregas.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/mcpserver/estoque.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/mcpserver/financeiro.go": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/mcpserver/rotas.go": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/rotas/crm2_http.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/rotas/crm_http.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/rotas/crm_tipos.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/rotas/linhatempo.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/rotas/tipos.go": {
+    "max": 4,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/vendas/campo.go": {
+    "max": 3,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/vendas/http.go": {
+    "max": 1,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  }
+}
