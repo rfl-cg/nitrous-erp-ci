@@ -1,0 +1,29 @@
+/* CRM de campo no computador (supervisor): roteiro, cobertura e frequências. Só transform e opacity animam; sem degradê nem vidro. */
+.crm-g-corpo { display: grid; gap: 14px; margin-top: 14px; }
+.crm-g-duas { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.crm-g-lista, .crm-g-mapa { padding: 14px; display: grid; gap: 12px; align-content: start; }
+.crm-g-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.crm-g-cab h3, .crm-h3 { margin: 0; font-size: 15px; display: flex; flex-direction: column; gap: 2px; text-transform: capitalize; }
+.crm-g-cab h3 small, .crm-h3 small { font-weight: 400; color: var(--text-2); font-size: 12.5px; text-transform: none; }
+.crm-g-bt { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.crm-semana { display: inline-flex; align-items: center; gap: 8px; align-self: end; }
+.crm-semana b { min-width: 110px; text-align: center; font-size: 14px; }
+.crm-dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.crm-dia { display: grid; justify-items: center; gap: 1px; min-height: 64px; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--text); font: inherit; }
+.crm-dia span { font-size: 12px; color: var(--text-2); text-transform: capitalize; }
+.crm-dia b { font-size: 18px; }
+.crm-dia small { font-size: 12px; color: var(--text-2); }
+.crm-dia[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.crm-dia.fim small { color: var(--success); }
+.crm-dia.atras small { color: var(--danger); font-weight: 600; }
+.crm-kpis { margin-bottom: 0; }
+.crm-barra { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
+.crm-barra i { display: block; height: 100%; background: var(--success); }
+.crm-barra.w i { background: var(--warning); }
+.crm-tabela { padding: 14px; display: grid; gap: 12px; }
+.crm-tabela td small { color: var(--text-2); font-size: 12px; }
+.crm-alerta { color: var(--danger); }
+.cell-bar .l { display: flex; gap: 8px; align-items: baseline; }
+.crm-g-lista .rv { grid-template-columns: 44px 28px minmax(0, 1fr) auto; }
+@media (max-width: 1100px) { .crm-g-duas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .crm-semana b { min-width: 0; } }
