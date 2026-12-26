@@ -1,0 +1,1 @@
+tests/migracao-gestaoclick.spec.ts tests/mobile-migracao-conferencia.spec.ts tests/mobile-migracao-gestaoclick-api.spec.ts tests/mobile-migracao-gestaoclick-conta.spec.ts tests/itens.spec.ts tests/mobile-cadastros-itens.spec.ts tests/mobile-tabela-preco-loja.spec.ts
