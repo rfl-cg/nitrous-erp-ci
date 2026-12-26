@@ -1,0 +1,4 @@
+{
+  "e2e/tests/mobile-formularios.spec.ts": { "max": 1, "motivo": "entre a troca da largura e os temas o laço tira o foco e rola ao topo (`blur` + `scrollTo`), uma vez por largura; no helper rodaria uma vez por tema. Sai do teto quando `emTodasAsLarguras` ganhar um passo por largura." },
+  "e2e/tests/mobile-vendas.spec.ts": { "max": 1, "motivo": "o mesmo passo entre a largura e os temas (`blur` + `scrollTo`) do mobile-formularios; sai do teto junto com ele." }
+}
