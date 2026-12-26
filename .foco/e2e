@@ -1,0 +1,1 @@
+tests/mobile-esforco-ia.spec.ts tests/mobile-assistente-ia.spec.ts tests/mobile-atendente-whatsapp.spec.ts tests/mobile-resumo-diario.spec.ts tests/mobile-conversa-opera.spec.ts tests/unit-ligacao.spec.ts
