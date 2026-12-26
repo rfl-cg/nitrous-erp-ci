@@ -1,0 +1,1 @@
+tests/tamanho-tela-rotas.spec.ts tests/dock.spec.ts tests/mobile-menu.spec.ts tests/mobile-navegacao.spec.ts tests/mobile-paleta.spec.ts tests/mobile-troca-loja.spec.ts tests/mobile-cnpj-automatico.spec.ts tests/mobile-cnpj-desfazer.spec.ts tests/mobile-primeiro-acesso.spec.ts tests/mobile-esforco-ia.spec.ts tests/painel.spec.ts tests/mobile-configurar.spec.ts
