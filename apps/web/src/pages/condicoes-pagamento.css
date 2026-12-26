@@ -1,0 +1,21 @@
+.condicoes-cfg { min-width: 0; }
+.condicoes-cfg .cond-busca { max-width: 360px; margin: 0 0 14px; }
+.condicoes-cfg .cond-selos { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.condicoes-cfg .cond-acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.condicoes-cfg .cond-dias { display: flex; align-items: center; gap: 8px; }
+.condicoes-cfg .cond-dias .cell { width: 84px; }
+.condicoes-cfg .cond-meses { display: flex; align-items: center; gap: 6px; }
+.condicoes-cfg .cond-meses small { white-space: nowrap; color: var(--text-2); }
+.condicoes-cfg .cond-soma-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.condicoes-cfg .cond-soma { font-size: 13.5px; color: var(--text-2); }
+.condicoes-cfg .cond-soma.ok b { color: var(--ok, var(--text)); }
+.condicoes-cfg .cond-soma.erro { color: var(--danger); }
+.condicoes-cfg .cond-soma.erro b { color: var(--danger); }
+.condicoes-cfg .fsec { margin-bottom: 16px; }
+.condicoes-cfg input, .condicoes-cfg select { font-size: 16px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .condicoes-cfg :is(.btn, input, select) { min-height: var(--tap, 44px); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .condicoes-cfg .cond-dias .cell { width: 100px; }
+@media (max-width: 520px) {
+  .condicoes-cfg .cond-busca { max-width: none; }
+  .condicoes-cfg .cond-acoes { justify-content: flex-start; }
+}
