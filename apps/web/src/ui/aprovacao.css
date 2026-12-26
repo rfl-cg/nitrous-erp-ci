@@ -1,0 +1,13 @@
+.aprov-caixa { display: grid; gap: 10px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); min-width: 0; }
+.aprov-caixa .aprov-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.aprov-caixa small { color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+/* sem altura máxima: nenhuma mudança pode ficar escondida de quem aprova (quem rola é a gaveta ou a página) */
+.aprov-mudancas-total { display: block; margin-top: 4px; color: var(--text-2); font-size: 12.5px; white-space: normal; }
+.aprov-mudancas { display: grid; gap: 4px; margin: 4px 0 0; padding-left: 18px; color: var(--text-2); font-size: 12.5px; white-space: normal; overflow-wrap: anywhere; }
+.aprov-mudancas b { color: var(--text); font-weight: 600; }
+.aprov-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.aprov-acoes input { flex: 1 1 220px; min-width: 0; font-size: 16px; min-height: 44px; }
+.aprov-caixa .btn, .aprov-acoes .btn { min-height: 44px; }
+@media (max-width: 900px) {
+  .aprov-acoes .btn { flex: 1 1 100%; }
+}
