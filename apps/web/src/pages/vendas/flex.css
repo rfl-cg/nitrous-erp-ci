@@ -1,0 +1,28 @@
+/* CRM-G11: saldo flex. Só tokens do tema; sem gradiente nem sombra extra. */
+.flex-pg { min-width: 0; max-width: 980px; }
+.flex-pg .flex-intro { margin: 0 0 16px; font-size: 13.5px; }
+.flex-pg .flex-sub { margin: 24px 0 10px; font-size: 15px; }
+.flex-pg small { display: block; color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.flex-pg .flex-card { display: grid; gap: 4px; margin-bottom: 12px; padding: 4px 14px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.flex-pg .flex-cfg-linha { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.flex-pg .flex-cfg-linha b { display: block; font-weight: 600; font-size: 14px; }
+.flex-pg .flex-cfg-linha > div:first-child { min-width: 0; flex: 1 1 auto; }
+.flex-pg .flex-pct { width: 120px; flex: none; }
+.flex-pg .flex-acoes { display: flex; justify-content: flex-end; padding-top: 12px; }
+.flex-pg .flex-erro { margin-top: 10px; padding: 10px 14px; border-radius: var(--radius); color: var(--danger); background: var(--danger-bg); font-size: 13.5px; }
+.flex-pg .flex-resumo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; margin-bottom: 14px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.flex-pg .flex-resumo b { display: block; font-size: 16px; font-weight: 600; }
+.flex-pg .flex-saldo b { font-size: 26px; }
+.flex-pg .flex-mes { margin-left: auto; min-width: 180px; }
+.flex-pg .flex-pos { color: var(--success); }
+.flex-pg .flex-neg { color: var(--danger); }
+.flex-pg .btn, .flex-pg input, .flex-pg select { min-height: 44px; }
+.flex-pg input, .flex-pg select { font-size: 16px; }
+.flex-pg tr.sel td { background: var(--surface-2, var(--surface)); }
+@media (max-width: 900px) {
+  .flex-pg .flex-mes { margin-left: 0; flex: 1 1 100%; }
+  .flex-pg .flex-cfg-linha { align-items: flex-start; }
+  .flex-pg .flex-saldo { flex: 1 1 100%; }
+}
+/* o modal de ajuste sai do .flex-pg (portal): 16 px evita o zoom do iOS ao focar */
+.flex-in { font-size: 16px; min-height: 44px; }
