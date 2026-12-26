@@ -1,0 +1,6 @@
+{
+  "apps/web/src/lib/offline/rede.ts": {
+    "max": 1,
+    "motivo": "Reconhece a falha de rede do `fetch` (TypeError do navegador: «Failed to fetch», «Load failed»), que não vem da nossa API e não tem código de regra."
+  }
+}
