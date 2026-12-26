@@ -1,0 +1,1 @@
+tests/mobile-loja-formulario.spec.ts tests/mobile-troca-loja.spec.ts tests/mobile-campo-loja-e-lote.spec.ts tests/mobile-campo-rascunhos.spec.ts tests/mobile-campo-pedido.spec.ts tests/mobile-campo-offline-venda.spec.ts
