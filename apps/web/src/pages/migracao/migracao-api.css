@@ -1,0 +1,73 @@
+/* I-21: aba «Conectar pela API» da migração do GestãoClick. Só tokens do design system; movimento só em transform. */
+.gc-api { display: grid; gap: 4px; }
+.gc-api h2 { display: flex; align-items: center; gap: 8px; }
+.gc-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.gc-acoes.s2 { grid-column: 1 / -1; margin-top: 0; }
+.gc-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.gc-erro { color: var(--danger); }
+.gc-bloco { display: block; margin-top: 2px; }
+.gc-aviso { display: flex; gap: 8px; align-items: flex-start; color: var(--text-2); margin: 8px 0; }
+.gc-aviso .ic { flex-shrink: 0; margin-top: 2px; color: var(--warning); }
+.gc-grupos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.gc-grupo { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 10px 12px 12px; margin: 0; min-width: 0; }
+.gc-grupo legend { padding: 0 4px; font-weight: 600; font-size: 13px; }
+.gc-recurso { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; cursor: pointer; min-height: 32px; }
+.gc-recurso input { flex-shrink: 0; margin-top: 3px; }
+.gc-recurso small { display: block; font-size: 12px; line-height: 1.35; }
+.gc-recurso > span { flex: 1; min-width: 0; }
+.gc-recurso-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; }
+.gc-qtd { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; color: var(--text-2); }
+.gc-previa { margin-top: 16px; display: grid; gap: 16px; min-width: 0; }
+.gc-previa .gc-aviso { margin: 0; }
+.gc-contas h3, .gc-problemas h3 { font-size: 14px; margin: 0 0 4px; }
+.gc-contas > p, .gc-problemas > p { margin: 0 0 8px; }
+.gc-contas-lojas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; }
+.gc-contas-loja { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 10px 12px; min-width: 0; }
+.gc-contas-loja h4 { font-size: 13px; margin: 0 0 6px; }
+.gc-faixas { margin: 0; display: grid; gap: 4px; font-size: 13px; }
+.gc-faixas > div { display: flex; justify-content: space-between; gap: 12px; }
+.gc-faixas dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.gc-contas-total { display: grid; gap: 2px; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--border); font-size: 13px; }
+.gc-revisao { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 6px 12px; margin-top: 12px; background: var(--surface); }
+.gc-revisao summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 32px; cursor: pointer; }
+.gc-revisao p { margin: 4px 0 0; }
+.gc-revisao .gc-acoes { margin-top: 8px; }
+.gc-revisao ul { list-style: none; padding: 0; margin: 8px 0 4px; }
+.gc-revisao li { content-visibility: auto; contain-intrinsic-size: auto 48px; }
+.gc-revisao li + li { border-top: 1px solid var(--border); }
+.gc-conta { display: flex; align-items: center; gap: 10px; padding: 6px 0; min-height: 32px; cursor: pointer; }
+.gc-conta input { flex-shrink: 0; }
+.gc-conta-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.gc-conta-texto small { display: block; font-size: 12px; }
+.gc-conta-valor { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gc-problemas ul { margin: 0 0 10px; padding-left: 18px; }
+.gc-execucoes { display: grid; gap: 10px; margin-top: 12px; }
+.gc-exec { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 10px 14px; background: var(--surface); }
+.gc-exec summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; cursor: pointer; min-height: 32px; }
+.gc-progresso { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.gc-progresso-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 13px; }
+.gc-progresso-cab span { display: inline-flex; align-items: center; gap: 4px; }
+.gc-progresso-cab .ic { color: var(--success); }
+.gc-barra { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+.gc-barra span { display: block; height: 100%; background: var(--accent); transform-origin: left center; transition: transform var(--base) var(--ease); }
+.gc-hist { margin-top: 12px; }
+@media (max-width: 1100px) { .gc-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .gc-grupos { grid-template-columns: 1fr; } }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-recurso { min-height: var(--tap); align-items: center; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-recurso input { margin-top: 0; width: 20px; height: 20px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-exec summary,
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-revisao summary,
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-conta { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-conta input { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .gc-barra span { transition: none; } }
+.gc-conf-hist { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gc-conf-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; min-height: 40px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: inherit; cursor: pointer; text-align: left; }
+.gc-conf-item.ativa { border-color: var(--accent); }
+.gc-conf { margin-top: 12px; display: grid; gap: 12px; }
+.gc-conf-titulo { margin: 0; text-align: left; font-weight: 600; font-size: 13px; padding: 4px 0 8px; }
+.gc-divergencias h3 { font-size: 14px; margin: 0 0 6px; }
+.gc-divergencias details { border: 1px solid var(--border); border-radius: var(--radius-card); padding: 6px 12px; margin-bottom: 8px; background: var(--surface); }
+.gc-divergencias summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 6px; }
+.gc-divergencias ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 6px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-conf-item { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .gc-divergencias summary { min-height: var(--tap); }
