@@ -1,0 +1,36 @@
+{
+ "detalhes": [
+  {
+   "movimento_api_codigo": "FIN-SAQUE-1",
+   "tipo_registro": "1",
+   "estabelecimento": "126984538",
+   "data_inicial_transacao": "2026-12-18",
+   "hora_inicial_transacao": "08:00:00",
+   "data_venda_ajuste": "2026-12-18",
+   "hora_venda_ajuste": "08:00:01",
+   "tipo_evento": "4",
+   "tipo_transacao": "4",
+   "valor_total_transacao": 245.0,
+   "valor_parcela": 245.0,
+   "pagamento_prazo": "U",
+   "plano": "1",
+   "parcela": "0",
+   "quantidade_parcelas": "1",
+   "data_movimentacao": "2026-12-18",
+   "meio_pagamento": "0",
+   "cod_banco": "341",
+   "banco_agencia": "1234",
+   "conta_banco": "56789-0"
+  },
+  {
+   "tipo_registro": "4",
+   "estabelecimento": "126984538",
+   "data_cashout": "2026-12-18",
+   "codigo_ur": "UR-VISA",
+   "codigo_cashout": "CO-20261218",
+   "arranjo_pagamento": "CREDIT_VISA",
+   "valor_cashout": 245.0,
+   "tipo_cashout": "Saldo Carteira"
+  }
+ ]
+}
