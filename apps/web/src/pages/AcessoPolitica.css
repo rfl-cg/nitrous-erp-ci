@@ -1,0 +1,17 @@
+/* Abas «Histórico» e afins da política de acesso (PERM-24). Reaproveita .ap-chip e .ap-acoes (GrupoMatriz.css); só tokens, sem gradiente. */
+.acesso-politica { display: grid; gap: 16px; }
+.acesso-politica h3, .acesso-politica h4, .acesso-politica p { margin: 0; }
+.pol-cartao { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.pol-linhas { margin: 0; padding-left: 18px; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.pol-versao { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--border); }
+.pol-versao-topo { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.pol-aviso { color: var(--danger); }
+.pol-opcao { display: flex; gap: 12px; align-items: center; }
+@media (pointer: coarse) {
+  .acesso-politica .btn { min-height: 44px; }
+  .acesso-politica input, .acesso-politica select, .acesso-politica textarea { min-height: 44px; font-size: 16px; }
+}
+.pol-contexto, .pol-contexto .pol-cartao { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.pol-contexto summary { cursor: pointer; padding-block: 12px; min-height: var(--tap); }
+.pol-contexto .pol-opcao { min-height: var(--tap); }
+.pol-contexto .switch { flex-shrink: 0; }
