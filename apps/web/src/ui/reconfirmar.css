@@ -1,0 +1,9 @@
+/* A janela «confirme que é você» (ui/ReconfirmarIdentidade.tsx) abre em qualquer tela: o estilo dela vem com ela, não da página Segurança. */
+.exp-acoes { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.exp-acoes .btn { min-height: 44px; }
+.exp-metodos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.exp-metodos .btn { min-height: 44px; }
+@media (max-width: 900px) {
+  .exp-acoes { flex-direction: column-reverse; }
+  .exp-acoes .btn { width: 100%; }
+}
