@@ -1,0 +1,17 @@
+/* Cartão dos dados do CNPJ: o mesmo em «Configurar o Nitrous» e em «Nova loja» (CNPJ-62). Também ali o esqueleto de cada linha. */
+.cfg-auto { margin-top: 18px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.cfg-auto-h { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2); font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+.cfg-auto-h .cfg-tag { margin-left: auto; }
+.cfg-auto dl { margin: 0; display: grid; grid-template-columns: 130px 1fr; }
+.cfg-auto dt, .cfg-auto dd { padding: 11px 16px; border-top: 1px solid var(--border); font-size: 14px; margin: 0; min-height: 44px; display: flex; align-items: center; }
+.cfg-auto dt { color: var(--text-3); font-size: 13px; }
+.cfg-auto dd { font-weight: 500; min-width: 0; }
+.cfg-auto dd .v { opacity: 0; transform: translateY(4px); }
+.cfg-auto dd .v.on { opacity: 1; transform: none; transition: opacity var(--base) var(--ease), transform var(--base) var(--ease); }
+.cfg-auto .cfg-sk { display: block; height: 14px; width: 70%; border-radius: 6px; background: var(--surface-2); animation: cfg-auto-pulso 1.1s ease-in-out infinite alternate; }
+@keyframes cfg-auto-pulso { from { opacity: 1; } to { opacity: .45; } }
+@media (max-width: 640px) {
+  .cfg-auto dl { grid-template-columns: 1fr; }
+  .cfg-auto dt { padding-bottom: 0; min-height: 0; padding-top: 10px; font-size: 12px; }
+  .cfg-auto dd { border-top: 0; padding-top: 2px; min-height: 0; padding-bottom: 10px; }
+}
