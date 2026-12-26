@@ -1,0 +1,205 @@
+/*
+ * RV-04: casca (opção A de design/navbar-preview.html) e dock móvel (design/dock-movel-preview.html).
+ * O dock só existe no computador (html[data-ui="desktop"]); no toque a navegação é a gaveta.
+ * O lado do dock vai para html[data-dock] (esquerda | embaixo | direita | esconde): a página, a barra de seleção,
+ * a de salvar e os avisos abrem espaço para ele. Só transform/opacity; sem degradê, vidro ou blur.
+ * MENU-62: nomes ao lado dos ícones (html[data-dock-nomes]) e submenu em subcategorias, até 3 colunas.
+ */
+
+/* ---------- Busca em pílula ---------- */
+.top .search { position: relative; isolation: isolate; height: 38px; padding: 0 8px 0 14px; border: 0; border-radius: 999px; background: var(--surface-2); }
+.top .search::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--text); opacity: 0; pointer-events: none; transition: opacity var(--fast); }
+@media (hover: hover) and (pointer: fine) { .top .search:hover::before { opacity: .05; } }
+html[data-ui="celular"] .top .search { background: transparent; }
+
+/* ---------- Dock ---------- */
+.dock {
+  --dk: 42px; --dock-gap: 12px;
+  position: fixed; z-index: 25; display: flex; align-items: center; gap: 2px; padding: 7px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--float-shadow);
+  animation: dockEntra 420ms var(--ease) backwards;
+}
+.dock[data-lado="esquerda"], .dock[data-lado="direita"] { flex-direction: column; top: 50%; translate: 0 -50%; }
+.dock[data-lado="esquerda"] { left: var(--dock-gap); --de-x: -12px; }
+.dock[data-lado="direita"] { right: var(--dock-gap); --de-x: 12px; }
+.dock[data-lado="embaixo"] { flex-direction: row; left: 50%; bottom: var(--dock-gap); translate: -50% 0; --de-y: 12px; }
+@keyframes dockEntra { from { opacity: 0; transform: translate(var(--de-x, 0), var(--de-y, 0)); } }
+
+.dock hr { flex: none; border: 0; margin: 4px 6px; width: 24px; height: 1px; background: var(--border); }
+.dock[data-lado="embaixo"] hr { margin: 6px 4px; width: 1px; height: 24px; }
+
+.dock-item { position: relative; z-index: 1; width: var(--dk); height: var(--dk); display: grid; place-items: center; border: 0; border-radius: 14px; background: transparent; color: var(--text-2); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--fast); }
+.dock-item .ic { width: 21px; height: 21px; transition: transform 200ms var(--ease); }
+.dock-item.active { color: var(--accent-text); }
+.dock-item.open { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .dock-item:hover { color: var(--text); } .dock-item.active:hover { color: var(--accent-text); } }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-item { transition: color var(--fast), transform 160ms var(--ease); }
+  .dock-item:active { transform: scale(.94); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .dock-item:hover .ic { transform: scale(1.1); } }
+
+/* indicador do módulo atual e camada de hover: deslizam até o item (posição pelo JS, sempre em transform) */
+.dk-ind, .dk-hov { position: absolute; z-index: 0; left: 0; top: 0; width: var(--dk); height: var(--dk); border-radius: 14px; pointer-events: none; opacity: 0; }
+.dk-ind { background: var(--accent-bg); }
+.dk-hov { background: var(--hover); transition: transform 160ms var(--ease), opacity var(--fast); }
+.dk-hov.vis { opacity: 1; }
+.dock.arrastando .dk-hov { opacity: 0; }
+
+/* dicas: para dentro da tela; a primeira espera, as seguintes vêm na hora (.quente) */
+.dock .tip { position: absolute; z-index: 2; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--fast), transform var(--fast) var(--ease); }
+.dock .tip .kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--bg) 35%, transparent); opacity: .8; }
+.dock[data-lado="esquerda"] .tip { left: calc(100% + 14px); top: 50%; translate: 0 -50%; transform: translateX(-4px); }
+.dock[data-lado="direita"] .tip { right: calc(100% + 14px); top: 50%; translate: 0 -50%; transform: translateX(4px); }
+.dock[data-lado="embaixo"] .tip { bottom: calc(100% + 14px); left: 50%; translate: -50% 0; transform: translateY(4px); }
+.dock :is(.dock-item, .dock-grip):is(:hover, :focus-visible) .tip { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .dock :is(.dock-item, .dock-grip):hover .tip { transition-delay: 350ms; }
+  .dock.quente :is(.dock-item, .dock-grip):hover .tip { transition-delay: 0s; }
+}
+.dock.arrastando .tip { display: none; }
+
+/* alça de arraste (só no modo fixo) */
+.dock-grip { position: relative; z-index: 1; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-3); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.dock[data-lado="esquerda"] .dock-grip, .dock[data-lado="direita"] .dock-grip { width: var(--dk); height: 18px; }
+.dock[data-lado="embaixo"] .dock-grip { width: 18px; height: var(--dk); }
+.dock-grip i { display: block; border-radius: 2px; background: currentColor; opacity: .5; transition: opacity var(--fast); }
+.dock[data-lado="esquerda"] .dock-grip i, .dock[data-lado="direita"] .dock-grip i { width: 18px; height: 3px; }
+.dock[data-lado="embaixo"] .dock-grip i { width: 3px; height: 18px; }
+@media (hover: hover) and (pointer: fine) { .dock-grip:hover i { opacity: .9; } }
+.dock-grip:focus-visible i { opacity: .9; }
+.dock.arrastando { cursor: grabbing; } /* sem «animation: none»: tirar e repor a animação de entrada a faria tocar de novo ao soltar */
+.dock.arrastando .dock-grip { cursor: grabbing; }
+.dock.arrastando .dock-item { pointer-events: none; }
+
+/* zonas de encaixe, só durante o arraste */
+.dock-zonas { position: fixed; inset: 0; z-index: 24; pointer-events: none; }
+.dock-zona { position: absolute; border: 2px dashed var(--border-strong); border-radius: 22px; animation: zonaEntra 160ms var(--ease) backwards; }
+.dock-zona::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--accent); opacity: 0; transition: opacity var(--fast); }
+.dock-zona.quente { border-style: solid; border-color: var(--accent); }
+.dock-zona.quente::after { opacity: .08; }
+.dock-zona[data-z="esquerda"] { left: 6px; top: 66px; bottom: 14px; width: 70px; }
+.dock-zona[data-z="direita"] { right: 6px; top: 66px; bottom: 14px; width: 70px; }
+.dock-zona[data-z="embaixo"] { left: 50%; bottom: 6px; width: min(680px, 80%); height: 70px; translate: -50% 0; }
+@keyframes zonaEntra { from { opacity: 0; transform: scale(.98); } }
+
+/* esconde e aparece: sai pela borda esquerda; a alça fina na borda (mouse ou clique) e o foco trazem de volta */
+.dock[data-modo="esconde"] { transition: transform var(--slow) var(--ease-drawer), opacity var(--base) var(--ease); }
+.dock.oculto { transform: translateX(calc(-100% - var(--dock-gap) - 2px)); opacity: 0; pointer-events: none; }
+.dock-borda { position: fixed; z-index: 24; left: 0; top: 50%; translate: 0 -50%; width: 12px; height: 132px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.dock-borda i { position: absolute; left: 3px; top: 0; bottom: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--border-strong); transform-origin: 0 50%; transition: transform var(--base) var(--ease), opacity var(--base); }
+@media (hover: hover) and (pointer: fine) { .dock-borda:hover i { transform: scaleX(1.6); } }
+.dock:not(.oculto) ~ .dock-borda i { opacity: 0; }
+
+/* MENU-62: nomes ao lado dos ícones (dock lateral em tela larga, ou à escolha) */
+.dock.nomes { --dk-w: 168px; align-items: stretch; }
+.dock.nomes .dock-item { width: var(--dk-w); grid-template-columns: auto minmax(0, 1fr); justify-content: start; justify-items: start; column-gap: 11px; padding: 0 12px; text-align: left; }
+.dock.nomes :is(.dk-ind, .dk-hov, .dock-grip) { width: var(--dk-w); }
+.dock.nomes hr { width: auto; margin-inline: 10px; }
+.dock.nomes .dock-item .ic { transform: none; } /* o ícone não cresce: ao lado do nome o movimento só atrapalha */
+.dk-nome { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: 500; }
+
+/* recolher aos ícones (ou trazer os nomes de volta): no pé do dock lateral */
+.dock-recolher { position: relative; z-index: 1; flex: none; display: flex; align-items: center; justify-content: center; gap: 11px; width: var(--dk); height: 30px; margin-top: 2px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--fast), background-color var(--fast); }
+.dock-recolher .ic { width: 16px; height: 16px; }
+.dock.nomes .dock-recolher { width: var(--dk-w); justify-content: flex-start; padding: 0 14px; }
+.dock.nomes .dock-recolher .dk-nome { font-size: 12.5px; }
+.dock-recolher:focus-visible { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .dock-recolher:hover { color: var(--text); background: var(--hover); } }
+.dock.arrastando .dock-recolher { pointer-events: none; }
+
+/* janela baixa (ou «Tamanho da tela» grande): os itens encolhem para o dock caber inteiro; no limite, rola */
+@media (max-height: 760px) {
+  .dock[data-lado="esquerda"], .dock[data-lado="direita"] { --dk: 36px; }
+  .dock hr { margin-block: 2px; }
+}
+@media (max-height: 640px) {
+  .dock[data-lado="esquerda"], .dock[data-lado="direita"] { --dk: 30px; padding-block: 5px; gap: 1px; }
+  .dock[data-lado] :is(.dock-item .ic) { width: 18px; height: 18px; }
+  .dock-recolher { height: 24px; }
+}
+/* muito baixa (1366 × 768 a 150% ou 175%): o dock lateral começa sob o topo e rola por dentro. Sem as dicas, que a
+   rolagem cortaria: o nome do módulo está no submenu, no leitor de tela e no modo «Com nomes». */
+@media (max-height: 520px) {
+  .dock[data-lado="esquerda"], .dock[data-lado="direita"] { --dk: 28px; top: 58px; translate: none; max-height: calc(100vh / var(--z, 1) - 64px); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .dock:is([data-lado="esquerda"], [data-lado="direita"]) .tip { display: none; }
+}
+
+/* submenu: abre para dentro da tela, crescendo a partir do ícone (posição e transform-origin pelo JS) */
+.flyout { display: flex; flex-direction: column; --col: 188px; }
+.flyout-rol { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.flyout-cols { width: max(208px, calc(var(--cols, 1) * var(--col) + (var(--cols, 1) - 1) * 8px)); columns: var(--cols, 1); column-gap: 8px; }
+.flyout-grupo { break-inside: avoid; padding-bottom: 4px; }
+.flyout-grupo:last-child { padding-bottom: 0; }
+.flyout-t { padding: 6px 10px 3px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); }
+.flyout-grupo .flyout-it { padding-block: 6px; }
+.flyout-grupo .flyout-it > span:first-child { min-width: 0; }
+.flyout[data-teclado] { animation: none; } /* aberto pelo teclado: já aparece no lugar, sem movimento a esperar */
+@media (prefers-reduced-motion: no-preference) {
+  .flyout-grupo .flyout-it, .dock-recolher { transition: background-color var(--fast), color var(--fast), transform 120ms var(--ease); }
+  .flyout-grupo .flyout-it:active, .dock-recolher:active { transform: scale(.97); }
+}
+/* ponte sobre o vão entre o dock e o submenu: o ponteiro atravessa sem fechar */
+.flyout::before { content: ""; position: absolute; }
+.flyout[data-lado="esquerda"]::before { top: 0; bottom: 0; right: 100%; width: 14px; }
+.flyout[data-lado="direita"]::before { top: 0; bottom: 0; left: 100%; width: 14px; }
+.flyout[data-lado="embaixo"]::before { left: 0; right: 0; top: 100%; height: 14px; }
+.flyout[data-lado="direita"] { animation-name: flyInDir; }
+.flyout[data-lado="embaixo"] { animation-name: flyUp; }
+@keyframes flyInDir { from { opacity: 0; transform: translateX(6px) scale(.98); } }
+
+/* opções do dock no topo */
+.dock-cfg { min-width: 300px; }
+.dock-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 8px 6px; }
+.dock-seg button { padding: 6px 6px; font-size: 12.5px; line-height: 1.25; }
+.dock-cfg-nota { max-width: 284px; margin: 8px 8px 4px; font-size: 12px; line-height: 1.45; color: var(--text-3); }
+
+/* ---------- A página reserva o espaço do dock; as camadas da base sobem acima dele ---------- */
+html[data-dock="direita"] .page { padding-left: 32px; padding-right: 104px; }
+html:is([data-dock="embaixo"], [data-dock="esconde"]) .page { padding-left: 32px; }
+@media (min-width: 1552px) { html[data-dock] .page { padding-left: 104px; padding-right: 104px; } }
+html[data-dock="embaixo"] { --dock-b: 70px; }
+html[data-dock="direita"] { --dock-r: 70px; }
+html[data-dock="embaixo"] .page { padding-bottom: calc(96px + var(--dock-b)); }
+html[data-dock="embaixo"] .savebar { bottom: calc(var(--dock-b) + 12px); }
+html[data-dock="embaixo"] .bulk { bottom: calc(var(--dock-b) + 12px); }
+html[data-dock="embaixo"] .bulk:not(.open) { transform: translate(-50%, calc(100% + 52px + var(--dock-b))); }
+html[data-dock="embaixo"] .toasts { bottom: calc(var(--dock-b) + 12px); }
+html[data-dock="direita"] .toasts { right: calc(var(--dock-r) + 20px); }
+
+/* MENU-62: com os nomes o dock é mais largo. Em 1920 px sobra margem e nada muda de lugar; abaixo, a página abre o espaço. */
+html[data-dock="esquerda"][data-dock-nomes] .page { padding-left: 216px; }
+html[data-dock="direita"][data-dock-nomes] .page { padding-right: 216px; }
+@media (min-width: 1552px) {
+  html[data-dock="esquerda"][data-dock-nomes] .page { padding-left: max(104px, calc(216px - (100vw - 1552px) / 2)); }
+  html[data-dock="direita"][data-dock-nomes] .page { padding-right: max(104px, calc(216px - (100vw - 1552px) / 2)); }
+}
+html[data-dock="direita"][data-dock-nomes] { --dock-r: 196px; }
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes dockEntra { from { opacity: 0; } }
+  @keyframes zonaEntra { from { opacity: 0; } }
+  @keyframes flyInDir { from { opacity: 0; } }
+  @keyframes flyIn { from { opacity: 0; } }
+  @keyframes flyUp { from { opacity: 0; } }
+  .dock .tip { transform: none; }
+  .dock.oculto { transform: none; }
+  /* a camada de hover e a alça da borda só aparecem e somem, sem deslizar nem crescer */
+  .dk-hov { transition: opacity var(--fast); }
+  .dock-borda i { transition: opacity var(--base); }
+  .dock-borda:hover i { transform: none; }
+}
+
+.dock-cfg-falha { display: grid; gap: 8px; padding: 8px; max-width: 240px; font-size: 13px; color: var(--text-2); }
+
+/* A-01: seletor do Tamanho da tela (menu da conta e gaveta) */
+.tamanho-sel { min-width: 112px; width: auto; }
+
+/* ---------- A11Y-09: «Pular para o conteúdo» e foco do conteúdo ---------- */
+/* Fora da tela até receber foco pelo teclado; só transform/opacity. */
+.pular { position: fixed; left: 12px; top: 8px; z-index: 1000; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; text-decoration: none; transform: translateY(-200%); opacity: 0; }
+.pular:focus-visible { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .pular { transition: transform 120ms ease-out, opacity 120ms ease-out; } }
+/* O foco programático do conteúdo (troca de rota) não desenha anel: o título e o aviso de status já dizem onde está. */
+main#conteudo:focus { outline: none; }
+main#conteudo { scroll-margin-top: calc(var(--top-h, 56px) + 8px); }
