@@ -1,0 +1,1 @@
+-race ./internal/buscaglobal/ ./internal/platform/busca/ ./internal/itens/ ./internal/app/
