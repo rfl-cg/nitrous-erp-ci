@@ -1,0 +1,217 @@
+package melhoria
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"nitrous/api/internal/platform/rede"
+)
+
+// limiteGitHub é o teto da resposta da criação de issue (a legítima tem poucos KB).
+const limiteGitHub = 256 << 10
+
+// ClienteGitHub cria issues pela API REST. O token (fino, só Issues read/write nesse repositório) nunca entra em log nem em erro.
+type ClienteGitHub struct {
+	Token string
+	Repo  string // dono/repositório
+	Base  string // padrão https://api.github.com
+	HTTP  *http.Client
+	// PermitirLocal libera loopback e rede privada no cliente padrão (só fora da produção: servidor falso de teste/dev).
+	PermitirLocal bool
+}
+
+func (c *ClienteGitHub) base() string {
+	if b := strings.TrimRight(c.Base, "/"); b != "" {
+		return b
+	}
+	return "https://api.github.com"
+}
+
+func (c *ClienteGitHub) http() *http.Client {
+	if c.HTTP != nil {
+		return c.HTTP
+	}
+	return rede.Politica{PermitirLocal: c.PermitirLocal}.Cliente(20 * time.Second)
+}
+
+func (c *ClienteGitHub) CriarIssue(ctx context.Context, titulo, corpo string, etiquetas []string) (int, error) {
+	base := c.base()
+	cli := c.http()
+	b, _ := json.Marshal(map[string]any{"title": titulo, "body": corpo, "labels": etiquetas})
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/repos/"+c.Repo+"/issues", bytes.NewReader(b))
+	if err != nil {
+		return 0, errors.New("pedido inválido")
+	}
+	req.Header.Set("Authorization", "Bearer "+c.Token)
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+	req.Header.Set("Content-Type", "application/json")
+	res, err := cli.Do(req)
+	if err != nil {
+		return 0, errors.New("falha de rede ao falar com o GitHub") // o erro do http.Client não leva o cabeçalho, mas não arriscamos
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusCreated {
+		return 0, fmt.Errorf("GitHub respondeu %d", res.StatusCode)
+	}
+	var out struct {
+		Number int `json:"number"`
+	}
+	if rede.LerJSON(res.Body, limiteGitHub, &out) != nil || out.Number == 0 {
+		return 0, errors.New("resposta inesperada do GitHub")
+	}
+	return out.Number, nil
+}
+
+// ErrIssueNaoEncontrada: o GitHub respondeu 404 (issue inexistente ou de outro repositório).
+var ErrIssueNaoEncontrada = errors.New("issue não encontrada")
+
+// IssueGH é o que a tela precisa de uma issue. Só leitura.
+type IssueGH struct {
+	Numero       int
+	Titulo       string
+	Corpo        string
+	Estado       string // open | closed
+	Etiquetas    []string
+	Autor        string
+	URL          string
+	Comentarios  int
+	CriadaEm     time.Time
+	AtualizadaEm time.Time
+	FechadaEm    *time.Time
+}
+
+// ComentarioGH é um comentário de uma issue.
+type ComentarioGH struct {
+	Autor    string
+	Corpo    string
+	CriadoEm time.Time
+}
+
+type issueJSON struct {
+	Number    int        `json:"number"`
+	Title     string     `json:"title"`
+	Body      *string    `json:"body"`
+	State     string     `json:"state"`
+	HTMLURL   string     `json:"html_url"`
+	Comments  int        `json:"comments"`
+	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	ClosedAt  *time.Time `json:"closed_at"`
+	User      *struct {
+		Login string `json:"login"`
+	} `json:"user"`
+	Labels []struct {
+		Name string `json:"name"`
+	} `json:"labels"`
+	PullRequest json.RawMessage `json:"pull_request"`
+}
+
+func (j issueJSON) paraIssue() IssueGH {
+	i := IssueGH{Numero: j.Number, Titulo: j.Title, Estado: j.State, URL: j.HTMLURL, Comentarios: j.Comments, CriadaEm: j.CreatedAt, AtualizadaEm: j.UpdatedAt, FechadaEm: j.ClosedAt, Etiquetas: []string{}}
+	if j.Body != nil {
+		i.Corpo = *j.Body
+	}
+	if j.User != nil {
+		i.Autor = j.User.Login
+	}
+	for _, l := range j.Labels {
+		i.Etiquetas = append(i.Etiquetas, l.Name)
+	}
+	return i
+}
+
+// maxPaginasGH limita a listagem a 300 issues (3 páginas de 100): basta para a caixa de melhorias e protege a cota da API.
+const maxPaginasGH = 3
+
+func (c *ClienteGitHub) get(ctx context.Context, caminho string, q url.Values, saida any) error {
+	u := c.base() + "/repos/" + c.Repo + caminho
+	if len(q) > 0 {
+		u += "?" + q.Encode()
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return errors.New("pedido inválido")
+	}
+	req.Header.Set("Authorization", "Bearer "+c.Token)
+	req.Header.Set("Accept", "application/vnd.github+json")
+	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
+	res, err := c.http().Do(req)
+	if err != nil {
+		return errors.New("falha de rede ao falar com o GitHub")
+	}
+	defer res.Body.Close()
+	if res.StatusCode == http.StatusNotFound {
+		return ErrIssueNaoEncontrada
+	}
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("GitHub respondeu %d", res.StatusCode)
+	}
+	if err := rede.LerJSON(res.Body, 8<<20, saida); err != nil {
+		return errors.New("resposta inesperada do GitHub")
+	}
+	return nil
+}
+
+// ListarIssues devolve as issues (abertas e fechadas, da mais nova para a mais antiga), sem pull requests.
+func (c *ClienteGitHub) ListarIssues(ctx context.Context) ([]IssueGH, error) {
+	out := []IssueGH{}
+	for pg := 1; pg <= maxPaginasGH; pg++ {
+		var lote []issueJSON
+		q := url.Values{"state": {"all"}, "per_page": {"100"}, "page": {strconv.Itoa(pg)}, "sort": {"created"}, "direction": {"desc"}}
+		if err := c.get(ctx, "/issues", q, &lote); err != nil {
+			return nil, err
+		}
+		for _, j := range lote {
+			if len(j.PullRequest) > 0 && string(j.PullRequest) != "null" {
+				continue
+			}
+			out = append(out, j.paraIssue())
+		}
+		if len(lote) < 100 {
+			break
+		}
+	}
+	return out, nil
+}
+
+func (c *ClienteGitHub) LerIssue(ctx context.Context, numero int) (IssueGH, error) {
+	var j issueJSON
+	if err := c.get(ctx, "/issues/"+strconv.Itoa(numero), nil, &j); err != nil {
+		return IssueGH{}, err
+	}
+	if len(j.PullRequest) > 0 && string(j.PullRequest) != "null" {
+		return IssueGH{}, ErrIssueNaoEncontrada // o GitHub responde pull request em /issues/{n}; a lista já os esconde, o detalhe também
+	}
+	return j.paraIssue(), nil
+}
+
+func (c *ClienteGitHub) ComentariosIssue(ctx context.Context, numero int) ([]ComentarioGH, error) {
+	var js []struct {
+		Body      string    `json:"body"`
+		CreatedAt time.Time `json:"created_at"`
+		User      *struct {
+			Login string `json:"login"`
+		} `json:"user"`
+	}
+	if err := c.get(ctx, "/issues/"+strconv.Itoa(numero)+"/comments", url.Values{"per_page": {"100"}}, &js); err != nil {
+		return nil, err
+	}
+	out := make([]ComentarioGH, 0, len(js))
+	for _, j := range js {
+		cm := ComentarioGH{Corpo: j.Body, CriadoEm: j.CreatedAt}
+		if j.User != nil {
+			cm.Autor = j.User.Login
+		}
+		out = append(out, cm)
+	}
+	return out, nil
+}
