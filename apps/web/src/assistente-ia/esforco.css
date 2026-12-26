@@ -1,0 +1,16 @@
+/* IA-ESFORCO-62: esforço da IA nas configurações do Assistente. Só transform/opacity animam. */
+.ia-esforco { padding-bottom: 20px; border-bottom: 1px solid var(--border); min-width: 0; }
+.ia-esforco > b { display: block; font-size: 14px; font-weight: 600; }
+.ia-esforco > p { margin: 3px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-2); max-width: 62ch; }
+.ia-esforco .seg.niveis { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding: 3px; border-radius: var(--radius-lg); margin: 14px 0 12px; }
+.ia-esforco .fundo { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 5); border-radius: 9px; background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 1px 3px rgb(14 14 17 / .14); transition: transform var(--base) var(--ease-in-out); }
+.ia-esforco .seg.niveis button { position: relative; min-height: 38px; padding: 0 2px; border-radius: 9px; font-size: 13px; touch-action: manipulation; }
+.ia-esforco .seg.niveis button[aria-checked="true"] { color: var(--text); font-weight: 600; }
+.ia-esforco .seg.niveis button:disabled { color: var(--text-3); opacity: .55; cursor: not-allowed; }
+@media (hover: hover) { .ia-esforco .seg.niveis button:enabled:hover { color: var(--text); } }
+.ia-esforco > p.explica { min-height: 40px; margin: 0; font-size: 13.5px; color: var(--text); }
+.ia-esforco > p.modelo { margin-top: 8px; font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .ia-esforco .seg.niveis button { min-height: var(--tap); }
+@media (max-width: 560px) { .ia-esforco .seg.niveis button { font-size: 12.5px; } }
+[data-theme="dark"] .ia-esforco .fundo { background: var(--border-strong); }
+@media (prefers-reduced-motion: reduce) { .ia-esforco .fundo { transition: none; } }
