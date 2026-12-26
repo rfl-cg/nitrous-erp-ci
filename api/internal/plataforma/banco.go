@@ -1,0 +1,279 @@
+package plataforma
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+
+	"nitrous/api/internal/platform/br"
+)
+
+// ---------- Banco e backups (CD-04) ----------
+
+type TabelaGrande struct {
+	Tabela string `json:"tabela"`
+	Bytes  int64  `json:"bytes"`
+	Linhas int64  `json:"linhas_estimadas"`
+}
+
+type EmpresaTamanho struct {
+	ID     uuid.UUID `json:"id"`
+	Nome   string    `json:"nome"`
+	Bytes  int64     `json:"bytes"`
+	Fracao float64   `json:"fracao" doc:"Parte do total estimado das empresas (0 a 1)"`
+}
+
+type ConsultaLenta struct {
+	Consulta string  `json:"consulta" doc:"Texto normalizado pelo pg_stat_statements (sem valores)"`
+	Chamadas int64   `json:"chamadas"`
+	MediaMs  float64 `json:"media_ms"`
+	TotalMs  float64 `json:"total_ms"`
+}
+
+type Conexoes struct {
+	Total  int `json:"total"`
+	Maximo int `json:"maximo"`
+	Ativas int `json:"ativas"`
+}
+
+type ArquivoBackup struct {
+	Nome  string    `json:"nome"`
+	Bytes int64     `json:"bytes"`
+	Em    time.Time `json:"em"`
+}
+
+type BackupStatus struct {
+	Configurado      bool              `json:"configurado" doc:"Há uma pasta de backups montada para o console"`
+	Ultimo           *ArquivoBackup    `json:"ultimo,omitempty"`
+	Recentes         []ArquivoBackup   `json:"recentes" doc:"Até 14, do mais novo ao mais velho"`
+	IdadeHoras       *int              `json:"idade_horas,omitempty"`
+	CopiaExterna     CopiaExterna      `json:"copia_externa"`
+	TesteRestauracao *TesteRestauracao `json:"teste_restauracao,omitempty"`
+}
+
+type CopiaExterna struct {
+	Configurada bool       `json:"configurada"`
+	UltimoOk    *time.Time `json:"ultimo_ok,omitempty"`
+	Detalhe     string     `json:"detalhe"`
+}
+
+type TesteRestauracao struct {
+	Em      time.Time `json:"em"`
+	Ok      bool      `json:"ok"`
+	Duracao int       `json:"duracao_segundos"`
+}
+
+// limiteCopiaExterna: a conferência da cópia fora da VPS roda de hora em hora; 26 h sem sucesso é atraso. «configurada» sozinha
+// fica verdadeira para sempre.
+const limiteCopiaExterna = 26 * time.Hour
+
+// statusBackup é o arquivo status.json que os scripts de backup deixam na pasta de backups (formato em docs/PRODUCAO.md).
+type statusBackup struct {
+	CopiaExterna *struct {
+		Configurada bool       `json:"configurada"`
+		UltimoOk    *time.Time `json:"ultimo_ok"`
+	} `json:"copia_externa"`
+	TesteRestauracao *struct {
+		Em      time.Time `json:"em"`
+		Ok      bool      `json:"ok"`
+		Duracao int       `json:"duracao_segundos"`
+	} `json:"teste_restauracao"`
+}
+
+func (s *Service) backups() BackupStatus {
+	b := BackupStatus{Recentes: []ArquivoBackup{}, CopiaExterna: CopiaExterna{Detalhe: "Não configurado: hoje os backups ficam só na própria VPS."}}
+	dir := s.cfg.BackupDir
+	if dir == "" {
+		return b
+	}
+	b.Configurado = true
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		b.Configurado = false
+		return b
+	}
+	for _, e := range ents {
+		n := e.Name()
+		if e.IsDir() || !strings.HasPrefix(n, "nitrous-") || !strings.HasSuffix(n, ".dump") {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil {
+			continue
+		}
+		b.Recentes = append(b.Recentes, ArquivoBackup{Nome: n, Bytes: info.Size(), Em: info.ModTime()})
+	}
+	sort.Slice(b.Recentes, func(i, j int) bool { return b.Recentes[i].Em.After(b.Recentes[j].Em) })
+	if len(b.Recentes) > 14 {
+		//texto:ok fatia de ArquivoBackup (ROB-33b: não é texto)
+		b.Recentes = b.Recentes[:14]
+	}
+	if len(b.Recentes) > 0 {
+		u := b.Recentes[0]
+		b.Ultimo = &u
+		h := int(s.Now().Sub(u.Em).Hours())
+		b.IdadeHoras = &h
+	}
+	if raw, err := os.ReadFile(filepath.Join(dir, "status.json")); err == nil {
+		var st statusBackup
+		if json.Unmarshal(raw, &st) == nil {
+			if st.CopiaExterna != nil && st.CopiaExterna.Configurada {
+				b.CopiaExterna = CopiaExterna{Configurada: true, UltimoOk: st.CopiaExterna.UltimoOk, Detalhe: "Cópia fora da VPS configurada."}
+			}
+			if st.TesteRestauracao != nil {
+				b.TesteRestauracao = &TesteRestauracao{Em: st.TesteRestauracao.Em, Ok: st.TesteRestauracao.Ok, Duracao: st.TesteRestauracao.Duracao}
+			}
+		}
+	}
+	return b
+}
+
+type Banco struct {
+	Tamanho         int64            `json:"tamanho_bytes"`
+	Conexoes        Conexoes         `json:"conexoes"`
+	MaioresTabelas  []TabelaGrande   `json:"maiores_tabelas"`
+	PorEmpresa      []EmpresaTamanho `json:"por_empresa" doc:"As 8 maiores (estimativa)"`
+	ConsultasLentas []ConsultaLenta  `json:"consultas_lentas"`
+	StatStatements  bool             `json:"pg_stat_statements" doc:"Falso: a extensão não está instalada; a lista fica vazia"`
+	Versao          string           `json:"versao_postgres"`
+	Backup          BackupStatus     `json:"backup"`
+	Alertas         []Alerta         `json:"alertas"`
+}
+
+func (s *Service) Banco(ctx context.Context) (Banco, error) {
+	if _, err := s.Dono(ctx); err != nil {
+		return Banco{}, err
+	}
+	return s.banco(ctx)
+}
+
+func (s *Service) banco(ctx context.Context) (Banco, error) {
+	out := Banco{MaioresTabelas: []TabelaGrande{}, PorEmpresa: []EmpresaTamanho{}, ConsultasLentas: []ConsultaLenta{}, Alertas: []Alerta{}}
+	tam := s.tamanhos(ctx)
+	err := s.db.SysTx(ctx, func(tx pgx.Tx) error {
+		if err := tx.QueryRow(ctx, `SELECT pg_database_size(current_database()), split_part(version(), ' ', 2),
+			EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_stat_statements')`).Scan(&out.Tamanho, &out.Versao, &out.StatStatements); err != nil {
+			return err
+		}
+		rows, err := tx.Query(ctx, `SELECT estado, total, maximo FROM app_console_conexoes()`)
+		if err != nil {
+			return err
+		}
+		for rows.Next() {
+			var est string
+			var t, m int
+			if err := rows.Scan(&est, &t, &m); err != nil {
+				rows.Close()
+				return err
+			}
+			out.Conexoes.Total += t
+			out.Conexoes.Maximo = m
+			if est == "active" {
+				out.Conexoes.Ativas += t
+			}
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		tb, err := tx.Query(ctx, `SELECT tabela, bytes, linhas FROM app_console_maiores_tabelas(8)`)
+		if err != nil {
+			return err
+		}
+		for tb.Next() {
+			var t TabelaGrande
+			if err := tb.Scan(&t.Tabela, &t.Bytes, &t.Linhas); err != nil {
+				tb.Close()
+				return err
+			}
+			out.MaioresTabelas = append(out.MaioresTabelas, t)
+		}
+		tb.Close()
+		if err := tb.Err(); err != nil {
+			return err
+		}
+		if out.StatStatements {
+			cl, err := tx.Query(ctx, `SELECT consulta, chamadas, media_ms, total_ms FROM app_console_consultas_lentas(8)`)
+			if err != nil {
+				return err
+			}
+			for cl.Next() {
+				var c ConsultaLenta
+				if err := cl.Scan(&c.Consulta, &c.Chamadas, &c.MediaMs, &c.TotalMs); err != nil {
+					cl.Close()
+					return err
+				}
+				out.ConsultasLentas = append(out.ConsultasLentas, c)
+			}
+			cl.Close()
+			if err := cl.Err(); err != nil {
+				return err
+			}
+		}
+		// nomes das empresas maiores
+		type par struct {
+			id uuid.UUID
+			b  int64
+		}
+		var ps []par
+		var soma int64
+		for id, b := range tam {
+			ps = append(ps, par{id, b})
+			soma += b
+		}
+		sort.Slice(ps, func(i, j int) bool { return ps[i].b > ps[j].b })
+		if len(ps) > 8 {
+			ps = ps[:8]
+		}
+		for _, p := range ps {
+			var nome string
+			if err := tx.QueryRow(ctx, `SELECT nome FROM app_console_tenants() WHERE id = $1`, p.id).Scan(&nome); err != nil {
+				continue
+			}
+			f := 0.0
+			if soma > 0 {
+				f = float64(p.b) / float64(soma)
+			}
+			out.PorEmpresa = append(out.PorEmpresa, EmpresaTamanho{ID: p.id, Nome: nome, Bytes: p.b, Fracao: f})
+		}
+		return nil
+	})
+	if err != nil {
+		return out, err
+	}
+	out.Backup = s.backups()
+	out.Alertas = s.alertasBanco(out)
+	return out, nil
+}
+
+func (s *Service) alertasBanco(b Banco) []Alerta {
+	var a []Alerta
+	if !b.Backup.Configurado {
+		a = append(a, Alerta{Nivel: "atencao", Area: "banco", Titulo: "Backups não visíveis para o console", Detalhe: "A pasta de backups não está montada no contêiner da API (NITROUS_CONSOLE_BACKUP_DIR)."})
+	} else if b.Backup.Ultimo == nil {
+		a = append(a, Alerta{Nivel: "critico", Area: "banco", Titulo: tituloSemBackup, Detalhe: "A pasta de backups está vazia."})
+	} else if b.Backup.IdadeHoras != nil && *b.Backup.IdadeHoras > 36 {
+		a = append(a, Alerta{Nivel: "critico", Area: "banco", Titulo: tituloBackupAtrasado, Detalhe: "O último backup tem mais de 36 horas."})
+	}
+	switch c := b.Backup.CopiaExterna; {
+	case !c.Configurada:
+		a = append(a, Alerta{Nivel: "atencao", Area: "banco", Titulo: tituloSemCopia, Detalhe: "Se a VPS for perdida, os backups vão junto. Configure o bucket R2."})
+	case c.UltimoOk == nil || s.Now().Sub(*c.UltimoOk) > limiteCopiaExterna:
+		detalhe := "Nenhuma cópia confirmada ainda."
+		if c.UltimoOk != nil {
+			detalhe = "A última cópia confirmada foi em " + br.DataHoraBREm(*c.UltimoOk) + "."
+		}
+		a = append(a, Alerta{Nivel: "critico", Area: "banco", Titulo: tituloCopiaAtrasada, Detalhe: detalhe + " Se a VPS for perdida agora, o que veio depois vai junto."})
+	}
+	if b.Conexoes.Maximo > 0 && float64(b.Conexoes.Total)/float64(b.Conexoes.Maximo) > 0.8 {
+		a = append(a, Alerta{Nivel: "atencao", Area: "banco", Titulo: "Conexões do banco acima de 80%", Detalhe: "Revise o limite de conexões."})
+	}
+	return a
+}
