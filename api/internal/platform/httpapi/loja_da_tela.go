@@ -1,0 +1,84 @@
+package httpapi
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/google/uuid"
+)
+
+// TROCA-LOJA-63: um formulário pertence à loja em que foi aberto. A tela manda essa loja em toda gravação e, se a sessão já está em
+// outra (troca no topo, outra aba, renovação do token), a gravação é recusada antes de qualquer escrita. Sem o cabeçalho (chave de
+// API, MCP, integrações, webhooks, aba aberta antes desta versão) nada muda.
+const (
+	// CabecalhoLoja é a loja em que a tela que grava foi aberta.
+	CabecalhoLoja = "X-Nitrous-Loja"
+	// CodigoLojaMudou é o fim do `type` do problema: o cliente da API o reconhece e pergunta à pessoa.
+	CodigoLojaMudou = "loja-mudou"
+	// MsgLojaMudou é o detalhe do 409.
+	MsgLojaMudou = "A loja mudou depois que esta tela foi aberta. Nada foi gravado. Volte para a loja da tela ou confirme a gravação na loja atual."
+)
+
+// daEmpresa são as áreas cujas gravações nunca usam a loja da sessão: cadastros, itens, ajustes da empresa e da própria conta. Vale o
+// primeiro trecho do caminho. Área nova fica de fora, e portanto protegida, até alguém conferir que nada nela lê `Principal.LojaID`.
+var daEmpresa = map[string]bool{
+	"auth": true, "publico": true, "plataforma": true, "contador": true, "oauth": true, "teste": true,
+	"eu": true, "meu-perfil": true, "notificacoes": true, "comunicados": true, "suporte": true, "telegram": true, "google": true,
+	"clientes": true, "fornecedores": true, "transportadoras": true, "funcionarios": true, "carteira": true, "anexos": true,
+	"produtos": true, "servicos": true, "itens": true, "grupos-produtos": true, "unidades": true, "grades": true,
+	"tabelas-preco": true, "promocoes": true, "reajustes-preco": true, "precos-concorrentes": true, "modelos-etiqueta": true,
+	"campos-extras": true, "tipos-contato": true, "tipos-endereco": true,
+	"usuarios": true, "grupos": true, "grupos-acesso": true, "acesso": true, "equipes": true, "delegacoes": true, "grupo-economico": true,
+	"lojas": true, "config": true, "configuracoes": true, "webhooks": true, "integracoes": true, "onboarding": true, "primeiro-acesso": true,
+	// opções auxiliares da empresa (tabelas sem loja_id)
+	"centros-custo": true, "situacoes-pedido": true, "situacoes-compra": true, "canais-venda": true, "motivos-perda": true,
+	"motivos-perda-estoque": true, "modelos-email": true, "mensagens-venda": true,
+}
+
+// ajustes que, apesar do prefixo, são de cada loja.
+var daLojaApesarDaArea = []string{"/config/numeracoes", "/clientes/{id}/fidelidade/"}
+
+// daEmpresaNoCaminho: partes de uma área de loja que são da empresa ou da conta. No assistente, a conversa e os comandos gravam pela loja.
+var daEmpresaNoCaminho = []string{
+	"/ia/config", "/ia/memoria", "/ia/recursos", "/ia/mensagens/",
+	"/financeiro/formas-pagamento", "/financeiro/condicoes-pagamento", "/financeiro/plano-contas", "/financeiro/categorias-dre",
+	"/financeiro/situacoes", "/financeiro/modelos-email",
+}
+
+// soCalcula: POST que só lê (prévia, simulação, cálculo) e não grava nada; as telas o repetem enquanto a pessoa digita.
+var soCalcula = []string{"/previa", "/previa/exportar", "/simulacao", "/simular", "/simulacao-item", "/calcular"}
+
+// gravaPelaLoja diz se a gravação nesta rota pode depender da loja da sessão.
+func gravaPelaLoja(path string) bool {
+	for _, p := range daLojaApesarDaArea {
+		if strings.HasPrefix(path, p) {
+			return true
+		}
+	}
+	for _, p := range soCalcula {
+		if strings.HasSuffix(path, p) {
+			return false
+		}
+	}
+	for _, p := range daEmpresaNoCaminho {
+		if strings.HasPrefix(path, p) {
+			return false
+		}
+	}
+	area, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
+	return !daEmpresa[area]
+}
+
+// lojaMudou responde o 409 quando a gravação veio de uma tela aberta em outra loja. true = já respondeu.
+func lojaMudou(ctx huma.Context, op *huma.Operation, sessao uuid.UUID) bool {
+	tela := ctx.Header(CabecalhoLoja)
+	if tela == "" || sessao == uuid.Nil || op.Method == http.MethodGet || op.Method == http.MethodHead || !gravaPelaLoja(op.Path) {
+		return false
+	}
+	if id, err := uuid.Parse(tela); err == nil && id == sessao {
+		return false
+	}
+	escreverProblema(ctx, &huma.ErrorModel{Status: http.StatusConflict, Title: http.StatusText(http.StatusConflict), Detail: MsgLojaMudou, Type: "/problemas/" + CodigoLojaMudou})
+	return true
+}
