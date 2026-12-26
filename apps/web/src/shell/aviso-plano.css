@@ -1,0 +1,6 @@
+.aviso-plano { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--radius); background: var(--warning-bg); color: var(--text); font-size: 13.5px; line-height: 1.45; }
+.aviso-plano .ic { flex: none; color: var(--warning); }
+.aviso-plano.vencido { background: var(--danger-bg); }
+.aviso-plano.vencido .ic { color: var(--danger); }
+.aviso-plano span { flex: 1 1 240px; min-width: 0; }
+.aviso-plano-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--accent-text); font-weight: 600; text-decoration: underline; }
