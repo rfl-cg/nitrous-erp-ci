@@ -1,0 +1,38 @@
+{
+  "apps/web/src/ui/Anexos.tsx": {
+    "max": 1,
+    "motivo": "lê o anexo para exibir ou abrir, não salva"
+  },
+  "apps/web/src/pages/financeiro/LancamentoVer.tsx": {
+    "max": 1,
+    "motivo": "lê o anexo para exibir ou abrir, não salva"
+  },
+  "apps/web/src/pages/fiscal/nfse/comum.tsx": {
+    "max": 1,
+    "motivo": "lê o DANFSe para abrir/imprimir, não salva"
+  },
+  "apps/web/src/pages/campo/Foto.tsx": {
+    "max": 1,
+    "motivo": "lê a miniatura da foto para exibir (cache por id:w), não salva"
+  },
+  "apps/web/src/pages/fiscal/NotasCompras.tsx": {
+    "max": 1,
+    "motivo": "lê o XML e o envia adiante (outra chamada da API), não salva"
+  },
+  "apps/web/src/pages/vendas/RotasVisita.tsx": {
+    "max": 1,
+    "motivo": "lê a foto da fachada para exibir na tela, não salva"
+  },
+  "apps/web/src/pages/canais/Etiquetas.tsx": {
+    "max": 1,
+    "motivo": "abre em aba ou baixa conforme o botão (imprimir x baixar)"
+  },
+  "apps/web/src/pages/precos/EnviarEncarte.tsx": {
+    "max": 1,
+    "motivo": "abre a imagem numa aba em branco aberta antes do await, não salva"
+  },
+  "apps/web/src/pages/relatorios/ClientesInativos.tsx": {
+    "max": 1,
+    "motivo": "só o ramo «lista de visitas»: compartilha pelo navigator.share e só cai para salvar"
+  }
+}
