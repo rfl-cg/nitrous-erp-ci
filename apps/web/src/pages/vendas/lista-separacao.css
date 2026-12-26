@@ -1,0 +1,9 @@
+/* Lista de separação da carga (ENT-04): reaproveita .doc (A4) e .cupom (térmica 80 mm). */
+.lsep h3 { margin: 18px 0 6px; font-size: 1.05em; }
+.lsep-cod { color: #666; font-family: var(--mono, monospace); }
+.lsep-parada { margin-top: 10px; break-inside: avoid; }
+.lsep-parada-t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-bottom: 1px solid #999; padding-bottom: 4px; }
+.lsep-parada-t small { color: #666; flex: 1 1 100%; }
+.lsep-termico { width: 76mm; }
+.lsep input[type="checkbox"] { width: 20px; height: 20px; }
+.lsep-feitas { margin: 0; padding-left: 18px; color: #666; }
