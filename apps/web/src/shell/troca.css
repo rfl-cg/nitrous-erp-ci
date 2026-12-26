@@ -1,0 +1,6 @@
+/* TROCA-LOJA-62: entre o servidor aceitar e a loja nova responder, o conteúdo na tela ainda é o da anterior: não se lê nem se
+   toca, mas continua montado (o que a pessoa digitou fica). Fora da cortina.css: vale mesmo se o pedaço da cortina não vier. */
+html[data-carregando] :is(main.page, main.cp-col, .cp-painel) * { visibility: hidden !important; }
+html[data-carregando] :is(main.page, main.cp-col)::before { position: fixed; inset: 45% 0 auto; text-align: center; color: var(--text-2); pointer-events: none; }
+html[data-carregando="loja"] :is(main.page, main.cp-col)::before { content: "Carregando a loja…"; }
+html[data-carregando="empresa"] :is(main.page, main.cp-col)::before { content: "Carregando a empresa…"; }
