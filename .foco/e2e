@@ -1,0 +1,1 @@
+tests/mobile-campo-apresentacao.spec.ts tests/mobile-canais-perguntas.spec.ts tests/mobile-campo-sessao-encerrada.spec.ts tests/mobile-campo-vendedor-dia.spec.ts tests/mobile-canais-venda.spec.ts tests/mobile-campo-catalogo.spec.ts tests/mobile-campo-offline.spec.ts tests/mobile-campo-offline-venda.spec.ts
