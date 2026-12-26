@@ -1,0 +1,4 @@
+.satisfacao-cfg .satisfacao-corpo { background: var(--surface); border-top: 1px solid var(--border); border-radius: 10px; }
+.satisfacao-cfg .satisfacao-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 520px; }
+.satisfacao-cfg input { font-size: 16px; }
+@media (max-width: 520px) { .satisfacao-cfg .satisfacao-campos { grid-template-columns: minmax(0, 1fr); } }
