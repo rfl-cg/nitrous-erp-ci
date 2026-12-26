@@ -1,0 +1,57 @@
+{
+  "features": [
+    {
+      "geometry": {
+        "coordinates": [
+          -8.6291,
+          41.1579
+        ],
+        "type": "Point"
+      },
+      "type": "Feature",
+      "properties": {
+        "osm_id": 99887766,
+        "osm_type": "W",
+        "country": "Portugal",
+        "osm_key": "highway",
+        "countrycode": "PT",
+        "osm_value": "residential",
+        "name": "Rua das Acácias",
+        "city": "Porto",
+        "type": "street"
+      }
+    },
+    {
+      "geometry": {
+        "coordinates": [
+          -38.4631,
+          -12.9871
+        ],
+        "type": "Point"
+      },
+      "type": "Feature",
+      "properties": {
+        "osm_id": 412345678,
+        "osm_type": "W",
+        "extent": [
+          -38.464,
+          -12.9865,
+          -38.4622,
+          -12.9877
+        ],
+        "country": "Brasil",
+        "osm_key": "highway",
+        "countrycode": "BR",
+        "osm_value": "residential",
+        "name": "Rua das Acácias",
+        "state": "Bahia",
+        "county": "Salvador",
+        "city": "Salvador",
+        "postcode": "41830-000",
+        "district": "Pituba",
+        "type": "street"
+      }
+    }
+  ],
+  "type": "FeatureCollection"
+}
