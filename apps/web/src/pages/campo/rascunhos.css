@@ -1,0 +1,56 @@
+/*
+ * Rascunhos e «No sistema» do Modo vendedor (VC-06). Tudo sob `.campo`/`cp-*`; sem animação própria.
+ */
+.cp-rasc { padding-bottom: 8px; }
+.cp-offline { margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radius-lg); background: var(--warning-bg); color: var(--text); font-size: 13.5px; }
+.cp-offline .ic { flex: none; width: 18px; height: 18px; }
+
+.cp-rasc-alerta { margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radius-lg); background: var(--warning-bg); color: var(--text); font-size: 13.5px; font-weight: 600; }
+.cp-rasc-alerta.erro { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+.cp-rasc-alerta .ic { flex: none; width: 18px; height: 18px; }
+
+.cp-rasc-lote { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); font-size: 14px; }
+.cp-rasc-lote .btn { min-height: 44px; font-weight: 600; }
+
+.cp-rasc-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cp-rasc-topo .tabs { flex: 1; min-width: 0; }
+.cp-rasc-topo .btn { flex: none; min-height: 44px; font-weight: 600; }
+.cp-rasc-busca { display: flex; gap: 8px; }
+.cp-rasc-busca .cp-busca { flex: 1; min-width: 0; }
+.cp-rasc-filtrar { flex: none; min-width: 48px; justify-content: center; }
+.cp-rasc-sel { position: sticky; top: calc(56px + var(--safe-t, 0px)); z-index: 2; }
+.cp-rasc-dia { margin: 4px 2px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.cp-rasc-marca { flex: none; align-self: stretch; display: grid; place-items: center; min-width: 44px; cursor: pointer; }
+.cp-rasc-marca input { width: 22px; height: 22px; }
+.cp-rasc-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-rasc-it { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cp-rasc-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 64px; padding: 10px 12px; border: 0; background: transparent; color: var(--text); text-align: left; font: inherit; text-decoration: none; }
+.cp-rasc-corpo.estatico { cursor: default; }
+.cp-rasc-corpo small { color: var(--text-2); font-size: 12.5px; }
+.cp-rasc-corpo small.ok { color: var(--success); font-weight: 600; }
+.cp-rasc-corpo small.erro { color: var(--danger); }
+.cp-rasc-corpo small.aviso { color: var(--warning); font-weight: 600; }
+.cp-rasc-t { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cp-rasc-t b { min-width: 0; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-rasc-selo { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 11.5px; font-weight: 600; }
+.cp-rasc-selo.ok { background: var(--success-bg); color: var(--success); }
+.cp-rasc-selo.erro { background: var(--danger-bg); color: var(--danger); }
+.cp-rasc-selo.aviso { background: var(--warning-bg); color: var(--warning); }
+.cp-rasc-env { flex: none; min-height: 44px; min-width: 44px; justify-content: center; font-weight: 600; }
+.cp-rasc-seta { flex: none; color: var(--text-3); }
+
+/* folha do rascunho */
+.cp-rasc-fl { display: flex; flex-direction: column; gap: 12px; }
+.cp-rasc-fl-top { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cp-rasc-fl-top b { font-size: 20px; font-weight: 600; }
+.cp-rasc-passos { list-style: none; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.cp-rasc-passos li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 44px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
+.cp-rasc-passos li:last-child { border-bottom: 0; }
+.cp-rasc-passos li b { min-width: 0; text-align: right; font-weight: 600; color: var(--danger); overflow-wrap: anywhere; }
+.cp-rasc-passos li.feito b { color: var(--text); }
+.cp-rasc-passos li.adiado b { color: var(--text-3); font-weight: 500; }
+.cp-rasc-itens { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.cp-rasc-itens li { display: flex; gap: 6px; }
+.cp-rasc-nm { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cp-rasc-ac { display: flex; flex-direction: column; gap: 8px; }
+.cp-rasc-ac .btn { min-height: 48px; justify-content: center; font-weight: 600; }
