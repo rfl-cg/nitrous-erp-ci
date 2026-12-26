@@ -1,0 +1,34 @@
+/* Começo do pedido vazio (VU-11), «Repetir» (VU-21) e o aviso do que mudou; os botões da ficha do cliente (VU-18) */
+.cp-comeco { display: flex; flex-direction: column; gap: 10px; }
+.cp-op { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--text); text-align: left; text-decoration: none; font: inherit; }
+button.cp-op, a.cp-op { cursor: pointer; transition: transform var(--instant) var(--ease); }
+.cp-op.forte { border: 1.5px solid var(--accent); }
+.cp-op.sem { border-style: dashed; color: var(--text-2); }
+.cp-op:disabled { opacity: .6; }
+.cp-op-ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-bg); color: var(--accent-text); font-size: 20px; }
+.cp-op-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.cp-op-t b { font-size: 16px; font-weight: 600; }
+.cp-op-t small { font-size: 13px; color: var(--text-2); }
+.cp-op-go { flex: none; color: var(--text-2); }
+/* o esqueleto comum (`.skeleton`, que sabe o que fazer com «menos movimento») no tamanho da opção */
+.cp-op.skeleton { width: 100%; height: auto; border-color: var(--border); border-radius: var(--radius-card); }
+@media (prefers-reduced-motion: no-preference) {
+  button.cp-op:active:not(:disabled), a.cp-op:active { transform: scale(.98); }
+}
+
+.cp-rep { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cp-rep h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.cp-rep p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+.cp-rep p .ic { display: inline-block; vertical-align: -2px; margin-right: 4px; color: var(--success); }
+.cp-rep ul { list-style: none; margin: 0; padding: 8px 0 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); font-size: 13.5px; line-height: 1.4; }
+.cp-rep li { display: flex; align-items: flex-start; gap: 8px; }
+.cp-rep li > span { min-width: 0; overflow-wrap: anywhere; }
+.cp-rep li .ic { flex: none; margin-top: 2px; color: var(--text-2); }
+.cp-rep li.fora .ic { color: var(--danger); }
+.cp-rep li.preco .ic, .cp-rep li.estoque .ic { color: var(--warning); }
+.cp-rep-ac { display: flex; justify-content: flex-end; gap: 8px; }
+.cp-rep-ac .btn { min-height: 44px; }
+
+.crm-itens li > .crm-acao { flex: none; min-height: 44px; min-width: 96px; justify-content: center; }
+.crm-itens li small.crm-no-pedido { color: var(--accent-text); }
+.crm-ver-pedido { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 44px; font-size: 13.5px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
