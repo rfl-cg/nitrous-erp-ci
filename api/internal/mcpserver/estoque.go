@@ -1,0 +1,481 @@
+package mcpserver
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"nitrous/api/internal/estoque"
+	"nitrous/api/internal/itens"
+	"nitrous/api/internal/platform/acesso"
+	"nitrous/api/internal/platform/apperr"
+	"nitrous/api/internal/platform/idempotencia"
+	"nitrous/api/internal/platform/num"
+)
+
+type MovimentacoesIn struct {
+	ProdutoID string `json:"produto_id" jsonschema:"id (uuid) do produto (veja buscar_produtos)"`
+	LojaID    string `json:"loja_id,omitempty" jsonschema:"filtra uma loja"`
+	De        string `json:"de,omitempty" jsonschema:"data inicial AAAA-MM-DD"`
+	Ate       string `json:"ate,omitempty" jsonschema:"data final AAAA-MM-DD"`
+}
+
+type ListarCustosIn struct {
+	Busca       string `json:"busca,omitempty" jsonschema:"nome, código ou código de barras"`
+	GrupoID     string `json:"grupo_id,omitempty" jsonschema:"Categoria (grupo de produtos)"`
+	SoDiferenca bool   `json:"so_diferenca,omitempty" jsonschema:"só produtos com custo diferente entre as lojas"`
+	Pagina      int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+}
+
+type VerCustoIn struct {
+	ProdutoID string `json:"produto_id" jsonschema:"id (uuid) do produto (veja buscar_produtos)"`
+	LojaID    string `json:"loja_id,omitempty" jsonschema:"loja da curva e do histórico (padrão: a da chave)"`
+	Pagina    int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+}
+
+type DesempenhoFornecedorIn struct {
+	FornecedorID string `json:"fornecedor_id" jsonschema:"id do fornecedor"`
+	Meses        int    `json:"meses,omitempty" jsonschema:"janela: 6 ou 12 meses (padrão 12)"`
+}
+
+type ListarComprasIn struct {
+	Tipo             string `json:"tipo,omitempty" jsonschema:"produto (padrão) ou servico"`
+	Busca            string `json:"busca,omitempty" jsonschema:"fornecedor, número ou NF-e"`
+	FornecedorID     string `json:"fornecedor_id,omitempty" jsonschema:"id (uuid) do fornecedor; só as compras deste fornecedor"`
+	TransportadoraID string `json:"transportadora_id,omitempty" jsonschema:"id (uuid) da transportadora; só as compras que ela leva"`
+	SituacaoID       string `json:"situacao_id,omitempty" jsonschema:"id (uuid) da situação; vazio = todas"`
+	De               string `json:"de,omitempty" jsonschema:"emissão a partir de (AAAA-MM-DD)"`
+	Ate              string `json:"ate,omitempty" jsonschema:"emissão até (AAAA-MM-DD)"`
+	Pagina           int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+}
+
+// LotesIn filtra o estoque por lote (OE-26).
+type LotesIn struct {
+	LojaID    string `json:"loja_id,omitempty" jsonschema:"padrão: a loja do agente"`
+	ItemID    string `json:"item_id,omitempty" jsonschema:"só os lotes deste produto"`
+	Busca     string `json:"busca,omitempty" jsonschema:"produto (nome ou código) ou código do lote"`
+	Situacao  string `json:"situacao,omitempty" jsonschema:"vencido, vence_logo, ok ou sem_validade (vazio = todas)"`
+	PrazoDias *int   `json:"prazo_dias,omitempty" jsonschema:"só os vencidos e os que vencem em até tantos dias (use 30 ou 60 para a lista «a vencer»); omitido = todos"`
+	Pagina    int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+}
+
+// SugestaoLotesIn pede a sugestão de saída por lote (OE-26).
+type SugestaoLotesIn struct {
+	ItemID     string `json:"item_id" jsonschema:"produto"`
+	LojaID     string `json:"loja_id,omitempty" jsonschema:"padrão: a loja do agente"`
+	Quantidade string `json:"quantidade,omitempty" jsonschema:"quantidade a sair; vazio = só listar os lotes"`
+	Uso        string `json:"uso,omitempty" jsonschema:"venda (padrão: lote vencido bloqueado conforme o produto) ou saida (ajuste, perda)"`
+}
+
+type CompraIn struct {
+	Tipo           string              `json:"tipo,omitempty" jsonschema:"produto (padrão) ou servico"`
+	Compra         estoque.CompraInput `json:"compra" jsonschema:"dados da compra de produtos: fornecedor, itens e situação"`
+	IdempotencyKey string              `json:"idempotency_key,omitempty" jsonschema:"chave de idempotência (até 64 caracteres): repetir a chamada devolve a mesma compra"`
+}
+
+// maxXMLMCP é o teto do XML de NF-e que o MCP aceita (texto no corpo da chamada), em bytes.
+const maxXMLMCP = 3 << 20
+
+// ConferirXMLIn pede a conferência em três vias de uma NF-e de entrada com o pedido de compra (COM-03).
+type ConferirXMLIn struct {
+	XML      string `json:"xml" jsonschema:"conteúdo do XML da NF-e de entrada (texto), como o fornecedor mandou"`
+	PedidoID string `json:"pedido_id,omitempty" jsonschema:"id (uuid) do pedido de compra a conferir; vazio = o pedido aberto do fornecedor que mais combina (veja candidatos na resposta)"`
+}
+
+type DevolucaoCompraIn struct {
+	CompraID string `json:"compra_id" jsonschema:"id (uuid) da compra de produtos"`
+	estoque.DevolucaoCompraInput
+	IdempotencyKey string `json:"idempotency_key,omitempty" jsonschema:"chave de idempotência (até 64 caracteres): repetir a chamada com a mesma chave e o mesmo conteúdo devolve a mesma resposta, sem gravar de novo"`
+}
+
+type AjusteIn struct {
+	estoque.AjusteInput
+	IdempotencyKey string `json:"idempotency_key,omitempty" jsonschema:"chave de idempotência (até 64 caracteres): repetir a chamada com a mesma chave e o mesmo conteúdo devolve a mesma resposta, sem gravar de novo"`
+}
+
+type TransferenciaEstoqueIn struct {
+	estoque.TransferenciaInput
+	IdempotencyKey string `json:"idempotency_key,omitempty" jsonschema:"chave de idempotência (até 64 caracteres): repetir a chamada com a mesma chave e o mesmo conteúdo devolve a mesma resposta, sem gravar de novo"`
+}
+
+type ReposicaoIn struct {
+	LojaID        string `json:"loja_id,omitempty" jsonschema:"loja (padrão: a da chave)"`
+	FornecedorID  string `json:"fornecedor_id,omitempty" jsonschema:"só os produtos deste fornecedor"`
+	DiasMedia     int    `json:"dias_media,omitempty" minimum:"0" maximum:"365" jsonschema:"janela da média de saída em dias (padrão 30)"`
+	DiasSeguranca *int   `json:"dias_seguranca,omitempty" minimum:"0" maximum:"365" jsonschema:"folga de dias além do prazo de entrega (padrão 3)"`
+	PrazoPadrao   int    `json:"prazo_padrao,omitempty" minimum:"0" maximum:"365" jsonschema:"prazo de entrega quando o fornecedor não tem o seu (padrão 7)"`
+}
+
+type RecebimentoCompraIn struct {
+	CompraID string `json:"compra_id" jsonschema:"id (uuid) da compra de produtos"`
+	estoque.RecebimentoInput
+}
+
+type EstornoRecebimentoIn struct {
+	CompraID      string `json:"compra_id" jsonschema:"id (uuid) da compra"`
+	RecebimentoID string `json:"recebimento_id" jsonschema:"id (uuid) do recebimento (listar_recebimentos_compra)"`
+}
+
+type ComprasAtrasadasIn struct {
+	LojaID       string `json:"loja_id,omitempty" jsonschema:"id (uuid) da loja; vazio = as lojas a que a chave vale"`
+	FornecedorID string `json:"fornecedor_id,omitempty" jsonschema:"id (uuid) do fornecedor; só as compras dele"`
+	Pagina       int    `json:"pagina,omitempty" jsonschema:"página (1 = primeira)"`
+}
+
+type PrevisaoCompraIn struct {
+	CompraID   string `json:"compra_id" jsonschema:"id (uuid) da compra de produtos"`
+	PrevistaEm string `json:"prevista_em,omitempty" jsonschema:"data prevista de entrega (AAAA-MM-DD); vazio apaga a previsão"`
+	Confirmado bool   `json:"confirmado,omitempty" jsonschema:"o fornecedor confirmou a data (registrada com quem e quando)"`
+	Observacao string `json:"observacao,omitempty" jsonschema:"observação livre da previsão"`
+}
+
+type AChegarIn struct {
+	LojaID       string `json:"loja_id,omitempty" jsonschema:"Padrão: loja atual"`
+	FornecedorID string `json:"fornecedor_id,omitempty" jsonschema:"id (uuid) do fornecedor; só as compras deste fornecedor"`
+	ItemID       string `json:"item_id,omitempty" jsonschema:"Compras que têm este produto ou serviço"`
+	Pagina       int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+}
+
+type ListarCotacoesIn struct {
+	FornecedorID string `json:"fornecedor_id,omitempty" jsonschema:"id (uuid) do fornecedor; só as cotações deste fornecedor"`
+	Respondido   string `json:"respondido,omitempty" jsonschema:"sim ou nao"`
+	De           string `json:"de,omitempty" jsonschema:"AAAA-MM-DD, primeiro dia"`
+	Ate          string `json:"ate,omitempty" jsonschema:"AAAA-MM-DD, último dia"`
+	Pagina       int    `json:"pagina,omitempty" jsonschema:"página (começa em 1)"`
+}
+
+// EnviarPedidoCompraIn é a entrada da ferramenta enviar_pedido_compra (COM-01).
+type EnviarPedidoCompraIn struct {
+	CompraID     string   `json:"compra_id" jsonschema:"id (uuid) da compra (listar_compras)"`
+	Tipo         string   `json:"tipo,omitempty" jsonschema:"produto (padrão) ou servico"`
+	Canais       []string `json:"canais,omitempty" maxItems:"2" jsonschema:"email e/ou whatsapp (padrão: email)"`
+	Email        string   `json:"email,omitempty" jsonschema:"vazio = e-mail do cadastro do fornecedor"`
+	Celular      string   `json:"celular,omitempty" jsonschema:"só para whatsapp; vazio = celular do cadastro"`
+	ComLink      *bool    `json:"com_link,omitempty" jsonschema:"incluir o link de confirmação (padrão: sim)"`
+	PrazoEntrega string   `json:"prazo_entrega,omitempty" jsonschema:"AAAA-MM-DD"`
+	Mensagem     string   `json:"mensagem,omitempty" jsonschema:"recado ao fornecedor (até 1000 caracteres)"`
+	Reenviar     bool     `json:"reenviar,omitempty" jsonschema:"enviar de novo mesmo sem mudança (o link anterior deixa de valer)"`
+}
+
+// ListarEnviosPedidoCompraIn é a entrada da ferramenta listar_envios_pedido_compra (COM-01).
+type ListarEnviosPedidoCompraIn struct {
+	CompraID string `json:"compra_id" jsonschema:"id (uuid) da compra (listar_compras)"`
+	Tipo     string `json:"tipo,omitempty" jsonschema:"produto (padrão) ou servico"`
+}
+
+type OpcoesEstoqueOut struct {
+	Situacoes    []estoque.SituacaoCompra `json:"situacoes"`
+	CentrosCusto []estoque.CentroCusto    `json:"centros_custo"`
+}
+
+func tipoCompra(t string) string {
+	if t == "servico" {
+		return t
+	}
+	return "produto"
+}
+
+func addEstoque(b *builder, d Deps) {
+	b.em(acesso.IAEstoque)
+	ro := &mcp.ToolAnnotations{ReadOnlyHint: true}
+	addContagens(b, d)       // LX-08
+	addEspera(b, d)          // EST-08
+	addEstoqueParidade(b, d) // MCP-53
+	def(b, &mcp.Tool{Name: "ler_xml_compra", Description: "Lê o XML de NF-e do fornecedor, verifica a assinatura e devolve a prévia da compra sem gravar. Limite: 3 MiB. Requer escopo mcp:write (permissão de importar compras).", Annotations: ro},
+		func(ctx context.Context, in struct {
+			XML string `json:"xml" jsonschema:"XML da NF-e do fornecedor, texto completo"`
+		}) (estoque.CompraXML, error) {
+			if len(in.XML) > maxXMLMCP {
+				return estoque.CompraXML{}, apperr.InvalidMsg("O XML passa de 3 MiB no MCP.")
+			}
+			return d.Estoque.LerXML(ctx, []byte(in.XML))
+		})
+
+	escrita := &mcp.ToolAnnotations{DestructiveHint: num.Ptr(false)}
+	def(b, &mcp.Tool{Name: "cadastrar_produto_da_nfe", Description: "YT-01: cria um produto novo a partir de um item da NF-e do fornecedor que não tem cadastro (nome, NCM, CEST, unidade, EAN, custo) e vincula o código do fornecedor. Depois, use o id devolvido como item_id da linha na criação da compra. Requer escopo mcp:write (permissão de criar produto).", Annotations: escrita},
+		func(ctx context.Context, in itens.ItemNFeInput) (itens.Item, error) {
+			return d.Itens.CadastrarDaNFe(ctx, in)
+		})
+	def(b, &mcp.Tool{Name: "servico_uso_consumo", Description: "YT-01: devolve o serviço genérico «Uso e consumo» (cria na primeira vez). Use o id como item_id de uma linha da compra com uso_consumo=true e o nome original em detalhes para ignorar um item da NF-e: ele entra só no financeiro, sem estoque e sem produto novo. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in struct{}) (itens.Item, error) {
+			return d.Itens.ServicoUsoConsumo(ctx)
+		})
+	def(b, &mcp.Tool{Name: "servico_ativo_imobilizado", Description: "CT-10: devolve o serviço genérico «Ativo imobilizado» (cria na primeira vez). Use o id como item_id de uma linha da compra com ativo_imobilizado=true e o nome do bem em detalhes: ele entra só no financeiro, sem estoque, e a EFD não toma crédito direto de ICMS nem de PIS/Cofins. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in struct{}) (itens.Item, error) {
+			return d.Itens.ServicoAtivoImobilizado(ctx)
+		})
+	def(b, &mcp.Tool{Name: "ver_movimentacoes_produto", Description: "Entradas e saídas de estoque de um produto no período, por loja, com saldo após cada movimento e o resumo de entradas e saídas.", Annotations: ro},
+		func(ctx context.Context, in MovimentacoesIn) (estoque.Movimentacoes, error) {
+			id, err := uid(in.ProdutoID, "produto_id")
+			if err != nil {
+				return estoque.Movimentacoes{}, err
+			}
+			return d.Estoque.MovimentacoesItem(ctx, id, in.LojaID, estoque.Periodo{De: in.De, Ate: in.Ate})
+		})
+	def(b, &mcp.Tool{Name: "consultar_desempenho_fornecedor", Description: "FOR-02: ficha de desempenho do fornecedor nos últimos 6 ou 12 meses: prazo prometido × recebido, entrega completa e divergências da conferência cega, variação do custo (só com relatorios.custos.ver), devoluções e a nota de 0 a 10 (prazo 40%, entrega 30%, preço 20%, devolução 10%). Fornecedor sem compra avaliável vem «sem_dados», sem nota.", Annotations: ro},
+		func(ctx context.Context, in DesempenhoFornecedorIn) (estoque.DesempenhoFornecedor, error) {
+			id, err := uid(in.FornecedorID, "fornecedor_id")
+			if err != nil {
+				return estoque.DesempenhoFornecedor{}, err
+			}
+			return d.Estoque.DesempenhoFornecedor(ctx, id, estoque.FiltroDesempenho{Meses: in.Meses})
+		})
+	def(b, &mcp.Tool{Name: "listar_custos_por_loja", Description: "Custo médio de cada produto em cada loja que a chave vê (custo, saldo e valor por loja, diferença entre lojas e o valor do estoque de cada loja). Só com a permissão de custos (relatorios.custos.ver). 25 por página.", Annotations: ro},
+		func(ctx context.Context, in ListarCustosIn) (estoque.CustosLista, error) {
+			return d.Estoque.ListarCustos(ctx, estoque.FiltroCustos{Q: in.Busca, GrupoID: in.GrupoID, SoDiferenca: in.SoDiferenca, Page: in.Pagina, PerPage: 25})
+		})
+	def(b, &mcp.Tool{Name: "ver_custo_produto", Description: "Custo de um produto em cada loja, a curva dos últimos 90 dias e o histórico de mudanças de custo (compra, transferência, devolução, reavaliação) da loja escolhida. Só com relatorios.custos.ver.", Annotations: ro},
+		func(ctx context.Context, in VerCustoIn) (estoque.CustoFicha, error) {
+			id, err := uid(in.ProdutoID, "produto_id")
+			if err != nil {
+				return estoque.CustoFicha{}, err
+			}
+			return d.Estoque.ObterCustoProduto(ctx, id, estoque.FiltroCustoFicha{LojaID: in.LojaID, Page: in.Pagina})
+		})
+	def(b, &mcp.Tool{Name: "reavaliar_custo_produto", Description: "Reavalia à mão o custo médio de um produto numa loja: informe produto_id, loja_id, custo (zero ou mais) e motivo (obrigatório; fica no histórico). Vale daqui para frente; as vendas já feitas mantêm o custo. Requer escopo mcp:write e a permissão estoque.custo.reavaliar; o custo de antes só volta para quem tem relatorios.custos.ver (chaves de API não têm).", Annotations: escrita},
+		func(ctx context.Context, in estoque.ReavaliarCustoInput) (estoque.CustoReavaliado, error) {
+			return d.Estoque.ReavaliarCusto(ctx, in)
+		})
+	def(b, &mcp.Tool{Name: "reavaliar_custos_lote", Description: "Reavalia o custo médio de vários produtos de uma vez (até 200), cada um pelo mesmo caminho de reavaliar_custo_produto: itens com item_id, loja_id e custo, e um motivo só (obrigatório). Tudo ou nada. Use depois de gerar_relatorio id=custo-que-subiu ou custo-defasado. Requer escopo mcp:write e a permissão estoque.custo.reavaliar.", Annotations: escrita},
+		func(ctx context.Context, in estoque.ReavaliarCustosLoteInput) (estoque.CustosReavaliadosLote, error) {
+			return d.Estoque.ReavaliarCustosLote(ctx, in)
+		})
+	def(b, &mcp.Tool{Name: "fazer_ajuste_estoque", Description: "Faz um ajuste de estoque na loja da chave: tipo entrada (soma) ou saida (retira), com os produtos e quantidades. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in AjusteIn) (estoque.Ajuste, error) {
+			ctx, err := idempotencia.ComChave(ctx, "mcp:fazer-ajuste-estoque", in.IdempotencyKey, in.AjusteInput)
+			if err != nil {
+				return estoque.Ajuste{}, err
+			}
+			return d.Estoque.CriarAjuste(ctx, in.AjusteInput)
+		})
+	// custo-escrita-59: o custo que o agente não vê é recusado antes de virar pedido.
+	conferirAntesDoPedido(b, "fazer_ajuste_estoque", func(ctx context.Context, in AjusteIn) error {
+		return estoque.RecusarCustoAjuste(acesso.MoldarParaIA(ctx), in.Itens)
+	})
+	conferirAntesDoPedido(b, "reavaliar_custo_produto", func(ctx context.Context, _ estoque.ReavaliarCustoInput) error {
+		return estoque.RecusarReavaliacao(acesso.MoldarParaIA(ctx))
+	})
+	conferirAntesDoPedido(b, "reavaliar_custos_lote", func(ctx context.Context, _ estoque.ReavaliarCustosLoteInput) error {
+		return estoque.RecusarReavaliacao(acesso.MoldarParaIA(ctx))
+	})
+	def(b, &mcp.Tool{Name: "transferir_estoque", Description: "Transfere produtos de uma loja para outra (saída na origem e entrada no destino). Pegue os ids das lojas em opcoes_de_itens. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in TransferenciaEstoqueIn) (estoque.Transferencia, error) {
+			ctx, err := idempotencia.ComChave(ctx, "mcp:transferir-estoque", in.IdempotencyKey, in.TransferenciaInput)
+			if err != nil {
+				return estoque.Transferencia{}, err
+			}
+			return d.Estoque.CriarTransferencia(ctx, in.TransferenciaInput)
+		})
+	def(b, &mcp.Tool{Name: "receber_transferencia", Description: "Recebe na loja de destino uma transferência «em trânsito» (empresa com transferência em dois passos): informe o id e, só para as linhas que chegaram diferentes, ordem, qtd_recebida e motivo; o resto chegou como enviado. resolucao_falta: perda (padrão) ou devolver_origem. Requer escopo mcp:write e aprovação humana.", Annotations: escrita},
+		func(ctx context.Context, in ReceberTransferenciaIn) (estoque.Transferencia, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return estoque.Transferencia{}, err
+			}
+			return d.Estoque.ReceberTransferencia(ctx, id, estoque.ReceberTransferenciaInput{Itens: in.Itens, ResolucaoFalta: in.ResolucaoFalta})
+		})
+	def(b, &mcp.Tool{Name: "listar_transferencias_a_caminho", Description: "EST-09: mercadoria a caminho (transferências em trânsito, empresa com transferência em dois passos), somada por produto e loja de origem, com os números das transferências. É o campo «a caminho» da grade de saldo do produto: soma ao saldo da origem, nunca ao do destino. Sem item_id traz todos os produtos.", Annotations: ro},
+		func(ctx context.Context, in ACaminhoIn) ([]estoque.ACaminho, error) {
+			return d.Estoque.ListarACaminho(ctx, estoque.FiltroACaminho{ItemID: in.ItemID})
+		})
+	def(b, &mcp.Tool{Name: "listar_compras", Description: "Lista compras da loja (produtos ou serviços) com fornecedor, situação, valor e NF-e. Padrão: todo o período, 25 por página.", Annotations: ro},
+		func(ctx context.Context, in ListarComprasIn) (estoque.Pagina[estoque.CompraResumo], error) {
+			return d.Estoque.ListarCompras(ctx, tipoCompra(in.Tipo), estoque.FiltroCompras{Q: in.Busca, FornecedorID: in.FornecedorID, TransportadoraID: in.TransportadoraID, SituacaoID: in.SituacaoID,
+				Periodo: estoque.Periodo{De: in.De, Ate: in.Ate}, Page: in.Pagina, PerPage: 0})
+		})
+	def(b, &mcp.Tool{Name: "conferir_xml_com_pedido", Description: "Confere o XML de uma NF-e de entrada com o pedido de compra aberto do fornecedor (e com o que já foi recebido): devolve, linha a linha, quantidade, preço, item faltando ou a mais e o total. A divergência só informa, nunca bloqueia a importação, e a quantidade dentro da tolerância de recebimento não conta. Não grava nada.", Annotations: ro},
+		func(ctx context.Context, in ConferirXMLIn) (estoque.ConferenciaNota, error) {
+			if len(in.XML) > maxXMLMCP {
+				return estoque.ConferenciaNota{}, apperr.InvalidMsg("O XML passa de 3 MiB no MCP.")
+			}
+			pedido, err := estoque.PedidoIDOpcional(in.PedidoID)
+			if err != nil {
+				return estoque.ConferenciaNota{}, err
+			}
+			c, err := d.Estoque.ConferirXML(ctx, []byte(in.XML), pedido)
+			if err != nil {
+				return estoque.ConferenciaNota{}, err
+			}
+			return *c, nil
+		})
+	def(b, &mcp.Tool{Name: "ver_compra", Description: "Mostra uma compra completa (de produtos ou de serviços): itens, totais, parcelas e situação. Sem tipo mostra a compra de qualquer tipo; com tipo=produto ou tipo=servico só a deste tipo, como as rotas /compras-produtos/{id} e /compras-servicos/{id}. Em loja com conferência cega (YT-10), compra ainda esperando mercadoria vem sem as quantidades das linhas (quantidades_ocultas=true), a não ser para quem tem estoque.auxiliares.editar.", Annotations: ro},
+		func(ctx context.Context, in VerCompraIn) (estoque.Compra, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return estoque.Compra{}, err
+			}
+			tipo, err := tipoCompraFiltro(in.Tipo)
+			if err != nil {
+				return estoque.Compra{}, err
+			}
+			return d.Estoque.ObterCompra(ctx, tipo, id)
+		})
+	def(b, &mcp.Tool{Name: "lancar_compra", Description: "Lança uma compra de fornecedor. Sem situacao_id usa a situação padrão (que pode dar entrada no estoque). Veja as situações em opcoes_de_estoque. Com idempotency_key, repetir a chamada devolve a mesma compra. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in CompraIn) (estoque.Compra, error) {
+			ctx, err := idempotencia.ComChave(ctx, "mcp:lancar-compra-"+tipoCompra(in.Tipo), in.IdempotencyKey, in.Compra)
+			if err != nil {
+				return estoque.Compra{}, err
+			}
+			return d.Estoque.CriarCompra(ctx, tipoCompra(in.Tipo), in.Compra)
+		})
+	def(b, &mcp.Tool{Name: "consultar_devolucao_compra", Description: "Mostra o que ainda dá para devolver ao fornecedor de uma compra de produtos (comprado, já devolvido e disponível por linha) e se ela pode ser devolvida. O id é o da compra (ver_compra).", Annotations: ro},
+		func(ctx context.Context, in IDIn) (estoque.CompraParaDevolucao, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return estoque.CompraParaDevolucao{}, err
+			}
+			return d.Estoque.DevolucaoDaCompra(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "registrar_devolucao_compra", Description: "Devolve ao fornecedor itens de uma compra de produtos já lançada ou com recebimento parcial (só o que já chegou): dá saída no estoque pelo custo da compra e abate as contas a pagar em aberto; o que já foi pago vira uma conta a receber do fornecedor. Informe compra_id, itens (ordem = nº da linha da compra, quantidade na unidade da compra) e observacao. A quantidade vai até o comprado menos o já devolvido. A nota de devolução ainda não é emitida. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in DevolucaoCompraIn) (estoque.DevolucaoCompra, error) {
+			id, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return estoque.DevolucaoCompra{}, err
+			}
+			ctx, err = idempotencia.ComChave(ctx, "mcp:registrar-devolucao-compra-"+in.CompraID, in.IdempotencyKey, in.DevolucaoCompraInput)
+			if err != nil {
+				return estoque.DevolucaoCompra{}, err
+			}
+			return d.Estoque.RegistrarDevolucaoCompra(ctx, id, in.DevolucaoCompraInput)
+		})
+	def(b, &mcp.Tool{Name: "listar_lotes", Description: "Estoque por lote e validade (OE-26): lote, produto, validade, dias para vencer, situação (vencido, vence_logo, ok, sem_validade), saldo na loja e, com permissão de custos, o valor em estoque. Mais o resumo (vencidos, vencem em 30 e 60 dias, valor em risco). Use prazo_dias=60 para a lista «a vencer». Só aparecem produtos que controlam lote.", Annotations: ro},
+		func(ctx context.Context, in LotesIn) (estoque.ListaLotes, error) {
+			prazo := -1
+			if in.PrazoDias != nil {
+				prazo = *in.PrazoDias
+			}
+			return d.Estoque.ListarLotes(ctx, estoque.FiltroLotes{LojaID: in.LojaID, ItemID: in.ItemID, Q: in.Busca, Situacao: in.Situacao, PrazoDias: prazo, Page: in.Pagina})
+		})
+	def(b, &mcp.Tool{Name: "sugerir_lotes", Description: "De que lotes uma saída de um produto sai (OE-26): lista os lotes com saldo na loja, na ordem do produto (FEFO: vence primeiro; ou FIFO), e para a quantidade pedida mostra quanto sai de cada um. Lote vencido não entra em venda quando o produto bloqueia. Passe os lotes escolhidos em lotes (lote_id, quantidade) ao lançar a venda.", Annotations: ro},
+		func(ctx context.Context, in SugestaoLotesIn) (estoque.SugestaoLotes, error) {
+			return d.Estoque.SugerirLotes(ctx, estoque.FiltroSugestaoLotes{ItemID: in.ItemID, LojaID: in.LojaID, Quantidade: in.Quantidade, Uso: in.Uso})
+		})
+	def(b, &mcp.Tool{Name: "sugestao_reposicao", Description: "Sugestão de compra (reposição) da loja: produtos abaixo do mínimo ou que, pela média de saída (vendas dos últimos dias) × prazo do fornecedor + folga, não duram até a próxima entrega. Já desconta o que está a chegar de compras abertas. Agrupa por fornecedor (o da última compra) com quantidade sugerida (múltipla da embalagem), custo estimado e total. Para gerar as compras em rascunho use gerar_compras_reposicao.", Annotations: ro},
+		func(ctx context.Context, in ReposicaoIn) (estoque.Reposicao, error) {
+			seg := estoque.ReposDiasSegurancaPadrao
+			if in.DiasSeguranca != nil {
+				seg = *in.DiasSeguranca
+			}
+			return d.Estoque.SugestaoReposicao(ctx, estoque.FiltroReposicao{LojaID: in.LojaID, FornecedorID: in.FornecedorID, DiasMedia: in.DiasMedia, DiasSeguranca: seg, PrazoPadrao: in.PrazoPadrao})
+		})
+	def(b, &mcp.Tool{Name: "gerar_compras_reposicao", Description: "Gera compras em rascunho (situação que não lança estoque nem financeiro), uma por fornecedor, com o que sugestao_reposicao pede. Sem itens, gera para todos os produtos sugeridos que têm fornecedor; com itens (item_id, fornecedor_id e quantidade opcionais) gera só esses. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in estoque.GerarComprasReposicaoInput) (estoque.ComprasDaReposicao, error) {
+			return d.Estoque.GerarComprasReposicao(ctx, in)
+		})
+	def(b, &mcp.Tool{Name: "listar_a_chegar", Description: "O que ainda falta chegar das compras abertas da loja, por linha: pedido, recebido e falta (na unidade da compra e em unidades de estoque). Em loja com conferência cega (YT-10) essas quantidades vêm vazias.", Annotations: ro},
+		func(ctx context.Context, in AChegarIn) (estoque.Pagina[estoque.LinhaAChegar], error) {
+			return d.Estoque.AChegar(ctx, estoque.FiltroAChegar{LojaID: in.LojaID, FornecedorID: in.FornecedorID, ItemID: in.ItemID, Page: in.Pagina})
+		})
+	def(b, &mcp.Tool{Name: "listar_compras_atrasadas", Description: "Compras de produtos com a previsão de entrega vencida e mercadoria ainda por chegar (COM-04), com os dias de atraso e se o fornecedor confirmou a data. Só as lojas a que o acesso vale.", Annotations: ro},
+		func(ctx context.Context, in ComprasAtrasadasIn) (estoque.Pagina[estoque.CompraResumo], error) {
+			return d.Estoque.ListarCompras(ctx, "produto", estoque.FiltroCompras{LojaID: in.LojaID, FornecedorID: in.FornecedorID, Atrasadas: true, Page: in.Pagina})
+		})
+	def(b, &mcp.Tool{Name: "registrar_previsao_compra", Description: "Registra a previsão de entrega de uma compra de produtos e, se pedido, que o fornecedor confirmou a data (grava quem e quando; nada é enviado ao fornecedor). prevista_em vazio apaga a previsão. Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in PrevisaoCompraIn) (estoque.PrevisaoCompra, error) {
+			id, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return estoque.PrevisaoCompra{}, err
+			}
+			return d.Estoque.RegistrarPrevisaoCompra(ctx, id, estoque.PrevisaoCompraInput{PrevistaEm: in.PrevistaEm, Confirmado: in.Confirmado, Observacao: in.Observacao})
+		})
+	def(b, &mcp.Tool{Name: "consultar_recebimento_compra", Description: "Mostra, por linha de uma compra de produtos, o que foi pedido, o que já chegou e o que falta, e se a compra pode receber mercadoria em partes. O id é o da compra (ver_compra).", Annotations: ro},
+		func(ctx context.Context, in IDIn) (estoque.CompraParaRecebimento, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return estoque.CompraParaRecebimento{}, err
+			}
+			return d.Estoque.RecebimentoDaCompra(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "listar_recebimentos_compra", Description: "Histórico de recebimentos de mercadoria de uma compra (do mais novo ao mais antigo, com os estornados).", Annotations: ro},
+		func(ctx context.Context, in IDIn) ([]estoque.Recebimento, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return nil, err
+			}
+			return d.Estoque.RecebimentosDaCompra(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "registrar_recebimento_compra", Description: "Registra a chegada de parte (ou do restante) de uma compra de produtos em situação que não lança estoque: dá entrada no estoque só do que chegou, ao custo da compra, e deixa o saldo pendente. Informe compra_id e itens (ordem = nº da linha, quantidade na unidade da compra), ou restante=true para receber tudo o que falta. Não passa do pedido, salvo a tolerância de recebimento da empresa (consultar_recebimento_compra mostra o máximo de cada linha). O financeiro não muda. Em loja com conferência cega (YT-10), restante não vale: informe a contagem de cada linha (zero se não chegou; avaria opcional por linha). Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in RecebimentoCompraIn) (estoque.Recebimento, error) {
+			id, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return estoque.Recebimento{}, err
+			}
+			return d.Estoque.RegistrarRecebimento(ctx, id, in.RecebimentoInput)
+		})
+	def(b, &mcp.Tool{Name: "conferir_recebimento_compra", Description: "Conferência cega (YT-10): compara a contagem informada com o que a compra esperava, sem gravar nada. Informe compra_id e itens (ordem, quantidade contada, avaria opcional). Devolve falta, sobra e avaria por linha e se dá para lançar. Nas lojas com conferência cega, consultar_recebimento_compra não traz as quantidades do pedido e toda linha que ainda espera mercadoria precisa ser contada (zero vale).", Annotations: ro},
+		func(ctx context.Context, in RecebimentoCompraIn) (estoque.ConferenciaRecebimento, error) {
+			id, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return estoque.ConferenciaRecebimento{}, err
+			}
+			return d.Estoque.ConferirRecebimento(ctx, id, in.RecebimentoInput)
+		})
+	def(b, &mcp.Tool{Name: "estornar_recebimento_compra", Description: "Estorna um recebimento de compra: o estoque sai pelo mesmo custo e as linhas voltam a ficar pendentes. Não vale se o que chegou já foi devolvido ao fornecedor. Requer escopo mcp:write.", Annotations: destrutiva},
+		func(ctx context.Context, in EstornoRecebimentoIn) (estoque.Recebimento, error) {
+			cid, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return estoque.Recebimento{}, err
+			}
+			rid, err := uid(in.RecebimentoID, "recebimento_id")
+			if err != nil {
+				return estoque.Recebimento{}, err
+			}
+			return d.Estoque.EstornarRecebimento(ctx, cid, rid)
+		})
+	def(b, &mcp.Tool{Name: "enviar_pedido_compra", Description: "COM-01: envia o pedido de compra ao fornecedor (PDF por e-mail, link público de confirmação opcional; WhatsApp só com a chave geral ligada e contato com consentimento). O mesmo pedido para o mesmo destino não sai duas vezes (use reenviar para forçar). Compra acima da alçada só sai aprovada. Devolve os envios e os avisos (fornecedor sem e-mail, canal desligado). Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in EnviarPedidoCompraIn) (estoque.ResultadoEnvioPedido, error) {
+			id, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return estoque.ResultadoEnvioPedido{}, err
+			}
+			return d.Estoque.EnviarPedidoCompra(ctx, tipoCompra(in.Tipo), id, estoque.EnviarPedidoInput{Canais: in.Canais, Email: in.Email, Celular: in.Celular,
+				ComLink: in.ComLink, PrazoEntrega: in.PrazoEntrega, Mensagem: in.Mensagem, Reenviar: in.Reenviar})
+		})
+	def(b, &mcp.Tool{Name: "listar_envios_pedido_compra", Description: "COM-01: histórico dos envios do pedido de compra ao fornecedor (canal, destino, estado, quando o fornecedor abriu o link e a confirmação com a previsão de entrega). Para enviar use enviar_pedido_compra.", Annotations: ro},
+		func(ctx context.Context, in ListarEnviosPedidoCompraIn) ([]estoque.CompraEnvio, error) {
+			id, err := uid(in.CompraID, "compra_id")
+			if err != nil {
+				return nil, err
+			}
+			return d.Estoque.EnviosDoPedido(ctx, tipoCompra(in.Tipo), id)
+		})
+	def(b, &mcp.Tool{Name: "listar_cotacoes", Description: "Lista cotações de compra com fornecedores, respostas recebidas e situação.", Annotations: ro},
+		func(ctx context.Context, in ListarCotacoesIn) (estoque.Pagina[estoque.CotacaoResumo], error) {
+			return d.Estoque.ListarCotacoes(ctx, estoque.FiltroCotacoes{FornecedorID: in.FornecedorID, Respondido: in.Respondido, Periodo: estoque.Periodo{De: in.De, Ate: in.Ate}, Page: in.Pagina, PerPage: 0})
+		})
+	def(b, &mcp.Tool{Name: "ver_cotacao", Description: "Mostra a cotação com o comparativo: preço de cada fornecedor por item, frete, total e o melhor preço de cada item.", Annotations: ro},
+		func(ctx context.Context, in IDIn) (estoque.Cotacao, error) {
+			id, err := uid(in.ID, "id")
+			if err != nil {
+				return estoque.Cotacao{}, err
+			}
+			return d.Estoque.ObterCotacao(ctx, id)
+		})
+	def(b, &mcp.Tool{Name: "criar_cotacao", Description: "Cria uma cotação (rascunho) com fornecedores e itens. Não manda nada ao fornecedor: o envio do link por e-mail é enviar_cotacao (espera aprovação de uma pessoa). Requer escopo mcp:write.", Annotations: escrita},
+		func(ctx context.Context, in estoque.CotacaoInput) (estoque.Cotacao, error) {
+			return d.Estoque.SalvarCotacao(ctx, uuid.Nil, in)
+		})
+	def(b, &mcp.Tool{Name: "opcoes_de_estoque", Description: "Lista as situações de compra (e o que cada uma lança) e os centros de custo.", Annotations: ro},
+		func(ctx context.Context, _ struct{}) (OpcoesEstoqueOut, error) {
+			var out OpcoesEstoqueOut
+			var err error
+			if out.Situacoes, err = d.Estoque.ListarSituacoes(ctx); err != nil {
+				return out, err
+			}
+			out.CentrosCusto, err = d.Estoque.ListarCentrosCusto(ctx)
+			return out, err
+		})
+}
+
+// ACaminhoIn é a entrada de listar_transferencias_a_caminho (EST-09).
+type ACaminhoIn struct {
+	ItemID string `json:"item_id,omitempty" jsonschema:"id (uuid) de um produto; vazio traz todos"`
+}
+
+// ReceberTransferenciaIn é a entrada de receber_transferencia (EST-02).
+type ReceberTransferenciaIn struct {
+	ID             string                     `json:"id" jsonschema:"id (uuid) da transferência em trânsito"`
+	Itens          []estoque.ReceberItemInput `json:"itens,omitempty" maxItems:"1000" jsonschema:"só as linhas que chegaram diferentes: ordem, qtd_recebida e motivo"`
+	ResolucaoFalta string                     `json:"resolucao_falta,omitempty" jsonschema:"perda (padrão) ou devolver_origem"`
+}
