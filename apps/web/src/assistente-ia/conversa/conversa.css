@@ -1,0 +1,137 @@
+/* CO-01: Conversa que opera o ERP (design/conversa-opera-preview.html). Tudo sob .assist / .assist-cheia; só transform/opacity animam. */
+.assist-cheia { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; flex-direction: column; min-height: 0; animation: cv-entra 220ms var(--ease) both; }
+.assist-cheia > .assist { flex: 1; min-height: 0; }
+@keyframes cv-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.assist .cv-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; flex: 1; }
+.assist.cheia .cv-col { width: 100%; max-width: 760px; margin-inline: auto; background: var(--surface); }
+.assist.duas { flex-direction: row; justify-content: center; gap: 0; }
+.assist.duas .cv-col { max-width: 720px; border-inline: 1px solid var(--border); }
+.assist .cv-lado { width: 360px; flex: none; overflow: auto; padding: 14px; background: var(--bg); border-left: 1px solid var(--border); }
+.assist .cv-slot-ligar:empty { display: none; }
+
+/* selo «sem IA» e linhas de chave/valor */
+.assist .semia { display: inline-flex; align-items: center; height: 18px; margin-left: 8px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 600; background: var(--success-bg); color: var(--success); vertical-align: middle; }
+.assist .m.eu .ic { margin-right: 6px; color: var(--text-3); }
+.assist .cv-kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; padding: 4px 0; }
+.assist .cv-kv span { color: var(--text-3); }
+.assist .cv-kv.dev b { color: var(--danger); }
+:is(.assist, .cv-rascunho) .fine { font-size: 12px; color: var(--text-3); }
+
+/* cartões */
+.assist .cv-c { border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); padding: 12px 14px; display: grid; gap: 8px; animation: assist-entra 220ms var(--ease) both; }
+.assist .cv-c.sucesso, .assist .cv-c.confirmacao, .assist .cv-c.escolha { border-color: var(--border); }
+.assist .cv-c h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em; }
+.assist .cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.assist .cv-prod { display: grid; gap: 4px; align-content: start; padding: 8px; border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px; min-width: 0; }
+.assist .cv-prod b { font-weight: 600; overflow-wrap: anywhere; }
+.assist .cv-prod .pr { font-weight: 600; }
+:is(.assist, .cv-rascunho) .cv-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+html[data-ui="tablet"] :is(.assist, .cv-rascunho) .cv-acts .btn, html[data-ui="celular"] :is(.assist, .cv-rascunho) .cv-acts .btn { min-height: 44px; }
+.assist .cv-esc .cv-chips, .assist .cv-hab .cv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+:is(.assist, .cv-rascunho) .cv-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); font-size: 13px; color: var(--text); text-align: left; }
+:is(.assist, .cv-rascunho) .cv-chip:hover:not(:disabled) { background: var(--hover); }
+:is(.assist, .cv-rascunho) .cv-chip:disabled { opacity: .55; cursor: not-allowed; }
+:is(.assist, .cv-rascunho) .cv-chip i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-text); font-size: 11.5px; font-weight: 600; flex: none; }
+:is(.assist, .cv-rascunho) .cv-chip small { color: var(--text-3); font-size: 11.5px; }
+html[data-ui="tablet"] :is(.assist, .cv-rascunho) .cv-chip, html[data-ui="celular"] :is(.assist, .cv-rascunho) .cv-chip { min-height: 44px; }
+:is(.assist, .cv-rascunho) .cv-lin { display: grid; gap: 2px; }
+:is(.assist, .cv-rascunho) .cv-l { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; }
+:is(.assist, .cv-rascunho) .cv-l:first-child { border-top: 0; }
+:is(.assist, .cv-rascunho) .cv-l .n { display: grid; min-width: 0; }
+:is(.assist, .cv-rascunho) .cv-l .n b { font-weight: 600; overflow-wrap: anywhere; }
+:is(.assist, .cv-rascunho) .cv-l .n small { color: var(--text-3); font-size: 11.5px; }
+:is(.assist, .cv-rascunho) .cv-l .step { display: inline-flex; align-items: center; gap: 2px; }
+:is(.assist, .cv-rascunho) .cv-l .step .num { min-width: 28px; text-align: center; font-weight: 600; }
+:is(.assist, .cv-rascunho) .cv-l .sub { min-width: 72px; text-align: right; }
+:is(.assist, .cv-rascunho) .cv-l .icon-btn { width: 32px; height: 32px; }
+html[data-ui="tablet"] :is(.assist, .cv-rascunho) .cv-l .icon-btn, html[data-ui="celular"] :is(.assist, .cv-rascunho) .cv-l .icon-btn { width: 44px; height: 44px; }
+.assist .cv-tot { display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border-strong); font-size: 14px; }
+.assist .cv-cod { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.assist .cv-cod input { flex: 1; min-width: 140px; min-height: 36px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font-size: 16px; color: var(--text); }
+@media (pointer: fine) { .assist .cv-cod input { font-size: 13px; } }
+.assist .cv-ok { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.assist .cv-ok .chk { width: 26px; height: 26px; border-radius: 50%; background: var(--success-bg); color: var(--success); display: grid; place-items: center; flex: none; }
+.assist .cv-ok div { display: grid; flex: 1; min-width: 0; }
+.assist .cv-ok small { color: var(--text-3); }
+
+/* CO-02: cartão de proposta dos outros módulos */
+.assist .cv-acao { display: grid; gap: 8px; }
+.assist .cv-ah { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.assist .cv-ah small { color: var(--text-3); font-size: 11.5px; }
+.assist .cv-dl { display: grid; }
+.assist .cv-dl .cv-kv { border-top: 1px solid var(--border); }
+.assist .cv-dl .cv-kv:first-child { border-top: 0; }
+.assist .cv-dl .cv-kv b { text-align: right; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.assist .cv-dl .cv-kv span { flex: none; }
+.assist .cv-acao .perm { font-size: 12.5px; }
+.assist .cv-ok .btn { flex: none; }
+
+/* pedido vivo */
+.assist .cv-vivo { display: grid; gap: 8px; }
+.assist .cv-vh { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.assist .cv-vh b { flex: 1; }
+.assist .cv-bar { border-top: 1px solid var(--border); background: var(--bg); padding: 6px 14px; max-height: 45%; overflow: auto; }
+.assist .cv-barra { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; background: none; font: inherit; font-weight: 600; font-size: 13px; color: var(--text); text-align: left; }
+.assist .cv-barra .num { margin-left: auto; font-weight: 500; color: var(--text-2); }
+
+/* voz */
+.assist .cv-tr { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-2); background: var(--surface-2); }
+.assist .cv-tr i { color: var(--text); font-style: normal; }
+.assist .cv-mic { position: relative; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform var(--instant, 90ms) var(--ease); }
+.assist .cv-mic:active { transform: scale(.94); }
+.assist .cv-mic:disabled { background: var(--surface-2); color: var(--text-3); cursor: not-allowed; transform: none; }
+.assist .cv-mic.grava::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: cv-anel 1.3s var(--ease) infinite; pointer-events: none; }
+@keyframes cv-anel { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5); opacity: 0; } }
+/* CRM-G07: «Ler pedido» (rascunho lido de foto, PDF, planilha ou áudio) e o botão de anexar do compositor */
+:is(.assist, .cv-rascunho) .cv-ler { display: grid; gap: 8px; }
+:is(.assist, .cv-rascunho) .cv-ler-l { grid-template-columns: auto minmax(0, 1fr) auto; }
+:is(.assist, .cv-rascunho) .cv-ler-l.sem_produto .n b { color: var(--text-2); }
+:is(.assist, .cv-rascunho) .cv-ler-sel { display: grid; place-items: center; width: 32px; height: 32px; }
+:is(.assist, .cv-rascunho) .cv-ler-sel input { width: 18px; height: 18px; accent-color: var(--accent); }
+html[data-ui="tablet"] :is(.assist, .cv-rascunho) .cv-ler-sel, html[data-ui="celular"] :is(.assist, .cv-rascunho) .cv-ler-sel { width: 44px; height: 44px; }
+:is(.assist, .cv-rascunho) .cv-ler-av { color: var(--warning); }
+:is(.assist, .cv-rascunho) .cv-ler-ops { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+:is(.assist, .cv-rascunho) .cv-chip.on { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-text); }
+.assist .cv-anexo { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-2); display: grid; place-items: center; flex: none; }
+.assist .cv-anexo:hover:not(:disabled) { background: var(--hover); }
+.assist .cv-anexo:disabled { color: var(--text-3); cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) { .assist-cheia, .assist .cv-c { animation: none; } .assist .cv-mic.grava::after { animation: none; opacity: .5; } }
+
+
+/* CO-05: botão «Ligar» do cabeçalho do painel (design/modo-ligacao-preview.html, .callbtn) */
+.assist .cv-ligar { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent-bg); color: var(--accent-text); font-weight: 600; font-size: 13px; flex: none; touch-action: manipulation; transition: transform 160ms var(--ease); }
+.assist .cv-ligar:hover { background: var(--selected); }
+.assist .cv-ligar:active { transform: scale(.96); }
+html[data-ui="tablet"] .assist .cv-ligar, html[data-ui="celular"] .assist .cv-ligar { min-height: 44px; }
+.assist .cv-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.assist .cv-topo .ctx { min-width: 0; flex: 0 1 auto; }
+
+/* IA-V2-05: status da ferramenta e botão «Parar» da resposta em tempo real (sem animação; alvo de toque de 44 px) */
+.cv-status { color: var(--text-3); font-size: 13px; margin: 0; }
+.m.ia .btn.sm[data-testid="ia-parar"] { min-height: 44px; min-width: 44px; margin-top: 6px; }
+
+/* IA-V2-08: joinha por resposta (alvos de 44 px; motivo do polegar para baixo na linha de baixo no celular) */
+.cv-joinha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; }
+.cv-joinha-bt { display: inline-flex; gap: 2px; }
+.cv-joinha .icon-btn { min-width: 44px; min-height: 44px; }
+.cv-joinha-motivo { display: flex; gap: 6px; flex: 1 1 220px; align-items: center; }
+.cv-joinha-motivo input { flex: 1; min-width: 0; font-size: 16px; }
+.cv-joinha-ok, .cv-joinha-erro { font-size: 13px; color: var(--text-3); }
+.cv-joinha-erro { color: var(--danger, #b3261e); }
+
+/* IA-V2-06: chips das fontes da resposta (44 px de alto, quebram de linha, sem rolagem lateral) */
+.cv-fontes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cv-fonte { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; max-width: 100%; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer; }
+.cv-fonte span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-fonte:hover { background: var(--surface-2, var(--surface)); }
+
+/* IA-V2-07: sugestões de próxima pergunta (toque envia; 44 px; quebram de linha) */
+.cv-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cv-sugestao { min-height: 44px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); font-size: 14px; text-align: left; cursor: pointer; }
+
+/* IA-V2-09: proposta de lembrança do Assistente (confirmar com um toque; 44 px; quebra de linha) */
+.cv-lembrar { display: grid; gap: 6px; margin-top: 8px; }
+.cv-lembrar-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; }
+.cv-lembrar-linha .btn { min-height: 44px; }
+.cv-lembrar-ok { color: var(--muted); font-size: 13px; }
