@@ -1,0 +1,11 @@
+/* PERM-13/14/15/18: editor do fluxo, substitutos e opções da alçada. Reaproveita as classes de fechamento.css. */
+.fechamento .fluxo-item { flex-wrap: wrap; }
+.fechamento .fluxo-linha { flex: 1 1 100%; min-width: 0; }
+.fechamento .fluxo-editor { display: grid; gap: 12px; padding-top: 12px; }
+.fechamento .fluxo-nivel { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-items: end; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.fechamento .fluxo-nivel > b { grid-column: 1 / -1; }
+.fechamento .fluxo-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.fechamento .fech-sec { margin-top: 8px; }
+@media (max-width: 900px) {
+  .fechamento .fluxo-nivel .btn, .fechamento .fluxo-editor .fech-acoes .btn { flex: 1 1 100%; }
+}
