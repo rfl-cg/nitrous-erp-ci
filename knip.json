@@ -1,0 +1,41 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": [
+    ".agents/**"
+  ],
+  "ignoreBinaries": [
+    "gofmt"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.mjs"
+      ]
+    },
+    "apps/web": {
+      "entry": [
+        "src/sw/sw.template.js",
+        "tests/*.test.mjs"
+      ],
+      "ignoreDependencies": [
+        "zxing-wasm",
+        "zxing-reader.wasm"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js}",
+        "tests/**"
+      ]
+    },
+    "apps/console": {
+      "entry": [
+        "tests/*.test.mjs"
+      ]
+    },
+    "e2e": {
+      "ignoreUnresolved": [
+        "^/src/"
+      ]
+    }
+  },
+  "ignoreExportsUsedInFile": true
+}
