@@ -1,0 +1,1 @@
+tests/mobile-menu.spec.ts tests/dock.spec.ts tests/mobile-navegacao.spec.ts tests/tamanho-tela.spec.ts tests/tamanho-tela-rotas.spec.ts tests/colunas-armazenamento-bloqueado.spec.ts tests/mobile-paleta.spec.ts tests/mobile-troca-loja.spec.ts tests/boletos.spec.ts
