@@ -1,0 +1,322 @@
+// Package mail envia e-mails por SMTP (Mailpit no ambiente de desenvolvimento).
+package mail
+
+import (
+	"context"
+	"crypto/x509"
+	"encoding/base64"
+	"fmt"
+	"html"
+	"log/slog"
+	"mime"
+	"net"
+	netmail "net/mail"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/google/uuid"
+	htmlparse "golang.org/x/net/html"
+	"nitrous/api/internal/platform/texto"
+)
+
+// Anexo é um arquivo enviado junto com a mensagem (por exemplo, o XML de uma nota fiscal).
+type Anexo struct {
+	ContentID string // imagem incorporada ao HTML; vazio para anexos comuns.
+	Nome      string
+	Tipo      string // tipo MIME; vazio = application/octet-stream
+	Dados     []byte
+}
+
+type Msg struct {
+	LojaID         uuid.UUID // loja do documento; quando vazia, usa a loja ativa.
+	HTML           string    // opcional: apresentação com marca da empresa; Corpo continua disponível ao chamador.
+	Para           string
+	Assunto        string
+	Corpo          string // texto puro
+	ReplyTo        string
+	Anexos         []Anexo
+	Aviso          bool // opta pelo descadastro de avisos no SMTP da plataforma.
+	comAlternativa bool
+}
+
+type Sender interface {
+	Enviar(ctx context.Context, m Msg) error
+	Ativo() bool
+}
+
+// SMTP envia sem autenticação quando usuário está vazio (Mailpit).
+type SMTP struct {
+	Addr, De, Usuario, Senha string
+	ReplyTo, DominioMensagem string
+	STARTTLS                 bool
+	Raizes                   *x509.CertPool
+	Descadastro              func(string) string
+	RegistrarEntrega         func(context.Context)
+	consultarSupressao       func(context.Context, string, bool) error
+}
+
+func (s SMTP) Ativo() bool { return s.Addr != "" }
+
+// Invalido diz se o destinatário está num domínio «.invalid» (RFC 2606): o e-mail técnico dos usuários-membros do grupo econômico
+// (EMP-02), que nunca recebe mensagem. Nenhum remetente envia para ele.
+func Invalido(para string) bool {
+	p := strings.ToLower(strings.TrimRight(strings.TrimSpace(extrair(para)), ". >"))
+	return strings.HasSuffix(p, ".invalid")
+}
+
+func (s SMTP) Enviar(ctx context.Context, m Msg) error {
+	if Invalido(m.Para) {
+		slog.Debug("e-mail para domínio .invalid não enviado")
+		return nil
+	}
+	if !s.Ativo() {
+		return fmt.Errorf("envio de e-mail não configurado")
+	}
+	host, portaStr, err := net.SplitHostPort(s.Addr)
+	porta, portaErr := strconv.Atoi(portaStr)
+	if err != nil || portaErr != nil || host == "" || porta < 1 || porta > 65535 {
+		return fmt.Errorf("endereço do servidor de e-mail da plataforma inválido")
+	}
+	de, err := netmail.ParseAddress(s.De)
+	if err != nil || strings.ContainsAny(s.De, "\r\n") {
+		return fmt.Errorf("remetente do e-mail da plataforma inválido")
+	}
+	replyTo := m.ReplyTo
+	if replyTo == "" {
+		replyTo = s.ReplyTo
+	}
+	h, para, err := cabecalho(*de, m.Para, replyTo, m.Assunto, s.DominioMensagem)
+	if err != nil {
+		return err
+	}
+	if m.Aviso && s.Descadastro != nil {
+		if link := s.Descadastro(para.Address); link != "" {
+			h = append(h, "List-Unsubscribe: <"+link+">", "List-Unsubscribe-Post: List-Unsubscribe=One-Click")
+			if m.HTML != "" {
+				if strings.TrimSpace(m.Corpo) == "" {
+					m.Corpo = textoHTML(m.HTML)
+				}
+				m.HTML += `<p><a href="` + html.EscapeString(link) + `">Cancelar recebimento de avisos</a></p>`
+			}
+			m.Corpo += "\n\nCancelar recebimento de avisos: " + link
+		}
+	}
+	seguranca := segOportunista
+	if s.STARTTLS || s.Usuario != "" || strings.EqualFold(host, "smtp-relay.brevo.com") {
+		seguranca = SegSTARTTLS
+	}
+	if (s.Usuario == "") != (s.Senha == "") || (strings.EqualFold(host, "smtp-relay.brevo.com") && s.Usuario == "") {
+		return fmt.Errorf("informe o usuário e a senha do SMTP da plataforma")
+	}
+	if s.consultarSupressao != nil {
+		if err := s.consultarSupressao(ctx, para.Address, m.Aviso); err != nil {
+			return err
+		}
+	}
+	m.Para = para.Address
+	m.comAlternativa = true
+	err = enviarSMTP(ctx, Config{Host: host, Porta: porta, Seguranca: seguranca, Usuario: s.Usuario, Senha: s.Senha, De: de.Address, Raizes: s.Raizes}, m, h, " da plataforma")
+	if err == nil && s.RegistrarEntrega != nil {
+		s.RegistrarEntrega(ctx)
+	}
+	return err
+}
+
+var dominioMensagem = regexp.MustCompile(`^[A-Za-z0-9]+(-*[A-Za-z0-9]+)*(\.[A-Za-z0-9]+(-*[A-Za-z0-9]+)*)*$`)
+
+func extrair(de string) string {
+	if i, j := strings.Index(de, "<"), strings.Index(de, ">"); i >= 0 && j > i {
+		return de[i+1 : j]
+	}
+	return de
+}
+
+// Memoria guarda as mensagens (testes).
+type Memoria struct {
+	mu   sync.Mutex
+	Msgs []Msg
+	// Erro, quando preenchido, faz o envio falhar sem guardar a mensagem (testes do caminho de falha).
+	Erro error
+	// AoEnviar, quando preenchido, é chamado a cada envio, antes de guardar a mensagem (testes que precisam agir no meio do envio,
+	// como cancelar o contexto do chamador: ROB-76).
+	AoEnviar func(context.Context, Msg)
+}
+
+func (m *Memoria) Ativo() bool { return true }
+func (m *Memoria) Enviar(ctx context.Context, msg Msg) error {
+	if Invalido(msg.Para) {
+		return nil
+	}
+	if m.AoEnviar != nil {
+		m.AoEnviar(ctx, msg)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.Erro != nil {
+		return m.Erro
+	}
+	m.Msgs = append(m.Msgs, msg)
+	return nil
+}
+func (m *Memoria) Todas() []Msg {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return append([]Msg(nil), m.Msgs...)
+}
+
+// montar agrupa HTML e imagens inline, adiciona a alternativa de texto quando pedida
+// e envolve o corpo e os anexos comuns em multipart/mixed.
+func montar(cab []string, m Msg) string {
+	corpo := strings.ReplaceAll(m.Corpo, "\n", "\r\n")
+	tipoCorpo := "text/plain"
+	if m.HTML != "" {
+		corpo = m.HTML
+		tipoCorpo = "text/html"
+	}
+	var inline, comuns []Anexo
+	for _, a := range m.Anexos {
+		if a.ContentID != "" {
+			inline = append(inline, a)
+		} else {
+			comuns = append(comuns, a)
+		}
+	}
+	parteCorpo := "Content-Type: " + tipoCorpo + "; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" + corpo
+	cabecalhos := strings.Join(cab, "\r\n") + "\r\n"
+	semente := uuid.NewString()
+	if len(inline) > 0 {
+		limite := "nitrous-" + semente + "-r"
+		parteCorpo = `Content-Type: multipart/related; type="` + tipoCorpo + `"; boundary="` + limite + `"` + "\r\n\r\n" +
+			"--" + limite + "\r\n" + parteCorpo + "\r\n" + partesAnexos(limite, inline) + "--" + limite + "--\r\n"
+	}
+	if m.HTML != "" && (m.comAlternativa || (m.Corpo != "" && len(inline) == 0 && len(comuns) == 0)) {
+		texto := m.Corpo
+		if strings.TrimSpace(texto) == "" {
+			texto = textoHTML(m.HTML)
+		}
+		texto = strings.ReplaceAll(strings.ReplaceAll(texto, "\r\n", "\n"), "\n", "\r\n")
+		limite := "nitrous-" + semente + "-a"
+		parteCorpo = `Content-Type: multipart/alternative; boundary="` + limite + `"` + "\r\n\r\n" +
+			"--" + limite + "\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n" +
+			texto + "\r\n--" + limite + "\r\n" + parteCorpo + "\r\n--" + limite + "--\r\n"
+	}
+	if len(comuns) == 0 {
+		return cabecalhos + parteCorpo
+	}
+	mixed := "nitrous-" + semente + "-m"
+	var b strings.Builder
+	b.WriteString(cabecalhos + `Content-Type: multipart/mixed; boundary="` + mixed + `"` + "\r\n\r\n")
+	b.WriteString("--" + mixed + "\r\n" + parteCorpo + "\r\n")
+	b.WriteString(partesAnexos(mixed, comuns))
+	b.WriteString("--" + mixed + "--\r\n")
+	return b.String()
+}
+
+func textoHTML(html string) string {
+	z := htmlparse.NewTokenizer(strings.NewReader(html))
+	var txt strings.Builder
+	for {
+		switch z.Next() {
+		case htmlparse.ErrorToken:
+			return texto.Espacos(txt.String())
+		case htmlparse.TextToken:
+			txt.Write(z.Text())
+			txt.WriteByte(' ')
+		}
+	}
+}
+
+// parametroNome devolve o nome do anexo pronto para ir entre aspas num
+// parâmetro de cabeçalho (name=, filename=). Codifica com mime.QEncoding, como
+// sempre, e protege `"` e `\`, que fechariam a cadeia antes da hora:
+//   - nome só ASCII (sai sem codificar): escapa de quoted-string, `\"` e `\\`;
+//   - nome com acento ou controle (sai como palavra codificada =?utf-8?q?…?=):
+//     a palavra não pode ter escape de quoted-string dentro (RFC 2047 §5), então
+//     as aspas e a barra viram `=22` e `=5C`, que o Q-encoding já sabe ler.
+//
+// Nome sem `"` nem `\` sai byte a byte igual ao de antes.
+func parametroNome(nome string) string {
+	enc := mime.QEncoding.Encode("utf-8", nome)
+	if enc != nome {
+		return palavraEscapada.Replace(enc)
+	}
+	return nomeEscapado.Replace(enc)
+}
+
+var (
+	nomeEscapado    = strings.NewReplacer(`\`, `\\`, `"`, `\"`)
+	palavraEscapada = strings.NewReplacer(`\`, "=5C", `"`, "=22")
+)
+
+// semQuebra tira CR e LF de um valor que vai para um cabeçalho (evita injeção de cabeçalhos).
+func semQuebra(v string) string {
+	return strings.NewReplacer("\r", "", "\n", "").Replace(v)
+}
+
+func partesAnexos(limite string, anexos []Anexo) string {
+	var b strings.Builder
+	for _, a := range anexos {
+		tipo := semQuebra(a.Tipo)
+		if tipo == "" {
+			tipo = "application/octet-stream"
+		}
+		nome := parametroNome(a.Nome)
+		disposition := "attachment"
+		cid := ""
+		if id := semQuebra(a.ContentID); id != "" {
+			disposition = "inline"
+			cid = "Content-ID: <" + id + ">\r\n"
+		}
+		b.WriteString("--" + limite + "\r\nContent-Type: " + tipo + `; name="` + nome + `"` + "\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: " + disposition + `; filename="` + nome + `"` + "\r\n" + cid + "\r\n")
+		enc := base64.StdEncoding.EncodeToString(a.Dados)
+		for len(enc) > 76 {
+			b.WriteString(enc[:76] + "\r\n")
+			enc = enc[76:]
+		}
+		b.WriteString(enc + "\r\n")
+	}
+	return b.String()
+}
+
+var reURL = regexp.MustCompile(`https?://[^\s<>]+`)
+
+// linkificar torna clicáveis as URLs de um texto já escapado para HTML.
+func linkificar(escapado string) string {
+	return reURL.ReplaceAllStringFunc(escapado, func(u string) string {
+		resto := ""
+		for _, fim := range []string{"&#34;", "&#39;", "&lt;", "&gt;"} {
+			if i := strings.Index(u, fim); i > 0 {
+				u, resto = u[:i], u[i:]+resto
+			}
+		}
+		for len(u) > 8 && strings.ContainsRune(".,;:!?)", rune(u[len(u)-1])) && !strings.HasSuffix(u, "&amp;") {
+			resto = u[len(u)-1:] + resto
+			u = u[:len(u)-1]
+		}
+		return `<a href="` + u + `">` + u + `</a>` + resto
+	})
+}
+
+// ComLogomarca incorpora uma imagem validada sem depender de URLs externas nos leitores de e-mail.
+func ComLogomarca(m Msg, logo string) Msg {
+	if logo == "" {
+		return m
+	}
+	partes := strings.SplitN(logo, ",", 2)
+	if len(partes) != 2 {
+		return m
+	}
+	tipo := strings.TrimSuffix(strings.TrimPrefix(partes[0], "data:"), ";base64")
+	if tipo != "image/png" && tipo != "image/jpeg" {
+		return m
+	}
+	b, err := base64.StdEncoding.DecodeString(partes[1])
+	if err != nil {
+		return m
+	}
+	m.HTML = `<img alt="Logomarca da empresa" style="max-width:180px;max-height:70px" src="cid:logomarca"><div style="white-space:pre-wrap">` + linkificar(html.EscapeString(m.Corpo)) + `</div>`
+	m.Anexos = append(m.Anexos, Anexo{ContentID: "logomarca", Nome: "logomarca", Tipo: tipo, Dados: b})
+	return m
+}
