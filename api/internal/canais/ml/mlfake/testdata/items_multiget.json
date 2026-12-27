@@ -1,0 +1,51 @@
+[
+  {
+    "code": 200,
+    "body": {
+      "id": "MLB3000000001",
+      "title": "Camiseta Basica Algodao",
+      "price": 59.9,
+      "available_quantity": 12,
+      "status": "active",
+      "permalink": "https://produto.mercadolivre.com.br/MLB-3000000001-camiseta-basica-_JM",
+      "seller_custom_field": "CAM-BASICA",
+      "attributes": [{ "id": "BRAND", "value_name": "Exemplo" }],
+      "variations": []
+    }
+  },
+  {
+    "code": 200,
+    "body": {
+      "id": "MLB3000000002",
+      "title": "Tenis Corrida Unissex",
+      "price": 199.0,
+      "available_quantity": 7,
+      "status": "paused",
+      "permalink": "https://produto.mercadolivre.com.br/MLB-3000000002-tenis-corrida-_JM",
+      "seller_custom_field": null,
+      "attributes": [],
+      "variations": [
+        {
+          "id": 175000000001,
+          "price": 199.0,
+          "available_quantity": 3,
+          "seller_custom_field": "TEN-39",
+          "attribute_combinations": [{ "id": "SIZE", "value_name": "39" }],
+          "attributes": []
+        },
+        {
+          "id": 175000000002,
+          "price": 199.0,
+          "available_quantity": 4,
+          "seller_custom_field": null,
+          "attribute_combinations": [{ "id": "SIZE", "value_name": "40" }],
+          "attributes": [{ "id": "SELLER_SKU", "value_name": "TEN-40" }]
+        }
+      ]
+    }
+  },
+  {
+    "code": 404,
+    "body": { "message": "Item with id MLB3000000099 not found", "error": "not_found", "status": 404, "cause": [] }
+  }
+]
