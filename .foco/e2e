@@ -1,0 +1,1 @@
+tests/mobile-sugestoes.spec.ts tests/mobile-garantia.spec.ts tests/mobile-erro-consulta-venda-compra.spec.ts tests/mobile-estoque.spec.ts tests/mobile-cheques.spec.ts tests/mobile-campo-escolhido.spec.ts tests/mobile-embalagens.spec.ts tests/mobile-fiscal-vinculo-pagamento.spec.ts tests/mobile-listas-200.spec.ts
