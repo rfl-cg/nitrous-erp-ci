@@ -1,0 +1,79 @@
+# E2E focado (espelho público de testes): só os specs pedidos, em cada perfil (um job por perfil, em paralelo).
+# Rafael, 18/12/2026: «não quero teste nenhum no meu PC». Disparado por ~/nitrous-cache/bin/testa-e2e-gh.sh, que publica o worktree
+# no branch focoe2e-<nome> com .foco/e2e (specs) e .foco/perfis (JSON com os perfis).
+name: E2E focado
+
+on:
+  push:
+    branches: ['focoe2e-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-foco-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  perfis:
+    runs-on: ubuntu-latest
+    outputs:
+      lista: ${{ steps.l.outputs.lista }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .foco
+      - id: l
+        run: echo "lista=$(cat .foco/perfis)" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    name: ${{ matrix.perfil }}
+    needs: perfis
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        perfil: ${{ fromJSON(needs.perfis.outputs.lista) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres e Mailpit (mesmos do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres mailpit
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: navegador
+        run: |
+          pnpm --filter @nitrous/e2e exec playwright install --with-deps chromium || {
+            echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+            sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu/|http://archive.ubuntu.com/ubuntu/|g' /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            pnpm --filter @nitrous/e2e exec playwright install --with-deps chromium
+          }
+      - name: pilha e E2E dos specs pedidos (scripts/ci-local.sh)
+        env:
+          CI: "true"
+          CI_LOCAL_PULAR_GO: "1"
+          CI_LOCAL_PULAR_CHECAGENS_GO: "1"
+          CI_LOCAL_PULAR_SEGURANCA: "1"
+          CI_LOCAL_PULAR_OPENAPI: "1"
+        run: |
+          export CI_LOCAL_E2E_ARGS="--project=${{ matrix.perfil }} $(cat .foco/e2e)"
+          echo "E2E: $CI_LOCAL_E2E_ARGS"
+          bash scripts/ci-local.sh e2e
+      - name: relatório (quando falha)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-${{ matrix.perfil }}
+          path: |
+            e2e/test-results/relatorio.json
+            e2e/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore
