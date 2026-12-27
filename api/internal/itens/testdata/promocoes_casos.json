@@ -1,0 +1,835 @@
+[
+ {
+  "nome": "percentual no produto",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000001",
+    "nome": "P1",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "20",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:01.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "2",
+    "valor": "10"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000c",
+    "qtd": "1",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "4.00",
+   "0.00"
+  ]
+ },
+ {
+  "nome": "preco fixo",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000002",
+    "nome": "P2",
+    "tipo": "preco_fixo",
+    "escopo": "item",
+    "valor": "8.5",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:02.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "3",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "4.50"
+  ]
+ },
+ {
+  "nome": "preco fixo acima do preco passa a vez",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000003",
+    "nome": "P3",
+    "tipo": "preco_fixo",
+    "escopo": "item",
+    "valor": "12",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 5,
+    "criada": "2026-01-01T00:00:03.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-0000-0001-000000000004",
+    "nome": "P4",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "10",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 1,
+    "criada": "2026-01-01T00:00:04.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "1.00"
+  ]
+ },
+ {
+  "nome": "leve 3 pague 2",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000005",
+    "nome": "P5",
+    "tipo": "leve_n_pague_m",
+    "escopo": "item",
+    "valor": "0",
+    "leve_n": 3,
+    "pague_m": 2,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:05.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "7",
+    "valor": "4.99"
+   }
+  ],
+  "esperado": [
+   "9.98"
+  ]
+ },
+ {
+  "nome": "quantidade fracionada arredonda o cheio antes do percentual",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000006",
+    "nome": "P6",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "12.5",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:06.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1.5",
+    "valor": "9.99"
+   }
+  ],
+  "esperado": [
+   "1.87"
+  ]
+ },
+ {
+  "nome": "meio centavo sobe",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000007",
+    "nome": "P7",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "10",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:07.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "0.05"
+   }
+  ],
+  "esperado": [
+   "0.01"
+  ]
+ },
+ {
+  "nome": "mesma prioridade: produto vence o grupo",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000008",
+    "nome": "P8",
+    "tipo": "percentual",
+    "escopo": "grupo",
+    "valor": "30",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:08.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "grupo_id": "00000000-0000-0000-0000-000000000099",
+      "qtd": "1"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-0000-0001-000000000009",
+    "nome": "P9",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "10",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:09.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "100",
+    "grupo_id": "00000000-0000-0000-0000-000000000099"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000b",
+    "qtd": "1",
+    "valor": "100",
+    "grupo_id": "00000000-0000-0000-0000-000000000099"
+   }
+  ],
+  "esperado": [
+   "10.00",
+   "30.00"
+  ]
+ },
+ {
+  "nome": "pedido abaixo do minimo",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000010",
+    "nome": "P10",
+    "tipo": "percentual",
+    "escopo": "pedido",
+    "valor": "5",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "100",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:10.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": []
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "40"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000c",
+    "qtd": "1",
+    "valor": "50"
+   }
+  ],
+  "esperado": [
+   "0.00",
+   "0.00"
+  ]
+ },
+ {
+  "nome": "pedido acima do minimo",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000011",
+    "nome": "P11",
+    "tipo": "percentual",
+    "escopo": "pedido",
+    "valor": "5",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "100",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:11.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": []
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "60"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000c",
+    "qtd": "1",
+    "valor": "50"
+   }
+  ],
+  "esperado": [
+   "3.00",
+   "2.50"
+  ]
+ },
+ {
+  "nome": "quantidade minima",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000012",
+    "nome": "P12",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "10",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "3",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:12.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     },
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000b",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "2",
+    "valor": "10"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000b",
+    "qtd": "3",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "0.00",
+   "3.00"
+  ]
+ },
+ {
+  "nome": "desconto manual limita a promocao",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000013",
+    "nome": "P13",
+    "tipo": "preco_fixo",
+    "escopo": "item",
+    "valor": "1",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:13.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "10",
+    "manual": "9.5"
+   }
+  ],
+  "esperado": [
+   "0.50"
+  ]
+ },
+ {
+  "nome": "preco digitado nao recebe",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000014",
+    "nome": "P14",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "20",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:14.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "9",
+    "travada": true
+   }
+  ],
+  "esperado": [
+   "0.00"
+  ]
+ },
+ {
+  "nome": "variacao recebe a promocao do produto",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000015",
+    "nome": "P15",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "20",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:15.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000d",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000e",
+    "qtd": "1",
+    "valor": "10",
+    "pai_id": "00000000-0000-0000-0000-00000000000d"
+   }
+  ],
+  "esperado": [
+   "2.00"
+  ]
+ },
+ {
+  "nome": "combo rateia pelo valor usado",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000016",
+    "nome": "P16",
+    "tipo": "combo",
+    "escopo": "item",
+    "valor": "14",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:16.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     },
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000b",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "2",
+    "valor": "10"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000b",
+    "qtd": "3",
+    "valor": "7"
+   }
+  ],
+  "esperado": [
+   "3.53",
+   "2.47"
+  ]
+ },
+ {
+  "nome": "combo com centavo que sobra",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000017",
+    "nome": "P17",
+    "tipo": "combo",
+    "escopo": "item",
+    "valor": "9",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:17.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     },
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000b",
+      "qtd": "1"
+     },
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000c",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "3.33"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000b",
+    "qtd": "1",
+    "valor": "3.33"
+   },
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000c",
+    "qtd": "1",
+    "valor": "3.34"
+   }
+  ],
+  "esperado": [
+   "0.33",
+   "0.34",
+   "0.33"
+  ]
+ },
+ {
+  "nome": "combo incompleto",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000018",
+    "nome": "P18",
+    "tipo": "combo",
+    "escopo": "item",
+    "valor": "5",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:18.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     },
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000b",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "0.00"
+  ]
+ },
+ {
+  "nome": "empate de prioridade: vale a mais antiga, mesmo com o id maior",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000019",
+    "nome": "P19",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "30",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:22.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-0000-0001-000000000020",
+    "nome": "P20",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "10",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:21.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "1.00"
+  ]
+ },
+ {
+  "nome": "empate de prioridade e de data: vale o menor id",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000022",
+    "nome": "P22",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "30",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:23.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   },
+   {
+    "id": "00000000-0000-0000-0001-000000000021",
+    "nome": "P21",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "10",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:23.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "1",
+    "valor": "10"
+   }
+  ],
+  "esperado": [
+   "1.00"
+  ]
+ },
+ {
+  "nome": "desconto manual em % é arredondado e limita a promoção",
+  "promocoes": [
+   {
+    "id": "00000000-0000-0000-0001-000000000023",
+    "nome": "P23",
+    "tipo": "percentual",
+    "escopo": "item",
+    "valor": "100",
+    "leve_n": 0,
+    "pague_m": 0,
+    "qtd_minima": "0",
+    "valor_minimo": "0",
+    "prioridade": 0,
+    "criada": "2026-01-01T00:00:24.000000Z",
+    "inicio": "",
+    "fim": "",
+    "alvos": [
+     {
+      "item_id": "00000000-0000-0000-0000-00000000000a",
+      "qtd": "1"
+     }
+    ]
+   }
+  ],
+  "linhas": [
+   {
+    "item_id": "00000000-0000-0000-0000-00000000000a",
+    "qtd": "3",
+    "valor": "3.33",
+    "manual": "15",
+    "percentual": true
+   }
+  ],
+  "esperado": [
+   "8.49"
+  ]
+ }
+]

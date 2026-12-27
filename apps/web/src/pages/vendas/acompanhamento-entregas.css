@@ -1,0 +1,38 @@
+/* ENT-05: acompanhamento do dia das entregas (gestor). */
+.acomp-dia { min-height: 36px; }
+@media (pointer: coarse) { .acomp-dia { min-height: 44px; } }
+.acomp-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; }
+.acomp-atual { color: var(--text-2); font-size: 12.5px; }
+.acomp-mapa { overflow: hidden; margin: 0 0 16px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.acomp-sem-mapa { margin: 0 0 16px; color: var(--text-2); font-size: 13.5px; }
+.acomp-legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 8px 12px; list-style: none; font-size: 12.5px; color: var(--text-2); }
+.acomp-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.acomp-bola { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--border-strong, var(--border)); background: var(--surface-2); }
+.acomp-bola.feito { background: var(--success); border-color: var(--success); }
+.acomp-bola.agora { background: var(--accent); border-color: var(--accent); }
+.acomp-bola.cont { background: var(--warning); border-color: var(--warning); }
+.acomp-cargas { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.acomp-carga { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.acomp-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.acomp-tit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.acomp-meta { margin: 0; color: var(--text-2); font-size: 13px; }
+.acomp-prog { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+.acomp-prog span { display: block; height: 100%; border-radius: 999px; background: var(--success); }
+.acomp-cont { margin: 0; font-size: 13.5px; }
+.acomp-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; }
+.acomp-dados div { min-width: 0; }
+.acomp-dados dt { color: var(--text-2); font-size: 12px; }
+.acomp-dados dd { margin: 0; font-size: 13.5px; font-weight: 600; }
+.acomp-paradas { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.acomp-paradas > li { display: flex; flex-direction: column; gap: 3px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-btn); background: var(--surface-2); }
+.acomp-p-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.acomp-paradas small { color: var(--text-2); font-size: 12.5px; }
+.acomp-tempo { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 0; padding: 0 0 0 10px; list-style: none; border-left: 2px solid var(--border); font-size: 12.5px; }
+.acomp-tempo li.previsto { color: var(--text-2); }
+.acomp-tempo li.real { font-weight: 600; }
+.acomp-tempo time { display: inline-block; min-width: 44px; font-variant-numeric: tabular-nums; }
+.acomp-check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; font-weight: 600; }
+.acomp-check input { width: 20px; height: 20px; }
+.ent-campo textarea { font-weight: 400; font-size: 16px; }
+@media (pointer: coarse) { .acomp-carga .btn { min-height: 44px; } .acomp-check input { width: 24px; height: 24px; } }
+@media (max-width: 720px) { .acomp-cargas { grid-template-columns: 1fr; } .acomp-dia { flex: 1; } }
