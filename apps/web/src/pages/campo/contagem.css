@@ -1,0 +1,38 @@
+/* Contagem de estoque no celular (LX-08). Só transform/opacity animam; sem degradê nem vidro. Vive no chunk do campo. */
+.cp-ct { padding-bottom: 8px; }
+.cp-ct-cab { display: flex; flex-direction: column; gap: 2px; }
+.cp-ct-cab b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-ct-cab small { color: var(--text-2); font-size: 12.5px; }
+.cp-ct-seg { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 0; }
+.cp-ct-abrir { display: flex; flex-direction: column; gap: 8px; }
+.cp-ct-abrir .btn { min-height: 48px; }
+.cp-ct-som { align-self: stretch; flex: none; width: 48px; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--text-2); display: grid; place-items: center; }
+.cp-ct-som[aria-pressed="false"] { color: var(--text-3, var(--text-2)); }
+
+/* o produto lido e o campo «Contei» */
+.cp-ct-lido { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cp-ct-lido-tp { display: flex; align-items: flex-start; gap: 8px; }
+.cp-ct-lido-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-ct-lido-tx b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-ct-lido-tx small { color: var(--text-2); font-size: 12.5px; }
+.cp-ct-lido .cp-ib { flex: none; font-size: 22px; line-height: 1; }
+.cp-ct-qtd { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+.cp-ct-qtd input { height: 56px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--bg); color: var(--text); font-size: 24px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.cp-ct-qtd input:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cp-ct-lido .btn.lg { min-height: 52px; font-size: 15px; }
+
+/* o que esta pessoa já contou (e o que ainda espera o sinal) */
+.cp-ct-hist h2 { margin: 6px 0 8px; font-size: 13px; font-weight: 600; color: var(--text-2); text-transform: none; }
+.cp-ct-r { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.cp-ct-r:last-child { border-bottom: 0; }
+.cp-ct-r-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-ct-r-tx b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-ct-r-tx small { color: var(--text-2); font-size: 12.5px; }
+.cp-ct-r .btn.sm { min-height: 44px; }
+.cp-ct-ac { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.cp-ct-pend { display: inline-flex; align-items: center; gap: 3px; color: var(--warning-text, var(--text-2)); }
+.cp-ct-pend .ic { width: 12px; height: 12px; }
+.cp-ct-pend.bad { color: var(--danger); }
+.cp-ct-r.bad { background: var(--danger-bg, transparent); }
+@media (prefers-reduced-motion: no-preference) { .cp-ct-lido { animation: cpCtEntra var(--base, 220ms) var(--ease, ease-out); } }
+@keyframes cpCtEntra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
