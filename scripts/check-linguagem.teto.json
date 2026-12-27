@@ -1,0 +1,10 @@
+{
+  "apps/web/src/shell/modules.ts": {
+    "max": 2,
+    "motivo": "texto anterior à regra; LING-64 corrige"
+  },
+  "api/internal/conversa/parser.go": {
+    "max": 1,
+    "motivo": "frase que o usuário digita no comando («costuma levar»): é reconhecimento de entrada, não texto do sistema"
+  }
+}
