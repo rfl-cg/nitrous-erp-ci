@@ -1,0 +1,30 @@
+.lojas-gestao { min-width: 0; }
+.lojas-gestao .btn { min-height: 44px; min-width: 44px; }
+.lojas-gestao input { font-size: 16px; }
+.lojas-gestao .actions { flex-wrap: wrap; }
+.lojas-gestao td { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .lojas-gestao .page-head { align-items: stretch; flex-direction: column; gap: 16px; }
+  .lojas-gestao table, .lojas-gestao tbody, .lojas-gestao tr, .lojas-gestao td { display: block; width: auto; }
+  .lojas-gestao thead { display: none; }
+  .lojas-gestao tr { padding: 12px; border-bottom: 1px solid var(--border); }
+  .lojas-gestao td { height: auto; white-space: normal; padding: 8px 0; border: 0; }
+  .lojas-gestao td::before { content: attr(data-label); display: block; font-weight: 600; margin-bottom: 4px; }
+  .lojas-gestao .table-wrap { overflow: visible; }
+}
+@media (max-width: 480px) {
+ .lojas-gestao .actions { display: flex; flex-direction: column; align-items: stretch; }
+ .lojas-gestao .actions .btn { width: 100%; }
+}
+
+body:has(.lojas-gestao) .modal input { font-size: 16px; }
+body:has(.lojas-gestao) .modal .btn,
+body:has(.lojas-gestao) .modal .icon-btn,
+body:has(.lojas-gestao) .modal .cfg-row { min-height: 44px; min-width: 44px; }
+
+.lojas-gestao .actions .btn:not(.primary) { display: inline-flex; }
+
+.lojas-gestao .tabs { flex-wrap: wrap; overflow: visible; }
+.lojas-gestao .tabs button { min-height: 44px; white-space: normal; }
+
+.lojas-gestao input:not([type="checkbox"]), body:has(.lojas-gestao) .modal input:not([type="checkbox"]) { min-height: 44px; }

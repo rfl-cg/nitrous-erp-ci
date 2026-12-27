@@ -1,0 +1,17 @@
+/* Formulário por partes e assistente em etapas do celular. As abas são as `Tabs` do projeto em forma de pílula,
+   sem o traço que desliza: trocar de parte não anima. */
+
+.cel-parte { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cel-parte[hidden] { display: none; }
+.cel-parte:focus { outline: none; }
+
+.cel-cabeca { position: sticky; top: 0; z-index: 20; background: var(--bg); }
+.cel-cabeca > .cel-topo { position: static; }
+.cel .tabs.cel-partes { gap: 8px; margin: 0; padding: 8px 16px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+.cel-cabeca > .cel-topo:has(+ .cel-partes) { border-bottom: 0; }
+.cel-cabeca > .cel-partes { background: var(--surface); }
+.cel .tabs.cel-partes .tab { min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; white-space: nowrap; transition: none; }
+.cel .tabs.cel-partes .tab[aria-selected="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+.cel .tabs.cel-partes .tab:not([aria-selected="true"]):active { background: var(--hover); }
+.cel .tabs.cel-partes .tab svg { width: 16px; height: 16px; color: var(--danger); }
+.cel .tabs.cel-partes .tab-ink { display: none; }
