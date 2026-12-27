@@ -1,0 +1,22 @@
+.modal:has(.perm-grupo) .ck { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+.modal:has(.perm-grupo) input[type="checkbox"] { flex-shrink: 0; }
+/* Ajustes locais de toque: preserva os controles e o layout do computador. */
+@media (pointer: coarse) {
+  .cf05-grupos .btn, .modal:has(.perm-grupo) .btn, .modal[aria-label="Visualizar grupo"] .btn { min-height: 44px; }
+  .modal:has(.perm-grupo) .icon-btn, .modal[aria-label="Visualizar grupo"] .icon-btn { min-width: 44px; min-height: 44px; }
+  .modal:has(.perm-grupo) .ck { min-height: 44px; }
+  .modal:has(.perm-grupo) input:not([type="checkbox"]) { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .cf05-grupos table, .cf05-grupos tbody, .cf05-grupos tr, .cf05-grupos td { display: block; }
+  .cf05-grupos thead { display: none; }
+  .cf05-grupos td { white-space: normal; }
+  .cf05-grupos tr { padding: 8px; border-bottom: 1px solid var(--border); }
+  .cf05-grupos td .btn { margin-right: 8px; }
+  .modal:has(.perm-grupo) .perm-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.perm-ia { margin-block: 12px 16px; display: grid; gap: 8px; }
+.perm-ia h3 { margin: 0; display: flex; align-items: center; gap: 6px; }
+.perm-ia .btn { justify-self: start; }
+.perm-ia-res { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.perm-ia-res p { margin: 0; }
