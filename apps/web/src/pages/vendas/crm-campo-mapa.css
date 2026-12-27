@@ -1,0 +1,20 @@
+/* CRM-G06: mapa da carteira. Só transform e opacity animam; sem degradê nem vidro. */
+.mc-filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.mc-filtros select { min-width: 150px; }
+.mc-amanha { min-height: 44px; align-self: end; padding: 0 4px; }
+.mc-todos { padding: 0; min-height: 36px; }
+.mc-duas { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.mc-leg { row-gap: 6px; }
+.mc-leg b { color: var(--text); }
+.mc-foco { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 13px; }
+.mc-foco span { color: var(--text-2); }
+.mc-bola { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--c); }
+.mc-curva { margin-left: 8px; padding: 0 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 11px; color: var(--text-2); }
+.mc-lote { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.mc-lote .btn { min-height: 44px; }
+@media (max-width: 1100px) { .mc-duas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .mc-filtros { display: grid; grid-template-columns: 1fr 1fr; }
+  .mc-filtros select { min-width: 0; width: 100%; font-size: 16px; }
+  .mc-lote input { font-size: 16px; }
+}
