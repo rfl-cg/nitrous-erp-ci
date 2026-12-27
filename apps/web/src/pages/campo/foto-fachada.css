@@ -1,0 +1,6 @@
+/* Foto da fachada (FotoFachada): check-in da visita e assinatura do pedido. */
+.rt-foto-ph { display: grid; place-items: center; gap: 4px; width: 100%; height: 88px; border-radius: 12px; border: 1px dashed var(--border-strong); background: var(--surface-2); color: var(--text-2); font-size: 12.5px; }
+.rt-foto-ph .ic { width: 24px; height: 24px; }
+.rt-foto { position: relative; width: 100%; max-height: 220px; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.rt-foto img { display: block; width: 100%; max-height: 220px; object-fit: cover; }
+.rt-foto-x { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
