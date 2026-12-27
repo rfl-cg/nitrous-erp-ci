@@ -1,0 +1,6 @@
+{
+  "apps/web/src/pages/campo/fila-campo-regras.ts": {
+    "max": 1,
+    "motivo": "ramo PF de documentoDoCadastro: o CPF só tem números (CNPJ usa docAlfa e o estrangeiro fica como veio), igual ao Go"
+  }
+}
