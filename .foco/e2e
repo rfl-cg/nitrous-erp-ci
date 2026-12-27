@@ -1,0 +1,1 @@
+tests/acesso-limite-aprovacao.spec.ts tests/acesso-campos.spec.ts tests/financeiro-integracoes.spec.ts tests/mobile-console-dono.spec.ts tests/mobile-conversas-midia.spec.ts tests/mobile-credito-rede.spec.ts
