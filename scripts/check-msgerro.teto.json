@@ -1,0 +1,14 @@
+{
+  "apps/web/src/lib/consulta-cnpj-mapa.ts": {
+    "max": 1,
+    "motivo": "404 da consulta de CNPJ tem texto próprio («CNPJ não encontrado na Receita…»); só o resto vira a mensagem da API."
+  },
+  "apps/web/src/pages/itens/ItemForm.tsx": {
+    "max": 1,
+    "motivo": "Erro da API vai para o toast com a ação de conflito de edição (acaoConflitoDeEdicao); o fallback é o `mensagem` já montado pela tela."
+  },
+  "apps/web/src/pages/precos/EnviarEncarte.tsx": {
+    "max": 1,
+    "motivo": "Devolve {codigo, msg} (código do problema + mensagem da API), não só o texto; o helper devolve só string."
+  }
+}
