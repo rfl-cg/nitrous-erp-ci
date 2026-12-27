@@ -1,0 +1,46 @@
+/* Escolher cliente do pedido em campo. Folha em tela cheia no toque (como a busca em folha); no computador segue o modal. */
+.campo-cli { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 100%; }
+.sheet:has(.campo-cli) .modal-body { overflow-x: hidden; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet:has(.campo-cli) { height: var(--vv-h, 100dvh); max-height: var(--vv-h, 100dvh); border-radius: 0; } /* a altura vem da área visível: com a lista longa a folha passava da tela e o rodapé («Usar este cliente») ficava fora */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sheet:has(.campo-cli) .modal-body { flex: 1; }
+
+.cc-busca { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
+.cc-busca:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cc-busca .ic { flex: none; color: var(--text-2); }
+.cc-busca input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+
+.cc-seg { display: flex; gap: 4px; padding: 3px; border-radius: var(--radius); background: var(--surface-2); }
+.cc-seg button { flex: 1; min-width: 0; min-height: 44px; border: 0; border-radius: calc(var(--radius) - 2px); background: transparent; color: var(--text-2); font: inherit; font-weight: 500; }
+.cc-seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--btn-shadow); }
+
+.cc-lab { margin: 4px 0 0; font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+.cc-rec { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 0 12px 0 6px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; }
+.cc-chip[aria-pressed="true"], .cc-row[aria-selected="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.cc-chip-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cc-av { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-bg); color: var(--accent-text); font-size: 12px; font-weight: 600; }
+.cc-lista { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.cc-lista:empty { display: none; }
+.cc-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; }
+.cc-row:last-child { border-bottom: 0; }
+.cc-row[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--accent); }
+.cc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cc-tx b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-tx small { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.cc-msg { margin: 4px 0; color: var(--text-2); text-align: center; }
+.cc-link { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-text); font: inherit; text-decoration: underline; }
+.cc-mais { width: 100%; height: auto; min-height: 48px; justify-content: center; }
+
+/* Rodapé: crédito do cliente marcado + ações. */
+.cc-rodape { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.cc-ficha { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.cc-ficha-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+.cc-ficha-t b { min-width: 0; overflow-wrap: anywhere; }
+.cc-ficha small { color: var(--text-2); }
+.cc-ficha small.neg { color: var(--danger); }
+.cc-acoes { display: flex; flex-direction: column; gap: 8px; }
+.cc-acoes .btn { height: auto; min-height: 48px; justify-content: center; }
+.sheet footer .cc-acoes .btn { flex: none; }
+@media (min-width: 768px) { .cc-acoes { flex-direction: row-reverse; } .cc-acoes .btn { flex: 1; } }
