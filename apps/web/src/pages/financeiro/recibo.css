@@ -1,0 +1,19 @@
+/* Recibo e fatura do lançamento (FIN-01): usa a casca .doc das vendas; aqui só o que é do recibo. Sem @page: não muda a impressão das vendas. */
+.doc.rec .rec-valor { font-size: 2em; font-weight: 700; margin: 18px 0 4px; }
+.doc.rec .rec-texto { margin: 6px 0 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.doc.rec .rec-assina { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 56px; text-align: center; }
+.doc.rec .rec-assina .linha { display: block; border-top: 1px solid #222; margin-bottom: 4px; }
+.doc.rec .rec-data { display: block; margin-top: 18px; color: #666; text-align: right; }
+.doc.rec .cab { flex-wrap: wrap; }
+.doc.rec table { table-layout: auto; }
+.doc.rec-obs { margin-bottom: 12px; padding: 14px 16px; }
+.doc.rec-obs label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.doc.rec-obs textarea { font: inherit; font-size: 16px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-input, 8px); resize: vertical; width: 100%; box-sizing: border-box; }
+.doc.rec-obs small { display: block; margin-top: 6px; color: #666; }
+@media (max-width: 640px) {
+  .doc.rec { padding: 20px 16px; }
+  .doc.rec .rec-assina { grid-template-columns: 1fr; gap: 40px; }
+}
+@media print {
+  .doc.rec .rec-assina { grid-template-columns: 1fr 1fr; break-inside: avoid; }
+}
