@@ -1,0 +1,5 @@
+.faixa-emergencia { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 14px; background: var(--danger); color: #fff; font-size: 13.5px; }
+.faixa-emergencia > svg { flex: none; }
+.faixa-emergencia > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.faixa-emergencia .btn { min-height: 44px; background: #fff; color: var(--danger); border-color: #fff; }
+@media (max-width: 560px) { .faixa-emergencia .btn { width: 100%; } }
