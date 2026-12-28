@@ -1,0 +1,6 @@
+{
+  "message": "Error validating item: [price] is invalid",
+  "error": "validation_error",
+  "status": 400,
+  "cause": [{ "type": "error", "code": "item.price.invalid", "message": "Item price is below the minimum allowed" }]
+}
