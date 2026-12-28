@@ -1,0 +1,11 @@
+/* Leitura de código no celular: a imagem (visor-da-camera.css), o resultado e o campo de digitar. */
+
+.cel-leitor { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cel-leitor .cp-lc-cam { border-radius: 14px; }
+.cel-leitor-resultado { min-height: 20px; margin: 0; font-size: 14px; color: var(--text-2); }
+.cel-leitor-digitar { display: flex; flex-wrap: wrap; gap: 8px; }
+.cel-leitor-digitar label { display: flex; align-items: center; gap: 10px; flex: 1 1 180px; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); }
+.cel-leitor-digitar label:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.cel-leitor-digitar svg { flex: none; width: 20px; height: 20px; color: var(--text-2); }
+.cel-leitor-digitar input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
+.cel .cel-leitor-digitar .btn.cel-bt { flex: 0 0 auto; }
