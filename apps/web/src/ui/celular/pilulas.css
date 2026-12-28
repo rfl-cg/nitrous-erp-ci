@@ -1,0 +1,12 @@
+/* Pílulas de escolha e de filtro rápido (`.cp-chip`): vieram do catálogo do Modo vendedor (catalogo.css as importa daqui),
+   para as pílulas do celular (`Pilulas`) serem as mesmas. Alvo de 44 px. */
+.cp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 13.5px; }
+.cp-chip.on { border-color: var(--accent); background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+.cp-chip.pede { border-color: var(--warning); }
+.cp-chip.dash { border-style: dashed; color: var(--text-2); }
+.cp-chip .ic { width: 16px; height: 16px; }
+.cel .cp-chip { justify-content: center; min-width: 44px; font-size: 14px; line-height: 1.25; }
+.cel .cp-chip-n { font-variant-numeric: tabular-nums; color: var(--text-2); }
+.cel .cp-chip.on .cp-chip-n { color: inherit; }
+.cel .cp-chip:active { background: var(--hover); }
