@@ -1,0 +1,39 @@
+/* Linha de produto (ui/LinhaProduto). Número nunca é cortado: se as colunas não couberem lado a lado, o total desce de linha. */
+.lp-lista { list-style: none; margin: 0; padding: 0; }
+.lp-lista > .lp + .lp { border-top: 1px solid var(--border); }
+.lp { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 12px 0; text-align: left; }
+.lp > .cp-foto { width: 72px; height: 72px; }
+.lp.lp-com-controle > .cp-foto { width: 64px; height: 64px; }
+@media (max-width: 374px) {
+  .lp { gap: 10px; }
+  .lp > .cp-foto { width: 64px; height: 64px; }
+}
+.lp-corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.lp-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: 14px; font-weight: 500; line-height: 1.35; }
+.lp-nome b { font-weight: inherit; }
+.lp-sec { font-size: 13px; line-height: 1.35; color: var(--text-3); overflow-wrap: anywhere; }
+.lp-pe { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.lp-cols { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 8px; row-gap: 4px; margin: 0; }
+/* largura mínima por posição, para as colunas ficarem alinhadas de uma linha para a outra */
+.lp-col { display: flex; flex-direction: column; min-width: 5.6em; font-size: 13px; }
+.lp-col + .lp-col { min-width: 5em; }
+.lp-col dt { font-size: 13px; line-height: 1.3; color: var(--text-3); white-space: nowrap; }
+.lp-col dd { margin: 0; font-size: 14px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lp-col.lp-fim { margin-left: auto; align-items: flex-end; text-align: right; min-width: 0; }
+.lp-col.lp-fim dd { font-size: 16px; font-weight: 600; }
+.lp-t-mudo dd { color: var(--text-3); }
+.lp-t-aviso dd { color: var(--warning); }
+.lp-t-perigo dd { color: var(--danger); }
+.lp-t-ok dd { color: var(--success); }
+.lp-controle { flex: none; margin-left: auto; }
+.lp-extra { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; font-size: 13px; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+.lp-cel { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; text-align: left; }
+.itab .lp-cel { display: flex; align-items: flex-start; }
+/* nome sem espaço quebra dentro da célula em vez de ser cortado no cartão */
+.lp-cel-tx { min-width: 0; overflow-wrap: break-word; }
+.lp-cel-tx .cell-name small { display: block; }
+/* tablet, e no computador a tabela em janela ou painel estreito (`lp-quebra`): o nome quebra linha para a tabela caber sem
+   arrastar, e a foto não encosta na borda da linha */
+html[data-ui="tablet"] td:has(> .lp-cel), .lp-quebra td:has(> .lp-cel) { white-space: normal; padding-block: 6px; }
+html[data-ui="tablet"] td > .lp-cel .lp-cel-tx { min-width: 14ch; }
+@media print { .lp > .cp-foto, .lp-cel > .cp-foto { display: none; } }
