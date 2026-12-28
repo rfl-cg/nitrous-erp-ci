@@ -1,0 +1,17 @@
+/* Ficha do celular: atalhos lado a lado, dados em cartão, «Mais ações» no pé. */
+
+.cel-atalhos { display: flex; flex-wrap: wrap; gap: 8px; }
+/* nunca menor que o próprio texto: com letra grande o atalho desce de linha em vez de cortar */
+.cel .cel-atalhos .btn.cel-bt { flex: 1 1 auto; min-width: min-content; padding-inline: 8px; font-size: 14px; text-decoration: none; }
+
+.cel-dados > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; min-height: 52px; padding: 10px 16px; }
+.cel-dados > div + div { border-top: 1px solid var(--border); }
+.cel-dados dt { font-size: 14px; color: var(--text-2); }
+.cel-dados dd { min-width: 0; margin: 0 0 0 auto; overflow-wrap: anywhere; text-align: right; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cel-dados dd[data-tom="sucesso"] { color: var(--success); }
+.cel-dados dd[data-tom="aviso"] { color: var(--warning); }
+.cel-dados dd[data-tom="perigo"] { color: var(--danger); }
+.cel-dados dd[data-tom="info"] { color: var(--info); }
+
+.cel-rodape .cel-ficha-mais { width: 52px; height: 52px; border: 1px solid var(--border-strong); }
+.cel-ficha-so-outras { justify-content: flex-end; }

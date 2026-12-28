@@ -1,0 +1,1 @@
+tests/acesso-campos.spec.ts tests/mobile-avisos-venda.spec.ts tests/mobile-cadastro-etapas.spec.ts tests/mobile-casca-celular.spec.ts tests/mobile-console-dono.spec.ts tests/mobile-desempenho-fornecedor.spec.ts tests/mobile-fornecedor-etapas.spec.ts tests/mobile-sugestoes.spec.ts
