@@ -1,0 +1,27 @@
+/* Lista suspensa longa (ui/SelectBusca): o campo parece um `select` (seta à direita). Especificidade zero na aparência, para as
+   regras de `.f` e das tabelas continuarem valendo. */
+.sel-longa { position: relative; display: flex; width: 100%; min-width: 0; }
+:where(.sel-longa > input, .sel-longa-abrir) { flex: 1; width: 100%; min-width: 0; height: var(--btn-h); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); font: inherit; font-size: 13.5px; color: var(--text); text-align: left; cursor: pointer; }
+:where(.sel-longa > input, .sel-longa-abrir):focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.sel-longa.sel-longa > :is(input, .sel-longa-abrir) { padding-right: 28px; text-overflow: ellipsis; }
+.sel-longa.sel-longa > :disabled { cursor: default; opacity: 0.6; }
+.sel-longa-abrir > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sel-longa > .ic { position: absolute; top: 50%; right: 9px; width: 14px; height: 14px; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.sel-longa .lista.lista-sugestoes { width: max(100%, min(360px, 90vw)); right: auto; max-height: 280px; text-align: left; }
+.sel-longa .lista.lista-sugestoes[data-lado="fluxo"] { position: absolute; margin-top: 0; }
+.sel-longa .sel-op { overflow-wrap: anywhere; }
+/* a moldura é um `span` dentro do `Field`: sem isto herdava o estilo do título (opções em negrito e um segundo asterisco) */
+.f > span.sel-longa { font-size: 13.5px; font-weight: 400; color: var(--text); }
+.f.req > span.sel-longa::after { content: none; }
+/* em tabela a lista flutuante seria recortada pela rolagem lateral: entra no fluxo e a linha cresce (`revelarComLista`) */
+.table-wrap .sel-longa:has(> .lista) { flex-wrap: wrap; }
+.table-wrap .sel-longa > .lista.lista-sugestoes { position: static; flex: 0 0 100%; min-width: 220px; margin-top: 4px; }
+.table-wrap .sel-longa:has(> .lista) > .ic { top: 9px; transform: none; }
+.table-wrap tr:has(.sel-longa > .lista) > td { vertical-align: top; }
+/* nas colunas da venda (`.var-sel`, 150 px) o limite é da moldura, para a seta ficar junto do campo; aberta, ela alarga */
+.sel-longa > .var-sel { max-width: none; }
+.sel-longa:has(> .var-sel) { max-width: 150px; }
+.sel-longa:has(> .var-sel):has(> .lista) { max-width: 260px; }
+.sel-vazio { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--text-3); }
+.busca-folha [role="option"][aria-selected="true"] { font-weight: 600; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .sel-longa > :is(input, .sel-longa-abrir) { min-height: var(--tap, 44px); font-size: 16px; }
