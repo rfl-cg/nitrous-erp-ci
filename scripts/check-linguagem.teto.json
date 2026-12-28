@@ -1,0 +1,70 @@
+{
+  "api/internal/conversa/parser.go": {
+    "max": 1,
+    "motivo": "frase que o usuário digita no comando («costuma levar»): é reconhecimento de entrada, não texto do sistema"
+  },
+  "apps/web/src/assistente-ia/conversa/ligacao/ModoLigacao.tsx": {
+    "max": 1,
+    "motivo": "«Desligar» encerra a ligação por voz: é o termo do telefone"
+  },
+  "apps/web/src/lib/session.ts": {
+    "max": 1,
+    "motivo": "«trocar de loja»: troca de loja"
+  },
+  "apps/web/src/pages/campo/Layout.tsx": {
+    "max": 3,
+    "motivo": "«trocar de loja»: troca de loja"
+  },
+  "apps/web/src/pages/Configuracoes.tsx": {
+    "max": 1,
+    "motivo": "«Trocar e inativar»: troca de loja antes de inativar"
+  },
+  "apps/web/src/pages/configIndice.ts": {
+    "max": 1,
+    "motivo": "palavra de busca das configurações: quem digita o termo antigo encontra a tela"
+  },
+  "apps/web/src/pages/configurar/tela-conectar.tsx": {
+    "max": 1,
+    "motivo": "«Depois» adia a conexão do item"
+  },
+  "apps/web/src/pages/vendas/Devolucoes.tsx": {
+    "max": 1,
+    "motivo": "«trocar itens»: troca de mercadoria"
+  },
+  "apps/web/src/pages/vendas/Revisoes.tsx": {
+    "max": 4,
+    "motivo": "«Antes» e «Depois» comparam os valores de uma revisão já feita"
+  },
+  "apps/web/src/shell/Celular.tsx": {
+    "max": 1,
+    "motivo": "«Depois» adia a confirmação do celular"
+  },
+  "apps/web/src/shell/EscolhaLoja.tsx": {
+    "max": 3,
+    "motivo": "«Trocar de loja/empresa» e «Trocar e …»: troca de loja ou de empresa"
+  },
+  "apps/web/src/shell/SeletorEmpresa.tsx": {
+    "max": 3,
+    "motivo": "«Trocar de empresa»"
+  },
+  "apps/web/src/shell/Shell.tsx": {
+    "max": 4,
+    "motivo": "«Trocar de loja»"
+  },
+  "apps/web/src/shell/celular/CascaCelular.tsx": {
+    "max": 1,
+    "motivo": "«Trocar de loja»"
+  },
+  "apps/web/src/shell/celular/FolhaLojas.tsx": {
+    "max": 1,
+    "motivo": "«Trocar de loja»"
+  },
+  "apps/web/src/shell/celular/TelaConta.tsx": {
+    "max": 1,
+    "motivo": "«Trocar de loja»"
+  },
+  "apps/web/src/shell/modules.ts": {
+    "max": 2,
+    "motivo": "nome antigo dos grupos como palavra de busca do menu: quem digita o termo antigo encontra a tela"
+  }
+}
