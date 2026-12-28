@@ -1,0 +1,15 @@
+/* Foto por variação (CEL-09B): discreta, na coluna do nome da variação. */
+.fv-linha { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.fv-linha > .fv-nome { flex: 1; min-width: 0; }
+.fv { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.fv-foto { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text-2); overflow: hidden; }
+label.fv-foto { cursor: pointer; }
+label.fv-foto.ocupada { opacity: .5; cursor: progress; }
+.fv-foto:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fv-foto img { width: 100%; height: 100%; object-fit: cover; }
+.fv-foto > .ic { width: 18px; height: 18px; }
+.fv-foto img ~ .fv-marca { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; padding: 1px; border-radius: 4px; background: var(--surface); }
+.fv-foto:not(:has(img)) > .fv-marca { display: none; }
+.fv-origem { max-width: 56px; font-size: 11px; line-height: 1.2; text-align: center; color: var(--text-2); }
+html:is([data-ui="celular"], [data-ui="tablet"]) .fv-foto { width: 48px; height: 48px; }
+html:is([data-ui="celular"], [data-ui="tablet"]) .fv .icon-btn { min-width: 44px; min-height: 44px; }
