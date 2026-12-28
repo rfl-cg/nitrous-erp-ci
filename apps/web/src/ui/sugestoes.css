@@ -1,0 +1,23 @@
+/* Conteúdo das sugestões e o título da lista. A posição da lista é de `lista-sugestoes.css`; aqui, só a largura sob a busca das listas. */
+.sug { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: left; }
+.sug > .cp-foto { flex: none; }
+.sug-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sug-titulo { overflow-wrap: anywhere; color: var(--text); }
+.sug small { display: block; color: var(--text-3); font-size: 11.5px; overflow-wrap: anywhere; }
+:is(.sug, .lista-sugestoes, .busca-folha, .realce-busca) mark { background: none; color: var(--accent-text); font-weight: 600; }
+.sug .lp-cols { flex: none; flex-wrap: nowrap; }
+.sug .lp-col { align-items: flex-end; text-align: right; min-width: 0; }
+.lista.lista-sugestoes[data-titulo]::before { content: attr(data-titulo); display: block; padding: 6px 10px 4px; font-size: 11.5px; line-height: 1.35; color: var(--text-3); overflow-wrap: anywhere; }
+
+div.filter-input { position: relative; cursor: text; }
+div.filter-input > .ic { flex: none; }
+.filter-input.com-mic { padding-right: 2px; }
+/* dentro de uma janela o campo é uma linha: a lista não entra no fluxo dela */
+div.filter-input .lista.lista-sugestoes[data-lado="fluxo"] { position: absolute; margin-top: 0; }
+div.filter-input .lista.lista-sugestoes { width: max(100%, min(380px, 90vw)); right: auto; max-height: 320px; color: var(--text); cursor: default; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) div.filter-input .lista.lista-sugestoes { max-height: 232px; }
+html[data-ui="celular"] div.filter-input .lista.lista-sugestoes { width: 100%; }
+/* No toque a lista se pendura na barra inteira, não no campo: os filtros e «Visões», que quebram em linhas abaixo dele, continuam
+   à vista e tocáveis. */
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .toolbar:has(> .filter-input > .lista) { position: relative; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .toolbar > div.filter-input:has(> .lista) { position: static; }
