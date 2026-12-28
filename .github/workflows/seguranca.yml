@@ -1,0 +1,53 @@
+# Varredura de segurança do nosso próprio app (PEN-01b/PEN-02), no espelho público de testes.
+# Só roda em branches `seg-*` (disparado por ~/nitrous-cache/bin/publica-ci.sh <worktree> seg-<nome>).
+# O alvo é SEMPRE a pilha que o próprio job sobe no runner (API em contêiner, banco e Mailpit locais, só 127.0.0.1). Nunca produção.
+# Etapas (scripts/pentest-scan.sh): OWASP ZAP baseline (web e API) e api-scan a partir do OpenAPI (só regras passivas), nuclei com modelos
+# seguros (sem fuzz, brute force nem DoS) e as sondas ativas de scripts/pentest-sondas.mjs contra uma API em modo de produção.
+# Relatórios (ZAP html/json, nuclei jsonl, sondas json/md, logs) sobem como artefato.
+name: Segurança (ZAP, nuclei e sondas)
+
+on:
+  push:
+    branches: ['seg-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  varredura:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Postgres e Mailpit (mesmos do ambiente de dev)
+        run: docker compose -f deploy/compose.dev.yml up -d --wait postgres mailpit
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: build da web (a API a serve, como em produção)
+        run: cd apps/web && npx vite build >/dev/null
+      - name: varredura (pilha isolada em 127.0.0.1 do runner)
+        env:
+          SAIDA: ${{ github.workspace }}/pentest-saida
+          PEN_DISCO_MIN_GB: "4"
+          PEN_WEB_PELA_API: "1"
+          PEN_ALTERAR_SENHAS: "1"
+        run: bash scripts/pentest-scan.sh gh
+      - name: resumo
+        if: always()
+        run: node scripts/pentest-resumo.mjs "${{ github.workspace }}/pentest-saida" | tee -a "$GITHUB_STEP_SUMMARY" > pentest-saida/resumo.md || true
+      - name: relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-seguranca
+          path: pentest-saida
+          retention-days: 14
+          if-no-files-found: ignore
