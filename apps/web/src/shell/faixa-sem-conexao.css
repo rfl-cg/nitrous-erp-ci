@@ -1,0 +1,7 @@
+/* ROB-22: faixa «Sem conexão». Entra de baixo para cima (nunca passa por cima da barra superior, nem no meio da transição). Fixa, sem empurrar a página; só transform/opacity; sem degradê nem vidro. */
+.faixa-rede { position: fixed; z-index: 55; top: calc(var(--top-h, 52px) + var(--safe-t, 0px) + 8px); left: 50%; max-width: calc(100vw - 32px); transform: translate(-50%, 8px); opacity: 0; visibility: hidden; pointer-events: none; transition: transform var(--base, 200ms) var(--ease), opacity var(--base, 200ms), visibility 0s linear var(--base, 200ms); }
+.faixa-rede[data-aberta="true"] { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition-delay: 0s; }
+.faixa-rede-in { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-size: 13.5px; font-weight: 500; box-shadow: var(--float-shadow); }
+.faixa-rede[data-fase="voltou"] .faixa-rede-in { background: var(--success-bg); color: var(--success); }
+.faixa-rede-in .ic { flex: none; width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .faixa-rede { transform: translate(-50%, 0); transition: opacity 1ms, visibility 0s; } }
