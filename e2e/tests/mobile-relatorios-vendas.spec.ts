@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+import { apiLogada, cadastrarEmpresa, emailUnico } from "./helpers/empresa";
+import { semRolagemLateral, LARGURAS_COMPLETAS, emTodasAsLarguras } from "./helpers/layout";
+import { hoje as hojeBR } from "./datas";
+import { TEMPO } from "./helpers/tempos";
+
+test("R-02 gera vendas, troca o período e exporta nos quatro perfis", async ({ browser }) => {
+ test.setTimeout(TEMPO.fluxo);
+ const {baseURL, viewport, hasTouch, isMobile, deviceScaleFactor}=test.info().project.use;
+ const page=await browser.newPage({baseURL, viewport, hasTouch, isMobile, deviceScaleFactor});
+ await page.addInitScript(() => {
+   (window as unknown as {__impressoes:number}).__impressoes=0;
+   window.print=()=>{(window as unknown as {__impressoes:number}).__impressoes++;};
+ });
+ try {
+ const email=emailUnico('r02', test.info());
+ await cadastrarEmpresa(page, 'Relatório Vendas', email, { nome: 'Admin R02' });
+ const { get, post } = await apiLogada(page.request, email);
+ const cliente=await post('/clientes',{tipo_pessoa:'PF',nome:'Cliente R02',documento:'52998224725'});
+ const me=await get('/auth/me');
+ const servico=await post('/servicos',{nome:'Serviço R02',custo:'60',valor_venda:'100',lojas:[{loja_id:me.loja_atual.id}]});
+ const situacoes=await get('/situacoes-pedido');
+ const situacao=situacoes.find((x:{etapa:string;nome:string})=>x.etapa==='venda' && x.nome==='Concretizada');
+ const hoje=hojeBR();
+ await post('/vendas',{cliente_id:cliente.id,data:hoje,situacao_id:situacao.id,itens:[{item_id:servico.id,quantidade:'1'}]});
+ await page.goto('/relatorios/vendas');
+ await page.getByTestId('relatorio-vendas').click();
+ await expect(page.getByRole('heading',{name:'Relatório de vendas',exact:true})).toBeVisible();
+ await expect(page.getByTestId('rel-cartoes')).toContainText('Valor total');
+ await expect(page.getByTestId('rel-tabela')).toContainText('Cliente R02');
+ await expect(page.getByTestId('rel-cartoes')).toContainText('R$ 100,00');
+ await expect(page.getByTestId('rel-cartoes')).toContainText('Markup 66,67% · Margem 40,00%');
+ await page.getByTestId('rel-colunas').click();
+ await expect(page.getByTestId('coluna-markup')).not.toBeChecked();
+ await expect(page.getByTestId('coluna-margem_venda')).not.toBeChecked();
+ await page.getByTestId('coluna-markup').check();
+ await page.getByTestId('coluna-margem_venda').check();
+ await page.keyboard.press('Escape');
+ await expect(page.getByTestId('rel-tabela')).toContainText('66,67%');
+ await expect(page.getByTestId('rel-tabela')).toContainText('40,00%');
+ await page.getByTestId('rel-busca').click();
+ await page.getByTestId('filtro-detalhado').selectOption('nao');
+ await page.getByTestId('rel-gerar').click();
+ await expect(page.getByTestId('rel-tabela')).toBeHidden();
+ await expect(page.getByTestId('rel-imprimir')).toBeEnabled();
+ await page.getByTestId('rel-imprimir').click();
+ expect(await page.evaluate(()=>(window as unknown as {__impressoes:number}).__impressoes)).toBe(1);
+ await page.getByTestId('filtro-detalhado').selectOption('sim');
+ await page.getByTestId('rel-gerar').click();
+ await expect(page.getByTestId('rel-tabela')).toContainText('Cliente R02');
+ await page.getByTestId('rel-busca').click();
+ await page.getByTestId('rel-exportar').click();
+ const arquivo=page.waitForEvent('download');
+ await page.getByTestId('rel-exportar-csv').click();
+ expect((await arquivo).suggestedFilename()).toContain('relatorio-vendas');
+ await page.getByTestId('rel-periodo').click();
+ await page.getByRole('button',{name:'Mês passado',exact:true}).click();
+ await expect(page.getByText('Nenhum resultado para estes filtros')).toBeVisible();
+ await page.getByTestId('rel-busca').click();
+ await expect(page.getByTestId('filtro-considerar_frete')).toBeVisible();
+ await page.getByTestId('rel-periodo').click();
+ await page.getByRole('button',{name:'Este mês',exact:true}).click();
+ await emTodasAsLarguras(page, async ({ width, tema }) => {
+  await semRolagemLateral(page, { referencia: "janela", repetir: true, mensagem: `Estouro horizontal em ${width}px / ${tema}` });
+  await expect(page.getByTestId('rel-cartoes')).toContainText('Markup 66,67% · Margem 40,00%');
+  await page.screenshot({path:test.info().outputPath(`relatorio-${width}-${tema}.png`),fullPage:true});
+ }, { larguras: LARGURAS_COMPLETAS });
+ await page.goto('/painel');
+ const periodo=page.getByRole('combobox',{name:'Período'});
+ const trintaDias=page.getByRole('button',{name:'30 dias',exact:true});
+ await expect(periodo.or(trintaDias)).toBeVisible();
+ if (await periodo.isVisible()) await periodo.selectOption('30d');
+ else await trintaDias.click();
+ const lucro=page.locator('.pn-w[data-tipo="kpi_lucro"]');
+ await emTodasAsLarguras(page, async ({ width, tema }) => {
+  await expect(lucro.locator('.pn-lucro-taxas dt')).toHaveText(['Markup', 'Margem']);
+  await expect(lucro.locator('.pn-lucro-taxas dd')).toHaveText(['66,7%', '40,0%']);
+  await expect.poll(()=>lucro.evaluate(el=>el.scrollWidth-el.clientWidth),{message:`Estouro no painel em ${width}px / ${tema}`}).toBeLessThanOrEqual(0);
+ }, { larguras: LARGURAS_COMPLETAS });
+ } finally {await page.close();}
+});
