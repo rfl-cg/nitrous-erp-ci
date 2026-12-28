@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dia de pagamento (layout 2.5): parcelas pagas (FinancialTransactionsAccounts), uma antecipada com taxa única, e o depósito (Payments).
+     Exemplo oficial: https://conciliacao.stone.com.br/reference/arquivo-completo -->
+<Conciliation>
+  <Header>
+    <GenerationDateTime>20261217050000</GenerationDateTime>
+    <Document>11222333000181</Document>
+    <PaymentProfileId>pp-0001</PaymentProfileId>
+    <PoiType>POS</PoiType>
+    <LayoutVersion>2.5</LayoutVersion>
+    <FileId>2</FileId>
+    <ReferenceDate>20261216</ReferenceDate>
+  </Header>
+  <FinancialTransactions />
+  <FinancialTransactionsAccounts>
+    <Transaction>
+      <Events><Payments>1</Payments></Events>
+      <AcquirerTransactionKey>NSU-0001</AcquirerTransactionKey>
+      <CaptureLocalDateTime>20261116101500</CaptureLocalDateTime>
+      <PaymentMethod>Card</PaymentMethod>
+      <Installments>
+        <Installment><InstallmentNumber>1</InstallmentNumber><GrossAmount>100.000000</GrossAmount><NetAmount>96.750000</NetAmount><PaymentDate>20261216</PaymentDate><MdrAmount>3.250000</MdrAmount><PaymentKey>ad1d2d71-4a7e-4a20-8148-970ac66950d9</PaymentKey></Installment>
+      </Installments>
+    </Transaction>
+    <Transaction>
+      <Events><Payments>1</Payments></Events>
+      <AcquirerTransactionKey>NSU-0002</AcquirerTransactionKey>
+      <PaymentMethod>Card</PaymentMethod>
+      <Installments>
+        <Installment><InstallmentNumber>1</InstallmentNumber><GrossAmount>50.000000</GrossAmount><NetAmount>47.250000</NetAmount><PaymentDate>20261216</PaymentDate><SaleFee>2.750000</SaleFee><AdvancedReceivableOriginalPaymentDate>20261117</AdvancedReceivableOriginalPaymentDate><PaymentKey>ad1d2d71-4a7e-4a20-8148-970ac66950d9</PaymentKey></Installment>
+      </Installments>
+    </Transaction>
+  </FinancialTransactionsAccounts>
+  <Payments>
+    <Payment>
+      <Id>900123</Id>
+      <WalletTypeId>3</WalletTypeId>
+      <WalletNatureId>1</WalletNatureId>
+      <TotalAmount>144.000000</TotalAmount>
+      <FavoredBankAccount><Ispb>00000000</Ispb><BankBranch>0001</BankBranch><BankAccountNumber>123456</BankAccountNumber></FavoredBankAccount>
+    </Payment>
+  </Payments>
+  <Trailer><PaidInstallmentsQuantity>2</PaidInstallmentsQuantity></Trailer>
+</Conciliation>
