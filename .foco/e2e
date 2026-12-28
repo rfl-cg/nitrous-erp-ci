@@ -1,0 +1,1 @@
+tests/mobile-estoque-integridade.spec.ts tests/mobile-cf10-casas-decimais.spec.ts tests/mobile-erro-apoio-estoque.spec.ts tests/mobile-erro-listas-vendas-estoque.spec.ts tests/mobile-linha-produto.spec.ts tests/mobile-contagem.spec.ts tests/mobile-contagem-ciclica.spec.ts tests/mobile-teclado-linhas.spec.ts tests/mobile-sugestoes.spec.ts
