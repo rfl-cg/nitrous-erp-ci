@@ -1,0 +1,11 @@
+.plano-pagina { min-width: 0; max-width: 760px; }
+.plano-pagina .plano-card { margin-bottom: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.plano-pagina .plano-card p { margin: 6px 0 0; color: var(--text-2); font-size: 13.5px; line-height: 1.5; }
+.plano-pagina .plano-card > b { display: block; font-size: 14px; font-weight: 600; }
+.plano-pagina .plano-vencido { border-color: var(--danger); background: var(--danger-bg); }
+.plano-pagina .plano-vencido p { color: var(--text); }
+.plano-pagina .plano-linha { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.plano-pagina .plano-linha:last-of-type { border-bottom: 0; }
+.plano-pagina .plano-linha span { color: var(--text-2); }
+.plano-pagina .plano-linha small { color: var(--text-2); font-weight: 400; }
+.plano-pagina .plano-nota { margin-top: 8px; }
