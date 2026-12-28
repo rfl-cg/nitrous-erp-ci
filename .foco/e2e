@@ -1,0 +1,1 @@
+tests/mobile-estoque-celular.spec.ts tests/mobile-estoque.spec.ts tests/mobile-transferencia-transito.spec.ts tests/mobile-lotes-validade.spec.ts tests/mobile-lote-rastreio.spec.ts tests/mobile-etiqueta-lote.spec.ts tests/mobile-lista-espera.spec.ts tests/mobile-custo-loja.spec.ts tests/mobile-perda-estoque.spec.ts
