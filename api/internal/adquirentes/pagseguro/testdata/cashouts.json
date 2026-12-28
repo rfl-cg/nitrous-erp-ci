@@ -1,0 +1,43 @@
+{
+ "detalhes": [
+  {
+   "tipo_registro": "4",
+   "estabelecimento": "126984538",
+   "data_cashout": "2026-12-16",
+   "codigo_ur": "UR-VISA",
+   "codigo_cashout": "CO-20261216",
+   "arranjo_pagamento": "CREDIT_VISA",
+   "valor_cashout": 97.5,
+   "tipo_cashout": "Banco",
+   "cod_banco": "341",
+   "banco_agencia": "1234",
+   "conta_banco": "56789-0"
+  },
+  {
+   "tipo_registro": "4",
+   "estabelecimento": "126984538",
+   "data_cashout": "2026-12-16",
+   "codigo_ur": "UR-MASTERCARD",
+   "codigo_cashout": "CO-20261216",
+   "arranjo_pagamento": "CREDIT_MASTERCARD",
+   "valor_cashout": 96.5,
+   "tipo_cashout": "Banco",
+   "cod_banco": "341",
+   "banco_agencia": "1234",
+   "conta_banco": "56789-0"
+  },
+  {
+   "tipo_registro": "4",
+   "estabelecimento": "126984538",
+   "data_cashout": "2026-12-16",
+   "codigo_ur": "UR-ELO",
+   "codigo_cashout": "CO-20261216",
+   "arranjo_pagamento": "CREDIT_ELO",
+   "valor_cashout": 145.5,
+   "tipo_cashout": "Banco",
+   "cod_banco": "341",
+   "banco_agencia": "1234",
+   "conta_banco": "56789-0"
+  }
+ ]
+}
