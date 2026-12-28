@@ -1,0 +1,1 @@
+tests/acesso-limite-aprovacao.spec.ts tests/mobile-campo-prospeccao.spec.ts tests/mobile-lista-cartoes.spec.ts tests/mobile-periodo-inicial-fuso.spec.ts tests/mobile-teclado-linhas.spec.ts tests/mobile-entregas-acompanhamento.spec.ts tests/mobile-banco-sicredi.spec.ts tests/mobile-nfse-acoes.spec.ts tests/mobile-cel-08.spec.ts
