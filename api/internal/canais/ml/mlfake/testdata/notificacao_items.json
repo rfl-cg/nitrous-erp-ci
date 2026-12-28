@@ -1,0 +1,10 @@
+{
+  "_id": "b7e2d3f1-0000-4bbb-8d4f-abcdef012345",
+  "topic": "items",
+  "resource": "/items/MLB3000000001",
+  "user_id": 1001,
+  "application_id": 1234567890123456,
+  "sent": "2026-11-20T14:00:00.100Z",
+  "attempts": 1,
+  "received": "2026-11-20T14:00:00.050Z"
+}
