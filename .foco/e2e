@@ -1,0 +1,1 @@
+tests/mobile-recebimento-tolerancia.spec.ts tests/mobile-situacoes-cancela.spec.ts tests/mobile-field-rotulo.spec.ts tests/mobile-etiquetas-arrastar.spec.ts tests/mobile-etiquetas-teto.spec.ts tests/mobile-imprimir-compartilhar.spec.ts
