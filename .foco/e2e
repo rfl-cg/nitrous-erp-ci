@@ -1,0 +1,1 @@
+tests/mobile-cel-08.spec.ts tests/devolucoes.spec.ts tests/comissoes.spec.ts tests/mobile-comissoes-fechar.spec.ts tests/mobile-devolucao-por-nota.spec.ts tests/mobile-vale-troca.spec.ts tests/mobile-vale-validade.spec.ts tests/mobile-garantia.spec.ts tests/mobile-flex.spec.ts tests/mobile-metas.spec.ts tests/mobile-erro-listas-vendas-estoque.spec.ts
