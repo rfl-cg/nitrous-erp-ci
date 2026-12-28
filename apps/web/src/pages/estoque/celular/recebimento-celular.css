@@ -1,0 +1,94 @@
+/* Recebimento de mercadoria pela câmera no celular (CEL-11, desenhos receber.webp e confere.webp). */
+
+.rec-sobre {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+}
+.rec-sobre:focus { outline: none; }
+.rec-sobre > .cel-tela { min-height: 100%; }
+.rec-sobre .cel-topo h1 { display: block; overflow: visible; font-size: min(20px, 5.6vw); }
+.rec-sobre :is(input, select, textarea) { font-size: 16px; max-width: 100%; box-sizing: border-box; }
+.rec-sobre .cel-cartao > .lp-lista > .lp { padding-inline: 16px; }
+.rec-sobre .cel-cartao > .lp { padding-inline: 16px; }
+
+/* Uma só ação preenchida na tela: a do rodapé */
+.rec-sobre .aprov-caixa .btn.primary { background: transparent; border-color: var(--border-strong); color: var(--text); box-shadow: none; }
+.rec-sobre .aprov-caixa .btn.primary::after { content: none; }
+.rec-sobre .aprov-caixa .btn { min-height: 44px; }
+
+/* ---------- Leitor e retorno ---------- */
+.rec-res-ok { color: var(--success); font-weight: 500; }
+.rec-res-erro { color: var(--danger); font-weight: 500; }
+.rec-nota { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--text-2); overflow-wrap: anywhere; }
+.rec-alerta { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--danger-bg); color: var(--danger); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.rec-mudo { margin: 0; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; }
+
+/* ---------- Cartão e controles de quantidade ---------- */
+.rec-cartao { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; overflow-wrap: anywhere; }
+.rec-cartao :is(h2, h3, p) { margin: 0; }
+.rec-cartao h2 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.rec-cartao h3 { font-size: 15px; font-weight: 600; line-height: 1.3; }
+
+.rec-ultimo-titulo { margin: 0; font-size: 13px; font-weight: 600; color: var(--text-2); padding: 10px 16px 0; }
+.rec-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+.rec-bt-tudo { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: 14px; }
+.rec-bt-lote { align-self: flex-start; min-height: 44px; padding: 0 10px; font-size: 14px; }
+.rec-erro-campo { display: block; margin-top: 4px; font-size: 13px; color: var(--danger); overflow-wrap: anywhere; }
+.rec-avaria-linha { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; min-width: 0; }
+.rec-avaria-linha label { font-size: 13px; color: var(--text-2); }
+.rec-avaria-linha input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.rec-avaria-linha input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- Etapa Conferir (desenho confere.webp) ---------- */
+.rec-div-nota { display: block; margin-top: 4px; font-size: 13.5px; overflow-wrap: anywhere; }
+.rec-div-ok { color: var(--text-2); }
+.rec-div-alerta { color: var(--danger); font-weight: 500; }
+.rec-avaria-box { display: flex; flex-direction: column; gap: 10px; }
+.rec-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rec-campo label { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rec-campo :is(input, select) { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.rec-campo :is(input, select).invalid { border-color: var(--danger); border-width: 2px; }
+.rec-campo-com-foto { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.rec-campo-com-foto input { flex: 1; min-width: 0; }
+.rec-bt-foto { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rec-bt-foto:active { background: var(--hover); }
+.rec-bt-foto:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rec-bt-foto svg { width: 22px; height: 22px; }
+
+.rec-fotos { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.rec-foto-item { position: relative; display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.rec-foto-item img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; }
+.rec-foto-nome { flex: 1; min-width: 0; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.rec-foto-rm { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); cursor: pointer; touch-action: manipulation; }
+.rec-foto-rm:active { background: var(--hover); }
+.rec-foto-rm:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.rec-pendente-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.rec-pendente-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rec-pendente-texto strong { font-size: 15px; font-weight: 600; }
+.rec-pendente-texto span { font-size: 13.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.rec-pendente-selo { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--warning-bg); color: var(--warning); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+
+/* ---------- Folha de escolha quando código é ambíguo ---------- */
+.rec-cand-lista { list-style: none; margin: 0; padding: 0; }
+.rec-cand-lista > li + li { border-top: 1px solid var(--border); }
+.rec-cand-bt { width: 100%; display: flex; flex-direction: column; gap: 2px; min-height: 52px; padding: 10px 4px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.rec-cand-bt:active { background: var(--hover); }
+.rec-cand-bt:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rec-cand-bt strong { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.rec-cand-bt small { font-size: 13px; color: var(--text-2); }
+
+/* ---------- Conclusão ---------- */
+.rec-feito-topo { display: flex; align-items: center; gap: 10px; }
+.rec-feito-ic { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--success-bg); color: var(--success); }
+.rec-feito-ic svg { width: 20px; height: 20px; }
+.rec-feito-aviso { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 13.5px; line-height: 1.4; }
+.rec-feito-ok { margin: 0; font-size: 13.5px; color: var(--success); font-weight: 500; }
+
+/* CamposLote dentro da linha de produto no celular */
+.rec-sobre .lote-campos { margin-top: 10px; }
+.rec-sobre .lote-campos .f :is(input, select) { min-height: 44px; font-size: 16px; }
+.rec-recolhivel-corpo { display: flex; flex-direction: column; gap: 10px; }
