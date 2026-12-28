@@ -1,0 +1,146 @@
+name: nitrous-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: nitrous
+      POSTGRES_PASSWORD: nitrous
+      POSTGRES_DB: nitrous
+    ports: ["5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nitrous"]
+      interval: 2s
+      retries: 30
+  api:
+    build: ../api
+    environment:
+      NITROUS_ENV: dev
+      NITROUS_TRUSTED_PROXIES: ${NITROUS_TRUSTED_PROXIES:-}
+      # Limite de login/cadastro por IP e por minuto (padrão da API: 30). O E2E faz centenas de cadastros e logins do mesmo IP.
+      NITROUS_LIMITE_IP_POR_MIN: ${NITROUS_LIMITE_IP_POR_MIN:-100000}
+      NITROUS_LIMITE_CADASTRO_IP_HORA: ${NITROUS_LIMITE_CADASTRO_IP_HORA:-100000}
+      NITROUS_LIMITE_CADASTRO_EMAIL: ${NITROUS_LIMITE_CADASTRO_EMAIL:-100000}
+      NITROUS_LIMITE_CADASTRO_CNPJ: ${NITROUS_LIMITE_CADASTRO_CNPJ:-100000}
+      NITROUS_TURNSTILE_SITE_KEY: ${NITROUS_TURNSTILE_SITE_KEY:-}
+      NITROUS_TURNSTILE_SECRET: ${NITROUS_TURNSTILE_SECRET:-}
+      NITROUS_DATABASE_URL: postgres://nitrous_app:nitrous_app@postgres:5432/nitrous?sslmode=disable
+      NITROUS_DATABASE_ADMIN_URL: postgres://nitrous:nitrous@postgres:5432/nitrous?sslmode=disable
+      NITROUS_DATABASE_SYS_URL: postgres://nitrous_sys:nitrous_sys@postgres:5432/nitrous?sslmode=disable
+      NITROUS_JWT_SECRET: dev-secret-troque-em-producao-0123456789
+      NITROUS_CONSULTAS_FAKE: ${NITROUS_CONSULTAS_FAKE:-}
+      NITROUS_MAPAS_FAKE: ${NITROUS_MAPAS_FAKE:-}
+      NITROUS_PUSH_FALSO: ${NITROUS_PUSH_FALSO:-} # LX-12: enviador de push falso (E2E); sem chaves VAPID o push fica desligado
+      # NFS-e pelo emissor simulado (sem Sefin, sem validade fiscal): "1" no E2E da CI e em desenvolvimento sem certificado. Nunca em produção.
+      NITROUS_NFSE_SIMULADO: ${NITROUS_NFSE_SIMULADO:-}
+      NITROUS_APP_URL: http://localhost:5173
+      NITROUS_PUBLIC_API_URL: ${NITROUS_PUBLIC_API_URL:-http://localhost:8080}
+      NITROUS_SMTP_ADDR: mailpit:1025
+      # WhatsApp: no dev sai pelo simulador (nada vai para a rede); o código aparece em GET /v1/teste/whatsapp?numero=+55...
+      NITROUS_WHATSAPP_PROVEDOR: ${NITROUS_WHATSAPP_PROVEDOR:-simulado}
+      NITROUS_WHATSAPP_EVOLUTION_URL: ${NITROUS_WHATSAPP_EVOLUTION_URL:-}
+      NITROUS_WHATSAPP_EVOLUTION_KEY: ${NITROUS_WHATSAPP_EVOLUTION_KEY:-}
+      # Assistente pelo WhatsApp (WA-02): segredo (mín. 32 caracteres) que a Evolution envia no webhook; vazio = atendente desligado
+      NITROUS_WHATSAPP_WEBHOOK_SEGREDO: ${NITROUS_WHATSAPP_WEBHOOK_SEGREDO:-}
+      NITROUS_WHATSAPP_WEBHOOK_URL: ${NITROUS_WHATSAPP_WEBHOOK_URL:-}
+      NITROUS_GITHUB_ISSUES_TOKEN: ${NITROUS_GITHUB_ISSUES_TOKEN:-}
+      # Telegram (CON-11): sem token só funcionam os bots próprios; NITROUS_TELEGRAM_FALSO=1 monta o Telegram de mentira em /v1/teste/telegram (nunca em produção)
+      NITROUS_TELEGRAM_BOT_TOKEN: ${NITROUS_TELEGRAM_BOT_TOKEN:-}
+      NITROUS_TELEGRAM_WEBHOOK_SECRET: ${NITROUS_TELEGRAM_WEBHOOK_SECRET:-}
+      NITROUS_TELEGRAM_FALSO: ${NITROUS_TELEGRAM_FALSO:-}
+      NITROUS_ADMIN_PRODUTO_EMAILS: ${NITROUS_ADMIN_PRODUTO_EMAILS:-}
+      NITROUS_FISCAL_KEY: ${NITROUS_FISCAL_KEY:-}
+      NITROUS_FISCAL_KEY_ID: ${NITROUS_FISCAL_KEY_ID:-}
+      NITROUS_FISCAL_KEYS_ANTERIORES: ${NITROUS_FISCAL_KEYS_ANTERIORES:-}
+      NITROUS_ML_CLIENT_ID: ${NITROUS_ML_CLIENT_ID:-}
+      NITROUS_ML_CLIENT_SECRET: ${NITROUS_ML_CLIENT_SECRET:-}
+      # Melhor Envio (ME-01): vazios = o cartão da Central fica «aguardando credenciais»
+      NITROUS_ME_CLIENT_ID: ${NITROUS_ME_CLIENT_ID:-}
+      NITROUS_ME_CLIENT_SECRET: ${NITROUS_ME_CLIENT_SECRET:-}
+      NITROUS_ME_SANDBOX_CLIENT_ID: ${NITROUS_ME_SANDBOX_CLIENT_ID:-}
+      NITROUS_ME_SANDBOX_CLIENT_SECRET: ${NITROUS_ME_SANDBOX_CLIENT_SECRET:-}
+      NITROUS_ME_SANDBOX_URL: ${NITROUS_ME_SANDBOX_URL:-}
+      NITROUS_ME_CONTATO_EMAIL: ${NITROUS_ME_CONTATO_EMAIL:-}
+      NITROUS_MAGALU_CLIENT_ID: ${NITROUS_MAGALU_CLIENT_ID:-}
+      NITROUS_MAGALU_CLIENT_SECRET: ${NITROUS_MAGALU_CLIENT_SECRET:-}
+      NITROUS_MAGALU_WEBHOOK_SECRET: ${NITROUS_MAGALU_WEBHOOK_SECRET:-}
+      NITROUS_AMAZON_APP_ID: ${NITROUS_AMAZON_APP_ID:-}
+      NITROUS_AMAZON_CLIENT_ID: ${NITROUS_AMAZON_CLIENT_ID:-}
+      NITROUS_AMAZON_CLIENT_SECRET: ${NITROUS_AMAZON_CLIENT_SECRET:-}
+      NITROUS_AMAZON_APP_RASCUNHO: ${NITROUS_AMAZON_APP_RASCUNHO:-}
+      # Versão do QR Code da NFC-e (2 padrão; 3 conforme a NT 2025.001, X-16).
+      NITROUS_FISCAL_NFCE_QR_VERSAO: ${NITROUS_FISCAL_NFCE_QR_VERSAO:-}
+      NITROUS_FISCAL_VALOR_LIQUIDO: ${NITROUS_FISCAL_VALOR_LIQUIDO:-}
+      # "simulado": nenhuma nota vai à SEFAZ (E2E e demonstração; recusado em produção). Vazio = motor próprio.
+      NITROUS_FISCAL_EMISSOR: ${NITROUS_FISCAL_EMISSOR:-}
+      # Consulta automática das notas de compras (DF-e): minutos entre as rodadas. Em dev e na CI fica desligada (0): nada sai sozinho; o E2E dispara a rodada pela API (só com o emissor simulado).
+      NITROUS_DFE_INTERVALO_MIN: ${NITROUS_DFE_INTERVALO_MIN:-0}
+      NITROUS_SENTRY_DSN: ${NITROUS_SENTRY_DSN:-}
+      NITROUS_SENTRY_WEB_DSN: ${NITROUS_SENTRY_WEB_DSN:-}
+      NITROUS_SENTRY_WEB_TRACES_SAMPLE_RATE: ${NITROUS_SENTRY_WEB_TRACES_SAMPLE_RATE:-}
+      NITROUS_SENTRY_WEB_REPLAYS_ON_ERROR_SAMPLE_RATE: ${NITROUS_SENTRY_WEB_REPLAYS_ON_ERROR_SAMPLE_RATE:-}
+      NITROUS_SENTRY_ENV: ${NITROUS_SENTRY_ENV:-}
+      NITROUS_SENTRY_RELEASE: ${NITROUS_SENTRY_RELEASE:-}
+      NITROUS_SENTRY_TRACES_SAMPLE_RATE: ${NITROUS_SENTRY_TRACES_SAMPLE_RATE:-}
+      # IA: preencha em deploy/.env (veja .env.example). Sem chave, o provedor fica desligado.
+      NITROUS_AI_PADRAO: ${NITROUS_AI_PADRAO:-anthropic}
+      NITROUS_IA_PROVEDOR: ${NITROUS_IA_PROVEDOR:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      NITROUS_AI_ANTHROPIC_KEY: ${NITROUS_AI_ANTHROPIC_KEY:-}
+      NITROUS_AI_ANTHROPIC_MODEL: ${NITROUS_AI_ANTHROPIC_MODEL:-}
+      NITROUS_AI_OPENAI_KEY: ${NITROUS_AI_OPENAI_KEY:-}
+      NITROUS_AI_OPENAI_MODEL: ${NITROUS_AI_OPENAI_MODEL:-}
+      NITROUS_AI_DEEPSEEK_KEY: ${NITROUS_AI_DEEPSEEK_KEY:-}
+      NITROUS_AI_DEEPSEEK_MODEL: ${NITROUS_AI_DEEPSEEK_MODEL:-}
+      NITROUS_AI_OPENCODE_KEY: ${NITROUS_AI_OPENCODE_KEY:-}
+      NITROUS_AI_OPENCODE_MODEL: ${NITROUS_AI_OPENCODE_MODEL:-}
+      NITROUS_AI_OPENCODE_URL: ${NITROUS_AI_OPENCODE_URL:-}
+      NITROUS_AI_DEEPSEEK_VISAO: ${NITROUS_AI_DEEPSEEK_VISAO:-}
+      NITROUS_AI_OPENCODE_VISAO: ${NITROUS_AI_OPENCODE_VISAO:-}
+      NITROUS_AI_MONITOR_PROVEDOR: ${NITROUS_AI_MONITOR_PROVEDOR:-}
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  # Evolution API (WA-01), só para testar o WhatsApp de verdade na sua máquina: NÃO sobe com `up` comum (perfil `evolution`).
+  #   docker compose -f deploy/compose.dev.yml --profile evolution up -d --no-deps evolution
+  # Precisa do banco `evolution` (criado por postgres-init/02-evolution.sql em volume novo; em volume antigo:
+  #   docker compose -f deploy/compose.dev.yml exec postgres psql -U nitrous -c "CREATE DATABASE evolution").
+  # Só escuta em 127.0.0.1:8081. Aponte a API com NITROUS_WHATSAPP_PROVEDOR=evolution, NITROUS_WHATSAPP_EVOLUTION_URL=http://evolution:8080
+  # e a chave EVOLUTION_DEV_KEY. Número de verdade = risco de banimento; use um chip de teste.
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.7
+    profiles: ["evolution"]
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      SERVER_TYPE: http
+      SERVER_PORT: "8080"
+      AUTHENTICATION_API_KEY: ${EVOLUTION_DEV_KEY:-troque-esta-chave-de-dev}
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://nitrous:nitrous@postgres:5432/evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: nitrous-dev
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_LABELS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      WEBHOOK_GLOBAL_ENABLED: "false"
+      TELEMETRY_ENABLED: "false"
+      LOG_LEVEL: ERROR,WARN
+    volumes:
+      - evolution_instances:/evolution/instances
+    mem_limit: 400m
+    depends_on:
+      postgres: { condition: service_healthy }
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"]
+volumes:
+  pgdata:
+  evolution_instances:
