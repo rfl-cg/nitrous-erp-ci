@@ -1,0 +1,48 @@
+/*
+ * Catálogo para o cliente (VC-10): tela cheia, sempre no tema claro (a mão do cliente, mesmo com o aparelho no escuro).
+ * Só classes `cp-apr-*` e `cp-gc-*`, só carrega com o chunk do campo. Sem gradiente; só `transform`/`opacity` animam.
+ */
+.cp-apr {
+  color-scheme: light;
+  --bg: #f6f6f7; --surface: #ffffff; --surface-2: #f3f3f5; --hover: #f0f0f2; --selected: #e9e9ec;
+  --border: #e6e6ea; --border-strong: #d2d2d8;
+  --text: #0e0e11; --text-2: #4a4a53; --text-3: #6b6b75;
+  --success: #12733f; --success-bg: #e7f6ed; --warning: #a35400; --warning-bg: #fff3e0; --danger: #c4201c; --danger-bg: #fdeeee;
+  --accent: #e5500f; --accent-hover: #cf460b; --accent-bg: #fff0e8; --accent-text: #c0420f; --on-accent: #fff;
+  min-height: 100dvh; background: var(--bg); color: var(--text);
+}
+.cp-apr-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: var(--safe-t, 0px) max(14px, var(--safe-r, 0px)) 0 max(14px, var(--safe-l, 0px)); background: var(--surface); border-bottom: 1px solid var(--border); }
+/* o aviso de sessão encerrada vem antes da apresentação, que não tem o trilho do tablet */
+html[data-ui] .cp-strip:has(+ .cp-apr) { padding-left: max(14px, var(--safe-l, 0px)); }
+.cp-apr-top .mark { flex: none; }
+.cp-apr-top .cp-tt { flex: 1; }
+.cp-apr-top .cp-tt h1 { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-apr-sair { position: relative; flex: none; }
+.cp-apr-sair .btn { position: relative; overflow: hidden; min-width: 72px; min-height: 44px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.cp-apr-sair-t { position: relative; }
+/* o preenchimento do toque longo: só `transform` */
+.cp-apr-prog { position: absolute; inset: 0; background: var(--accent-bg); transform: scaleX(0); transform-origin: left; transition: transform 0ms; }
+.cp-apr-sair .btn.segurando .cp-apr-prog { transform: scaleX(1); transition: transform 1200ms linear; }
+.cp-apr-dica { position: absolute; right: 0; top: 50px; white-space: nowrap; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 13px; }
+
+.cp-apr-corpo { max-width: 1280px; margin-inline: auto; padding: 14px max(14px, var(--safe-r, 0px)) calc(24px + var(--safe-b, 0px)) max(14px, var(--safe-l, 0px)); display: flex; flex-direction: column; gap: 12px; }
+.cp-apr-tabelas { display: inline-flex; align-self: flex-start; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-2); }
+.cp-apr-tabelas button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font-size: 15px; font-weight: 500; }
+.cp-apr-tabelas button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--btn-shadow); }
+.cp-apr-grupos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.cp-apr-grupos::-webkit-scrollbar { display: none; }
+.cp-apr-grupos .cp-chip { flex: none; }
+
+/* grade de cartões: 2 no celular, 3 no tablet em retrato, 4 acima */
+.cp-gc-grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .cp-gc-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1000px) { .cp-gc-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cp-gc { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.cp-gc .cp-foto.cheia { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+.cp-gc .cp-foto.cheia .ic { width: 44px; height: 44px; }
+.cp-gc-in { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; flex: 1; }
+.cp-gc-nm { font-size: 15px; font-weight: 500; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 37px; }
+.cp-gc-pz { font-size: 18px; font-weight: 600; } .cp-gc-pz small { font-size: 12.5px; color: var(--text-2); font-weight: 400; }
+.cp-gc-st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--success); }
+.cp-gc-st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+.cp-gc-st.no { color: var(--danger); } .cp-gc-st.no::before { background: var(--danger); }
