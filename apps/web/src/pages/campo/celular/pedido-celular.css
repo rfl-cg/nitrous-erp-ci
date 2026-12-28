@@ -1,0 +1,167 @@
+/* CEL-05: o novo pedido no celular. Catálogo em duas colunas, linhas com «Preço», «Estoque» e «Total» com título, condições de
+   pagamento e a tela «Pedido enviado». Só o celular baixa este arquivo. Movimento só com transform e opacity; a exceção é o
+   traço da marca de envio (`stroke-dashoffset`, uma vez, pequeno, desligado com movimento reduzido), do protótipo aprovado. */
+
+/* telas do fluxo: sem a barra de baixo, o rodapé do pedido encosta na borda */
+html[data-ui="celular"] .campo.cel-fluxo { display: flex; flex-direction: column; --col: none; }
+html[data-ui="celular"] .campo.cel-fluxo .cp-col { display: flex; flex-direction: column; flex: 1; width: 100%; max-width: none; padding-bottom: 0; }
+html[data-ui="celular"] .campo.cel-fluxo .cel-tela { min-height: 100dvh; }
+html[data-ui="celular"] .campo.cel-fluxo .cp-col > .cel-tela { flex: 1; }
+/* com uma faixa acima (sem conexão, fila), a tela ocupa só o que sobra: sem isto a página rolava a altura da faixa */
+html[data-ui="celular"] .campo.cel-fluxo:has(> .cp-strip) { min-height: 100dvh; }
+html[data-ui="celular"] .campo.cel-fluxo:has(> .cp-strip) .cel-tela { min-height: 0; }
+html[data-ui="celular"]:has(.cel-fluxo .cel-rodape) .toasts { bottom: calc(84px + var(--safe-b, 0px)); }
+
+.cc { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.cc-topo { display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 10px; }
+.cc-topo:empty { display: none; }
+.cc .cel-rodape { margin-top: auto; }
+.cp-com-itens { color: var(--accent); }
+.cp-com-itens .cp-bdg { animation: cc-pulo .2s ease-out; }
+@keyframes cc-pulo { 50% { transform: scale(1.3); } }
+
+/* coluna fixa de grupos à esquerda, produtos à direita */
+.cc-colunas { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; flex: 1; border-top: 1px solid var(--border); }
+.cc-grupos { position: sticky; top: 56px; display: flex; flex-direction: column; max-height: calc(100dvh - 56px - 84px); overflow-y: auto; overscroll-behavior: contain; align-self: stretch; background: var(--surface-2); border-right: 1px solid var(--border); }
+.cc-grupo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; min-height: 80px; padding: 8px 4px; border: 0; border-left: 3px solid transparent; background: transparent; color: var(--text-2); font: inherit; font-size: 12px; line-height: 1.25; text-align: center; }
+.cc-grupo[aria-pressed="true"] { border-left-color: var(--accent); background: var(--bg); color: var(--text); font-weight: 600; }
+.cc-grupo .cp-foto { width: 44px; height: 44px; }
+.cc-grupo-nome { max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cc-grupo-nop { position: absolute; top: 4px; right: 4px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 600; line-height: 20px; }
+.cc-lista { min-width: 0; }
+.cc-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin: 0; padding: 10px 12px 6px; font-size: 13px; color: var(--text-2); }
+.cc-cab h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+h2.cc-cab { font-size: 15px; font-weight: 600; color: var(--text); }
+h2.cc-cab span { font-size: 13px; font-weight: 400; color: var(--text-2); }
+/* a lista ocupa a coluna inteira: sem a moldura de cartão encostada na borda da tela */
+.cc .cp-lista { margin: 0; padding: 0; border: 0; border-radius: 0; }
+.cc-busca-lista { border-top: 1px solid var(--border); }
+.cc-aviso { margin: 0; padding: 10px 12px 0; font-size: 13.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.cc-sugestoes { display: flex; flex-direction: column; padding-bottom: 4px; }
+.cc-sug { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 6px 12px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; }
+.cc-sug small { color: var(--text-2); font-size: 12.5px; }
+
+/* linha do catálogo */
+.cc-prod { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 10px; align-items: start; list-style: none; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.cc-foto { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; }
+.cc-foto .cp-foto { width: 44px; height: 44px; }
+.cc-tx { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cc-nome { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.cc-nome b { font-weight: 600; font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.cc-nome .mono { font-size: 12px; color: var(--text-2); }
+.cc-nums { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 8px; }
+/* a linha do menos, campo e mais é sempre própria: o «+» não muda de lugar quando entra o «Total» */
+.cc-nums dl { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 2px 14px; margin: 0; min-width: 0; }
+.cc-nums dt { font-size: 11.5px; color: var(--text-2); }
+.cc-nums dd { margin: 0; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cc-nums dd .cp-stk { font-weight: 500; }
+.cc-preco { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.cc-nums > .cp-add, .cc-nums > .cp-stp, .cc-abre { margin-left: auto; }
+.cc-abre { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; height: 44px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--text); font: inherit; }
+.cc-abre .ic { transition: transform .18s ease-out; }
+.cc-abre[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.cc-vars { grid-column: 1 / -1; margin: 8px 0 0; padding: 0; list-style: none; animation: cc-abrir .18s ease-out; }
+@keyframes cc-abrir { from { opacity: 0; transform: translateY(-4px); } }
+.cc-var { display: flex; flex-direction: column; gap: 4px; padding: 8px 0 8px 12px; border-top: 1px solid var(--border); }
+.cc-var > b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cc-prod .cp-prod-alt { grid-column: 1 / -1; }
+
+/* folha dos itens */
+.cc-itens { padding: 0; }
+.cc-itens .cp-mg + .cp-mais-prod { margin-top: 10px; }
+.cc-itens .cc-calc { width: 100%; min-height: 48px; justify-content: center; margin-top: 8px; }
+.cc-folha-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; }
+.cc-folha-pe .btn.cel-bt { flex: 1 1 148px; }
+
+/* fluxo de duas etapas: cliente e pagamento */
+.cc-fluxo { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.cc-cliente, .cc-pagamento { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* duas por linha; com letra ampliada, uma: nenhuma palavra quebra no meio */
+.cc-formas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(50% - 4px), 8em)), 1fr)); gap: 8px; }
+.cc-forma { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.cc-forma[aria-checked="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.cc-forma .ic { flex: none; color: var(--accent); }
+.cc-prazos { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-prazos .cp-chip { min-height: 44px; }
+.cc-prazos .cp-chip[aria-checked="true"] { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+.cc-documento { display: flex; flex-direction: column; gap: 8px; }
+.cc-documento .cp-lab, .cc-documento .cp-nota { margin: 0; }
+.cc-documento .cc-prazos .cp-chip { flex: 1; }
+.cc-avista { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cc-resumo-parcelas, .cc-cron { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cc-resumo-parcelas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 10px 14px; }
+.cc-resumo-parcelas li + li, .cc-cron li + li { border-top: 1px solid var(--border); }
+.cc-alterar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); color: var(--accent-text); font: inherit; font-weight: 600; text-align: left; }
+
+/* folha das parcelas */
+.cc-parcelas { display: flex; flex-direction: column; gap: 14px; }
+.cc-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cc-campo > span:first-child { font-size: 13px; color: var(--text-2); }
+.cc-campo input, .cc-cron input { min-height: 44px; min-width: 0; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.cc-passo { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; }
+.cc-passo button { min-height: 44px; border: 1px solid var(--border-strong); border-radius: var(--radius-btn); background: var(--surface); color: var(--text); }
+.cc-passo button:disabled { opacity: .45; }
+.cc-passo input { text-align: center; }
+.cc-troca { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.cc-troca input { width: 24px; height: 24px; accent-color: var(--accent); }
+.cc-entrada { display: flex; flex-direction: column; gap: 10px; }
+.cc-cron li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; }
+.cc-cron li b { flex: 1 0 100%; font-size: 13px; }
+.cc-cron li > input { flex: 1 1 140px; }
+.cc-cron li > .cc-valor { flex: 1 1 130px; }
+.cc-valor { display: flex; align-items: center; gap: 6px; }
+.cc-valor input { flex: 1; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.cc-valor input[readonly] { background: var(--surface-2); }
+
+/* «Mais opções do pedido» e o lote na folha do produto */
+.cc-lote { display: flex; flex-direction: column; align-items: flex-start; }
+.cp-fld small.cc-erro { color: var(--danger); }
+.cc-extras { margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+
+/* revisão */
+.cc-revisao { display: flex; flex-direction: column; gap: 12px; padding: 0; }
+/* «Alterar» não encolhe abaixo do próprio texto: o nome comprido é que quebra em mais linhas */
+.cc-linhas-revisao li > .btn { flex: none; }
+.cc-revisao .cp-cod label, .cc-revisao .cp-cod input { min-width: 0; width: 100%; }
+.cc-revisao .cp-cod .btn { flex: none; }
+.cc-linhas-revisao { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cc-linhas-revisao li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.cc-linhas-revisao li + li { border-top: 1px solid var(--border); }
+.cc-linhas-revisao li > span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.cc-linhas-revisao small { font-size: 12.5px; color: var(--text-2); }
+.cel-rodape .cc-mais-acoes { width: 52px; height: 52px; border: 1px solid var(--border-strong); }
+/* o lugar de «Mais ações» é reservado ao lado do botão principal: com um total grande, os dois descem juntos para a linha de baixo */
+.cel-rodape:has(> .cc-mais-acoes) > .cel-bt.primary { margin-right: 64px; }
+.cel-rodape > .cc-mais-acoes { margin-left: -64px; }
+/* a condição de pagamento comprida quebra a linha em vez de alargar o rodapé */
+.cel-rodape > .cel-rodape-resumo { max-width: 100%; }
+/* folha do produto: o botão cresce com a letra ampliada em vez de cortar o texto */
+html[data-ui="celular"] .cp-qrow:has(> .cp-cta) { flex-wrap: wrap; }
+html[data-ui="celular"] .cp-qrow > .btn.cp-cta { height: auto; min-width: min-content; padding-block: 6px; white-space: normal; text-align: center; }
+
+/* pedido enviado */
+.cc-fim { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 24px; text-align: center; }
+.cc-fim h2 { margin: 8px 0 0; font-size: 20px; font-weight: 600; }
+.cc-fim h2:focus { outline: none; }
+.cc-fim p { margin: 0; color: var(--text-2); }
+.cc-fim .cc-fim-aviso { color: var(--text); font-weight: 600; }
+.cc-sinal { width: 96px; height: 96px; overflow: visible; color: var(--success); }
+.cc-espera { display: grid; place-items: center; width: 96px; height: 96px; border: 3px solid var(--warning); border-radius: 50%; color: var(--warning); font-size: 44px; }
+.cc-sinal circle, .cc-sinal path { transform-box: fill-box; transform-origin: center; }
+.cc-disco { fill: currentColor; animation: cc-disco .34s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cc-anel { fill: none; stroke: currentColor; stroke-width: 3; opacity: 0; animation: cc-anel .6s ease-out .2s both; }
+.cc-visto { fill: none; stroke: var(--surface); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: cc-visto .26s ease-out .11s both; }
+@keyframes cc-disco { from { opacity: 0; transform: scale(.9); } }
+@keyframes cc-anel { from { opacity: .5; transform: scale(1); } to { opacity: 0; transform: scale(1.55); } }
+@keyframes cc-visto { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.cc-fim-resumo { margin: 0; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cc-fim-resumo div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 12px 14px; }
+.cc-fim-resumo div + div { border-top: 1px solid var(--border); }
+.cc-fim-resumo dt { color: var(--text-2); }
+.cc-fim-resumo dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.cc-fim-acoes { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-bottom: var(--safe-b, 0px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-com-itens .cp-bdg, .cc-vars, .cc-disco, .cc-anel, .cc-visto { animation: none; }
+  .cc-abre .ic { transition: none; }
+}
