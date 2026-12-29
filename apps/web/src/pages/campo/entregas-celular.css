@@ -1,0 +1,49 @@
+/* CEL-07: estilos exclusivos da visão de celular das entregas (`/campo/entregas` e `/campo/entregas/$id`).
+   Carrega só no chunk lazy do celular; computador e tablet não baixam este arquivo. Escopo em `.cel-ent`. */
+
+.cel-ent { display: flex; flex-direction: column; gap: 14px; padding: 12px max(16px, var(--safe-r, 0px)) 20px max(16px, var(--safe-l, 0px)); }
+
+.cel-ent-subtopo { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.cel-ent-voltar { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 8px 0 0; color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; flex: none; }
+.cel-ent-voltar:active { opacity: .6; }
+.cel-ent-subtitulo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cel-ent-subtitulo strong { font-size: 16px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.cel-ent-subtitulo small { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+
+/* Cartão destaque «Próxima entrega» (desenho entregas.webp) */
+.cel-ent-hero { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.cel-ent-hero-topo { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.cel-ent-hero-topo:active { opacity: .75; }
+.cel-ent-hero-rotulo { font-size: 14px; font-weight: 600; color: var(--accent-text); }
+.cel-ent-hero-nome { font-size: 18px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.cel-ent-hero-meta { font-size: 14px; color: var(--text-2); line-height: 1.35; overflow-wrap: anywhere; }
+.cel-ent-hero-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cel-ent-hero-acoes > .btn { flex: 1 1 9.5em; min-width: 0; max-width: 100%; min-height: 48px; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.cel-ent-hero-acoes > a.btn { text-decoration: none; }
+
+/* Abas da carga (Separar / Rota) */
+.cel-ent-abas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+.cel-ent-abas button { min-width: 0; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cel-ent-abas button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--btn-shadow); }
+
+/* Ícone inicial nas linhas de entrega concluída/recusada */
+.cel-ent-ic { flex: none; width: 24px; height: 24px; }
+.cel-ent-ic.ok { color: var(--success); }
+.cel-ent-ic.erro { color: var(--danger); }
+.cel-ent-ic.pend { color: var(--text-2); }
+
+/* Separação e folhas */
+.cel-ent-acoes-col { display: flex; flex-direction: column; gap: 8px; }
+.cel-ent-acoes-par { display: flex; flex-wrap: wrap; gap: 8px; }
+.cel-ent-acoes-par > .btn { flex: 1 1 9.5em; min-width: 0; max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.cel-ent-progresso { margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 14px; color: var(--text-2); }
+.cel-ent-progresso b { color: var(--text); font-variant-numeric: tabular-nums; }
+.cel-ent-alerta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid var(--danger); border-radius: 14px; background: var(--danger-bg); color: var(--text); font-size: 14px; }
+.cel-ent-alerta > span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.cel-ent-alerta-ac { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.cel-ent-folha-acoes { display: flex; flex-direction: column; gap: 8px; }
+.cel-ent-folha-rodape { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.cel-ent-folha-rodape > .btn { flex: 1 1 8em; min-width: 0; max-width: 100%; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.cel-ent-conferencia-lista { list-style: none; margin: 0; padding: 0; }
+.cel-ent-conferencia-lista li { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; font-size: 14px; }
+.cel-ent-conferencia-lista li + li { border-top: 1px solid var(--border); }
