@@ -1,0 +1,1 @@
+tests/mobile-sair-sem-salvar.spec.ts tests/mobile-erro-apoio-financeiro.spec.ts tests/mobile-acesso-imprimir.spec.ts tests/mobile-mercadopago.spec.ts tests/mobile-campo-escolhido.spec.ts tests/mobile-orcamento-despesas.spec.ts tests/mobile-celular-fin-14b.spec.ts tests/mobile-financeiro-celular.spec.ts
