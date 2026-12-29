@@ -1,0 +1,56 @@
+/* CEL-07: estilos exclusivos da visão de celular de «Minha rota» e «Execução/Em visita» (`visita.webp`).
+   Carrega só nos chunks lazy do celular; computador e tablet não baixam este arquivo. Escopo em `.cel-rot` e `.cel-vis`. */
+
+.cel-rot,
+.cel-vis { display: flex; flex-direction: column; gap: 14px; padding: 12px max(16px, var(--safe-r, 0px)) 20px max(16px, var(--safe-l, 0px)); }
+
+.cel-rot-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cel-rot-topo .rt-seg { display: flex; flex-wrap: wrap; flex: 1 1 12em; min-width: 0; }
+.cel-rot-topo .rt-seg button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 10px; font-size: 14px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+
+/* Minha rota › Semana: cartão do dia em linha (ícone à esquerda, texto ao lado, recuo interno) */
+.cel-rot .rt-dia-c { display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 14px 16px; color: var(--text); }
+.cel-rot .rt-dia-c:active { background: var(--hover); }
+
+.cel-rot-prog { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.cel-rot-prog-l { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-size: 14px; color: var(--text-2); }
+.cel-rot-prog-l b { font-size: 15px; color: var(--text); }
+
+/* Parada da rota no celular: cartão com alça de arrasto + botões subir/descer (alternativa sem arrasto) */
+.cel-rot-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.cel-rot-stop { display: flex; flex-direction: column; gap: 10px; padding: 14px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.cel-rot-stop.agora { border-color: var(--accent); }
+.cel-rot-stop.atrasada { border-color: var(--danger); }
+.cel-rot-stop.feito { opacity: .88; }
+.cel-rot-stop.arrastando { opacity: .55; }
+.cel-rot-stop.alvo { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.cel-rot-stop-cab { display: flex; align-items: flex-start; gap: 10px; }
+.cel-rot-ordem-ctrl { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.cel-rot-ordem-ctrl .rv-grip { width: 44px; height: 44px; touch-action: none; user-select: none; -webkit-user-select: none; }
+/* na linha das ações: ao lado do nome deixava 142 px para nome e endereço em 360 px */
+.cel-rot-mover-par { display: flex; gap: 4px; margin-left: auto; }
+.cel-rot-mover { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); }
+.cel-rot-mover:disabled { opacity: .35; }
+.cel-rot-mover:active:not(:disabled) { background: var(--hover); }
+.cel-rot-stop-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cel-rot-stop-tx b { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.cel-rot-stop-tx small { font-size: 13.5px; color: var(--text-2); line-height: 1.35; overflow-wrap: anywhere; }
+.cel-rot-stop-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* a largura parte do texto: rótulo longo ocupa a própria linha em vez de sair do botão */
+.cel-rot-stop-acts > .btn { flex: 1 1 auto; min-width: min(130px, 100%); max-width: 100%; height: auto; min-height: 44px; white-space: normal; justify-content: center; text-decoration: none; }
+.cel-rot-stop-acts > .btn.primary { flex: 1 1 100%; min-height: 48px; }
+
+/* Cabeçalho da tela «Em visita» (desenho visita.webp) */
+.cel-vis-cab { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.cel-vis-cab-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cel-vis-cab-tx strong { font-size: 18px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.cel-vis-cab-tx small { font-size: 13.5px; color: var(--text-2); }
+.cel-vis-ic { flex: none; width: 24px; height: 24px; color: var(--text-2); }
+.cel-vis-ic.ok { color: var(--success); }
+.cel-vis-bloco { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.cel-vis-bloco-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.cel-vis-bloco-cab h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.cel-vis-acao-link { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-text); font: inherit; font-size: 14px; font-weight: 600; }
+.cel-vis-acao-link:active { opacity: .6; }
+.cel-vis-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cel-vis-botoes > .btn { flex: 1 1 9.5em; min-width: 0; max-width: 100%; min-height: 48px; height: auto; white-space: normal; overflow-wrap: anywhere; }

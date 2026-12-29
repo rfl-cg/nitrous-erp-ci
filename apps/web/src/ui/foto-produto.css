@@ -1,0 +1,10 @@
+/* Foto do produto (ui/FotoProduto): caixa de tamanho fixo, sem salto de layout. */
+.cp-foto { flex: none; width: 56px; height: 56px; display: grid; place-items: center; border-radius: var(--radius); background: var(--surface-2); color: var(--text-3); overflow: hidden; }
+.cp-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-foto .ic { width: 24px; height: 24px; }
+.cp-foto.grande { width: 72px; height: 72px; border-radius: var(--radius-lg); }
+.cp-foto.cp-foto-mini { width: 40px; height: 40px; border-radius: 8px; }
+.cp-foto.cp-foto-mini .ic { width: 18px; height: 18px; }
+/* No cartão do toque, a célula do produto ocupa a linha inteira: ao lado de outra coluna o nome quebrava palavra por palavra. */
+.lista-cartao .cartao-campo:has(.cp-foto-mini),
+html:not([data-ui="desktop"]) :is(.linhas-cartoes, .cartoes-cel, .cartoes-tab) td:has(.cp-foto-mini) { grid-column: 1 / -1; }
