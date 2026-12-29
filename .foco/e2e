@@ -1,0 +1,1 @@
+tests/financeiro.spec.ts tests/pix.spec.ts tests/mobile-financeiro.spec.ts tests/mobile-financeiro-celular.spec.ts tests/mobile-financeiro-baixa-linhas.spec.ts tests/mobile-financeiro-credito-cliente.spec.ts tests/mobile-cobranca.spec.ts tests/mobile-condicoes-pagamento.spec.ts tests/mobile-mercadopago.spec.ts
