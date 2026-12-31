@@ -1,0 +1,6 @@
+{
+  "IAEsforcoModelo": {
+    "max": 1,
+    "motivo": "IA-ESFORCO-62: `modelo_ia` é só leitura (o servidor monta e ignora ao salvar); `aceitos` tem no máximo os 5 níveis do enum."
+  }
+}
