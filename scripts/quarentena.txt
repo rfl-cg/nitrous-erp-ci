@@ -1,0 +1,4 @@
+# Quarentena de testes instáveis (TEST-05). Um teste por linha, três campos separados por «|»:
+#   Nome do teste Go (TestXxx) ou «arquivo.spec.ts › título» do E2E | motivo | ID do item que conserta (ex.: TEST-03)
+# Teste em quarentena instável aparece como «quarentena» no relatório e não reprova. Linha sem motivo ou sem ID reprova o script.
+# Ao consertar o teste, apague a linha no mesmo PR. Não coloque aqui teste novo só para passar: conserte-o.
