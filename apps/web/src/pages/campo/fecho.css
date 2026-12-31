@@ -1,0 +1,15 @@
+/* Fecho da venda (VU-04 e VU-12): o miolo e os botões reusam `.rt-fim` de «Visita concluída» */
+.cp-fecho { display: grid; gap: 12px; margin-bottom: 10px; padding: 16px 14px 14px; border: 1px solid var(--success); border-radius: var(--radius-card); background: var(--surface); }
+.cp-fecho.espera { border-color: var(--warning); }
+.cp-fecho.espera .rt-fim-ok { background: var(--warning-bg); color: var(--warning); }
+.cp-fecho .rt-fim { padding: 0; }
+.cp-fecho h2 { margin: 0; font-weight: 600; }
+.cp-fecho h2:focus:not(:focus-visible) { outline: 0; }
+.cp-fecho-l { color: var(--text-2); overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.cp-fecho-l b { color: var(--text); }
+.cp-fecho-selos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* dois botões lado a lado; sozinho (sem cópia) ocupa a linha */
+.cp-fecho-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.cp-fecho .btn { min-width: 0; }
+.cp-fecho-prox { min-width: 0; overflow-wrap: anywhere; }
+.cp-fecho-prox .ic { display: inline-block; margin-right: 8px; vertical-align: -3px; }
