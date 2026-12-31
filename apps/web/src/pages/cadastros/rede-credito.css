@@ -1,0 +1,5 @@
+/* CRED-02: rede de clientes (matriz e filiais) no cadastro e na ficha. */
+.rede-sel { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 4px 4px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.rede-sel span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.rede-aviso { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.rede-aviso b { font-weight: 600; }
