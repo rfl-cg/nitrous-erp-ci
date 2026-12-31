@@ -1,0 +1,28 @@
+/* Folha do celular: a `.sheet` de ui/sheet.css com o desenho aprovado. A sombra para baixo cobre o vão quando a folha
+   resiste para cima. A entrada dura 300 ms; quem pega a folha (`.cel-pega`) a desliga, e a saída volta a valer. */
+
+.sheet.cel-folha { border-radius: 14px 14px 0 0; border-bottom: 0; box-shadow: 0 60px 0 var(--surface), var(--float-shadow); animation-duration: 300ms; }
+.sheet.cel-folha.cel-pega { animation: none; }
+.modal-overlay.sheet-fora.saindo .sheet.cel-pega { animation: sheet-out 200ms var(--ease-drawer) both; }
+
+/* a alça tem 44 px de alvo e o cabeçalho (que também arrasta) sobe por cima da metade de baixo dela */
+.sheet.cel-folha .sheet-grab { align-items: start; padding: 8px 0 0; margin-bottom: -24px; }
+.sheet.cel-folha header.cel-folha-topo { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 8px 0 16px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.sheet.cel-folha header.cel-folha-topo h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 20px; font-weight: 600; line-height: 1.25; }
+.cel-folha-corpo { display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 16px; }
+.cel-folha-corpo > * { flex-shrink: 0; }
+.cel-folha-miolo { display: contents; }
+
+.cel-acoes { display: flex; flex-direction: column; margin: 0 -16px; padding: 0; list-style: none; }
+.cel-acoes li + li { border-top: 1px solid var(--border); }
+.cel-acoes button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 16px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; text-align: left; }
+.cel-acoes button:active { background: var(--hover); }
+.cel-acoes button.perigo { color: var(--danger); }
+.cel-acoes button:disabled { color: var(--text-3); background: transparent; }
+.cel-acoes small { display: block; font-size: 13px; color: var(--text-2); }
+.cel-acoes svg { flex: none; width: 22px; height: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet.cel-folha { transition: none !important; }
+  .modal-overlay.sheet-fora.saindo .sheet.cel-pega { animation: fadeOut2 var(--fast) both !important; }
+}

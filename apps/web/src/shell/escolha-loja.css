@@ -1,0 +1,5 @@
+/* TROCA-LOJA-63: ações em coluna, porque os nomes das lojas são compridos e não cabem três botões lado a lado (nem a 360 px). */
+.escolha-loja { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.escolha-loja p { margin: 0 0 6px; color: var(--text-2); overflow-wrap: anywhere; }
+.escolha-loja .btn { width: 100%; justify-content: center; height: auto; min-height: 36px; padding-block: 8px; white-space: normal; text-align: center; overflow-wrap: anywhere; line-height: 1.35; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .escolha-loja .btn { min-height: 44px; min-width: 0; }
