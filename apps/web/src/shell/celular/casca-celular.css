@@ -1,0 +1,87 @@
+/* CEL-01: a casca do celular. Este arquivo vai no pedaço que só o celular baixa; computador e tablet não mudam.
+   Só tokens do projeto. Trocar de aba não anima nada. */
+
+/* a moldura que fica por baixo das camadas não desenha caixa: o topo continua preso no alto da página */
+.cs-base { display: contents; }
+
+/* ---------- Alto da tela ---------- */
+html[data-ui="celular"] .top.cs-topo { display: flex; gap: 4px; }
+.cs-topo .lj-atual { flex: 1; min-width: 0; justify-self: stretch; }
+html[data-ui="celular"] .cs-topo .search { flex: none; }
+
+/* ---------- Barra de baixo ---------- */
+/* a altura da barra, para o que precisa ficar acima dela (o fim da página, avisos, botão flutuante) */
+html[data-ui="celular"] { --cs-barra: calc(61px + var(--safe-b, 0px)); }
+.cs-barra { position: fixed; right: 0; bottom: 0; left: 0; z-index: 35; }
+.cs-barra .cel-barra { position: static; }
+/* com o teclado aberto, o espaço é do campo */
+.cs-barra[data-teclado] { display: none; }
+/* numa tarefa, o rodapé dela (salvar, decidir, ações em lote) toma o lugar da barra (`em-tarefa.ts`) */
+.cs-barra[data-tarefa] { display: none; }
+
+html[data-ui="celular"]:has(.cs-barra:not([data-tarefa], [data-teclado])) { scroll-padding-bottom: calc(var(--cs-barra) + 16px); }
+html[data-ui="celular"]:has(.cs-barra) .page:not(:has(.savebar)) { padding-bottom: calc(var(--cs-barra) + 24px); }
+html[data-ui="celular"]:has(.cs-barra) .toasts { bottom: calc(var(--cs-barra) + 12px); }
+html[data-ui="celular"]:has(.cs-barra) .ag-fab { bottom: calc(var(--cs-barra) + 16px); }
+
+/* ---------- O que abre por cima ---------- */
+.cs-sobre { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
+.cs-sobre:focus { outline: none; }
+.cs-sobre .cel-tela { min-height: 100%; }
+.cs-sobre .cel-corpo { padding-bottom: calc(var(--cs-barra) + 16px); }
+.cs-sobre:has(.cs-barra[data-teclado]) .cel-corpo { padding-bottom: 16px; }
+
+/* ---------- Menu ---------- */
+.cs-avatar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: transparent; }
+.cs-avatar span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--accent-bg); color: var(--accent-text); font-size: 14px; font-weight: 600; }
+.cs-avatar:active { opacity: .6; }
+.cs-busca { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text-2); font: inherit; text-align: left; }
+.cs-busca svg { flex: none; width: 20px; height: 20px; }
+.cs-busca:active { background: var(--hover); }
+.cs-pilulas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cs-pilula { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; }
+.cs-pilula:active { background: var(--hover); }
+.cs-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); padding: 8px 4px; }
+.cs-mod { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; min-height: 80px; padding: 8px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.cs-mod svg { flex: none; width: 26px; height: 26px; }
+.cs-mod:active { background: var(--hover); }
+
+/* ---------- Linhas (módulo e conta) ---------- */
+.cs-modulo { display: flex; flex-direction: column; gap: 12px; }
+/* o valor fica ao lado enquanto couberem a maior palavra do rótulo e a do valor; sem espaço (texto a 200%), desce para a linha de baixo.
+   Nenhuma palavra é partida só para caber ao lado. */
+.cs-linha { flex-wrap: wrap; min-height: 56px; }
+.cs-linha-ic { flex: none; width: 22px; height: 22px; color: var(--text-2); }
+.cs-linha .cel-linha-texto { flex: 1 1 auto; width: min-content; }
+.cs-linha .cel-linha-titulo { overflow-wrap: break-word; }
+.cs-valor { max-width: 62%; margin-left: auto; overflow-wrap: break-word; text-align: right; font-size: 14px; color: var(--text-2); }
+.cs-ok { color: var(--success); }
+.cs-linha .icon-btn { flex: none; width: 44px; height: 44px; }
+.cs-linha select { flex: none; min-height: 44px; }
+
+/* ---------- Criar novo ---------- */
+.cs-criar { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px 4px; margin: 0 0 12px; padding: 0; list-style: none; }
+.cs-criar-it { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 44px; padding: 8px 2px; border-radius: 12px; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.3; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.cs-criar-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--accent-bg); color: var(--accent-text); }
+.cs-criar-ic svg { width: 26px; height: 26px; }
+.cs-criar-it:active { background: var(--hover); }
+.cs-documento { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 46px 8px 16px; color: var(--text); font: inherit; text-align: left; }
+.cs-documento > svg:first-child { flex: none; width: 22px; height: 22px; color: var(--text-2); }
+.cs-documento:active { background: var(--hover); }
+
+/* ---------- Ler código ---------- */
+.cs-achado { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: transparent; color: var(--accent-text); font: inherit; text-align: left; }
+
+/* ---------- Modo vendedor dentro da casca ---------- */
+html[data-ui="celular"] .cp-top .mark { display: none; }
+html[data-ui="celular"] .campo .cp-col { padding-bottom: calc(var(--cs-barra) + 36px); }
+html[data-ui="celular"] :is(.cp-sum, .ent-rodape) { bottom: calc(var(--cs-barra) + 8px); }
+/* o pedido em andamento é a parte de cima da barra: uma peça só, encostada na borda */
+html[data-ui="celular"]:has(.cs-pedido) { --cs-barra: calc(126px + var(--safe-b, 0px)); }
+.cs-pedido { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px max(16px, var(--safe-r, 0px)) 8px max(16px, var(--safe-l, 0px)); background: var(--surface); border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.cs-pedido-texto { display: flex; flex-direction: column; min-width: 0; }
+/* o total nunca se parte nem se corta (cortado, é lido como outro valor): sem espaço, o botão é que desce */
+.cs-pedido-texto b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-pedido-texto span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.cs-pedido .btn { flex: none; min-height: 44px; border-radius: 12px; font-size: 14px; }
+.cs-pedido:active { background: var(--hover); }
