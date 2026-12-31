@@ -1,0 +1,35 @@
+/* CEL-09A: visor de foto em tela cheia (desenhos foto-2.webp e foto-3.webp).
+   Só transform e opacity animam; sem @keyframes no que o gesto toca; gestos 1:1 interrompíveis. */
+
+.cel-vf-fundo { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--surface); color: var(--text); overscroll-behavior: contain; }
+.cel-vf-fundo:focus { outline: none; }
+
+.cel-vf-topo { display: flex; align-items: center; gap: 4px; flex: none; min-height: calc(56px + var(--safe-t, 0px)); padding: var(--safe-t, 0px) max(8px, var(--safe-r, 0px)) 0 max(8px, var(--safe-l, 0px)); background: var(--surface); border-bottom: 1px solid var(--border); user-select: none; -webkit-user-select: none; }
+.cel-vf-titulo { flex: 1; min-width: 0; text-align: center; padding: 4px 0; }
+.cel-vf-titulo h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cel-vf-titulo p { margin: 0; font-size: 13px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cel-vf-palco { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cel-vf-quadro { position: relative; width: 100%; height: 100%; padding: 16px; box-sizing: border-box; display: grid; place-items: center; will-change: transform; }
+.cel-vf-img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.cel-vf-erro { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px; text-align: center; color: var(--text-2); }
+.cel-vf-erro p { margin: 0; font-size: 14px; }
+
+.cel-vf-conta { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 13.5px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.cel-vf-seta { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cel-vf-seta.ant { left: 8px; }
+.cel-vf-seta.prox { right: 8px; }
+.cel-vf-seta:active { background: var(--hover); }
+.cel-vf-seta svg { width: 20px; height: 20px; }
+
+.cel-vf-minis { display: flex; gap: 10px; flex: none; overflow-x: auto; overscroll-behavior-x: contain; padding: 10px max(16px, var(--safe-r, 0px)) max(16px, var(--safe-b, 0px)) max(16px, var(--safe-l, 0px)); border-top: 1px solid var(--border); background: var(--surface); }
+.cel-vf-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; width: 64px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.cel-vf-mini-box { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); overflow: hidden; }
+.cel-vf-mini[aria-pressed="true"] .cel-vf-mini-box { border: 2px solid var(--accent); }
+.cel-vf-mini-box .cp-foto { width: 52px; height: 52px; border: 0; background: transparent; }
+.cel-vf-mini span { max-width: 100%; font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cel-vf-mini[aria-pressed="true"] span { color: var(--accent-text); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cel-vf-quadro, .cel-vf-fundo { transition: none !important; }
+}
