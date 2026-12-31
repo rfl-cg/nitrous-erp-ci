@@ -1,0 +1,48 @@
+/* CEL-17A: Configurações no celular. Só o celular baixa; as seções sem vista própria ganham alvos e campos do telefone. */
+.cfg-cel .cel-busca { flex: none; }
+.cfg-cel-lista .cel-linha-alvo { min-height: 72px; }
+.cfg-cel-lista .cel-linha-titulo, .cfg-cel-lista .cel-linha-sec { display: block; -webkit-line-clamp: none; line-clamp: none; white-space: normal; overflow-wrap: anywhere; }
+.cfg-cel-ic { flex: none; width: 24px; height: 24px; color: var(--text-2); }
+
+/* o título da seção encosta nas bordas da página, como o das outras telas do celular */
+/* o mesmo recuo da `.page` do celular (mobile.css) */
+html[data-ui="celular"] .cfg-cel-topo { margin: -16px calc(-1 * max(14px, var(--safe-r, 0px))) 12px calc(-1 * max(14px, var(--safe-l, 0px))); }
+html[data-ui="celular"] .cfg-cel-topo .cfg-cel-acoes { display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 12px 14px 0; }
+html[data-ui="celular"] .cfg-cel-topo .cfg-cel-acoes .btn { flex: 1 1 8em; justify-content: center; height: auto; min-height: 48px; white-space: normal; }
+
+/* seções com a disposição de hoje: campos de 48 px e nada passa da largura */
+html[data-ui="celular"] .page:has(.cfg-cel-topo) :is(.f input:not([type="checkbox"], [type="radio"]), .f select) { min-height: 48px; font-size: 16px; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .btn:not(.sm, .icon-btn) { height: auto; min-height: 44px; white-space: normal; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) :is(.fech-card, .fech-lista li, .del-item) { min-width: 0; overflow-wrap: anywhere; }
+
+/* telas em `Tela` dentro da casca: a página não soma margem */
+html[data-ui="celular"] .page:has(.cfg-cel .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .cfg-cel > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+html[data-ui="celular"] .page:has(.cfg-cel .cel-tela) .cfg-cel-topo { margin: 0; }
+.cfg-cel .cfg-cel-ic + .cel-linha-texto .cel-linha-sec { white-space: normal; }
+
+/* grupo de acesso: uma área de permissão aberta por vez, nunca uma parede de caixas */
+.cfg-cel-area { margin: 0; border-top: 1px solid var(--border); }
+.cfg-cel-area > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; font-weight: 600; }
+.cfg-cel-area > summary small { font-weight: 400; color: var(--text-2); text-align: end; }
+.cfg-cel-area .perm-grid { grid-template-columns: minmax(0, 1fr); }
+.cfg-cel-area .perm-grid .ck { min-height: 48px; align-items: center; }
+
+/* CEL-17B: mensagens, integrações, agentes e migração */
+html[data-ui="celular"] .page:has(.cfg-cel-topo) :is(p, small, b, h2, h3, legend, code, pre, .muted, .mono) { min-width: 0; overflow-wrap: anywhere; }
+/* o nome do canal («WhatsApp») não parte no meio: o estado ao lado desce de linha quando falta largura */
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .cm-canal header { flex-wrap: wrap; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .cm-canal header h2 { min-width: auto; max-width: 100%; overflow-wrap: break-word; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .ck { min-height: 44px; align-items: center; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .ck input { flex: none; width: var(--caixa, 20px); height: var(--caixa, 20px); }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .toggle-row > div { min-width: 0; }
+/* QR do WhatsApp: grande e sempre sobre fundo branco, para a câmera do outro aparelho ler também no tema escuro */
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .cm-qr img { width: min(100%, 280px); height: auto; aspect-ratio: 1; padding: 12px; background: #fff; border-radius: 12px; box-sizing: border-box; }
+/* passos da régua de cobrança e grupos do catálogo do vendedor: um bloco por vez */
+html[data-ui="celular"] .cobranca-cfg :is(.cobranca-passo-topo, .cobranca-campos) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+html[data-ui="celular"] .cfg-campo .cfg-campo-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
+html[data-ui="celular"] .cfg-campo .cfg-campo-th { display: none; }
+html[data-ui="celular"] .cfg-campo .cfg-campo-tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+html[data-ui="celular"] .cfg-campo .cfg-campo-tr > span:first-child { flex: 1 1 60%; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+html[data-ui="celular"] .cfg-campo .cfg-campo-tr > .num::after { content: " produtos"; }
+html[data-ui="celular"] .cfg-campo .cfg-campo-tr .sw2 { flex: 1 0 100%; justify-content: space-between; }
