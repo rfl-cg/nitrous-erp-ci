@@ -1,0 +1,1 @@
+tests/mobile-fiscal-config-envio.spec.ts tests/fiscal-homologacao.spec.ts tests/mobile-fiscal-config-etapas.spec.ts tests/mobile-fiscal-qr-por-loja.spec.ts tests/mobile-fiscal-perfil-exclusivo.spec.ts tests/mobile-fiscal-simples-rtc.spec.ts tests/mobile-fiscal-svc.spec.ts tests/fiscal.spec.ts tests/mobile-fiscal.spec.ts
