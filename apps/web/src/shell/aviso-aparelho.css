@@ -1,0 +1,12 @@
+.aviso-aparelho { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.aviso-aparelho > svg { flex: none; margin-top: 2px; color: var(--danger); }
+.aviso-aparelho-txt { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.aviso-aparelho-txt p { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.aviso-aparelho-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.aviso-aparelho-form input { min-height: 44px; font-size: 16px; }
+.aviso-aparelho .btn { flex: none; min-height: 44px; }
+.aviso-aparelho-erro { color: var(--danger); }
+@media (max-width: 560px) {
+  .aviso-aparelho { flex-wrap: wrap; }
+  .aviso-aparelho .btn, .aviso-aparelho-form, .aviso-aparelho-form > * { width: 100%; }
+}
