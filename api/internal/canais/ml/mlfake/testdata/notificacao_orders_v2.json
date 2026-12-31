@@ -1,0 +1,10 @@
+{
+  "_id": "a4f6c1d0-0000-4aaa-9c3e-1234567890ab",
+  "topic": "orders_v2",
+  "resource": "/orders/2000001234567",
+  "user_id": 1001,
+  "application_id": 1234567890123456,
+  "sent": "2026-11-20T13:16:13.402Z",
+  "attempts": 1,
+  "received": "2026-11-20T13:16:13.350Z"
+}
