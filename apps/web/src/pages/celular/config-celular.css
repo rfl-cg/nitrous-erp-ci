@@ -1,0 +1,28 @@
+/* CEL-17A: Configurações no celular. Só o celular baixa; as seções sem vista própria ganham alvos e campos do telefone. */
+.cfg-cel .cel-busca { flex: none; }
+.cfg-cel-lista .cel-linha-alvo { min-height: 72px; }
+.cfg-cel-lista .cel-linha-titulo, .cfg-cel-lista .cel-linha-sec { white-space: normal; overflow-wrap: anywhere; }
+.cfg-cel-ic { flex: none; width: 24px; height: 24px; color: var(--text-2); }
+
+/* o título da seção encosta nas bordas da página, como o das outras telas do celular */
+html[data-ui="celular"] .cfg-cel-topo { margin: -16px -16px 12px; }
+html[data-ui="celular"] .cfg-cel-topo .cfg-cel-acoes { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px 0; }
+html[data-ui="celular"] .cfg-cel-topo .cfg-cel-acoes .btn { flex: 1 1 8em; justify-content: center; height: auto; min-height: 48px; white-space: normal; }
+
+/* seções com a disposição de hoje: campos de 48 px e nada passa da largura */
+html[data-ui="celular"] .page:has(.cfg-cel-topo) :is(.f input:not([type="checkbox"], [type="radio"]), .f select) { min-height: 48px; font-size: 16px; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) .btn:not(.sm, .icon-btn) { height: auto; min-height: 44px; white-space: normal; }
+html[data-ui="celular"] .page:has(.cfg-cel-topo) :is(.fech-card, .fech-lista li, .del-item) { min-width: 0; overflow-wrap: anywhere; }
+
+/* telas em `Tela` dentro da casca: a página não soma margem */
+html[data-ui="celular"] .page:has(.cfg-cel .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .cfg-cel > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+html[data-ui="celular"] .page:has(.cfg-cel .cel-tela) .cfg-cel-topo { margin: 0; }
+.cfg-cel .cfg-cel-ic + .cel-linha-texto .cel-linha-sec { white-space: normal; }
+
+/* grupo de acesso: uma área de permissão aberta por vez, nunca uma parede de caixas */
+.cfg-cel-area { margin: 0; border-top: 1px solid var(--border); }
+.cfg-cel-area > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; cursor: pointer; font-weight: 600; }
+.cfg-cel-area > summary small { font-weight: 400; color: var(--text-2); text-align: end; }
+.cfg-cel-area .perm-grid { grid-template-columns: minmax(0, 1fr); }
+.cfg-cel-area .perm-grid .ck { min-height: 48px; align-items: center; }
