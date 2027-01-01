@@ -1,0 +1,114 @@
+/* Verificação em duas etapas (YT-04). Visual de design/2fa-preview.html. Só transform/opacity; sem degradê nem vidro. */
+.dfa-passos { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-3); flex-wrap: wrap; }
+.dfa-passos span { display: inline-flex; align-items: center; gap: 6px; }
+.dfa-passos i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--text-3); }
+.dfa-passos .on { color: var(--text); font-weight: 600; } .dfa-passos .on i { background: var(--accent); color: var(--on-accent); }
+.dfa-passos .ok i { background: var(--success-bg); color: var(--success); }
+.dfa-passos .ln { width: 18px; height: 1px; background: var(--border-strong); }
+.dfa-passos .ic { width: 12px; height: 12px; }
+
+.dfa-qr-wrap { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 18px; align-items: start; }
+.dfa-qr { width: 176px; height: 176px; padding: 10px; border-radius: 14px; background: #fff; border: 1px solid var(--border); }
+.dfa-qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.dfa-col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.dfa-ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--text-2); }
+.dfa-lb { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+.dfa-chave { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--surface-2); }
+.dfa-chave code { flex: 1; min-width: 0; font-family: var(--mono); font-size: 14px; letter-spacing: .06em; overflow-wrap: anywhere; }
+.dfa-hint { font-size: 12px; color: var(--text-3); }
+
+.dfa-field { display: grid; gap: 6px; }
+.dfa-field > label { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
+.dfa-otp { width: 100%; max-width: 240px; height: 52px; padding: 0 14px; text-align: center; font-family: var(--mono); font-size: 24px; letter-spacing: .38em; text-indent: .38em; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); outline: none; }
+.dfa-otp:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.dfa-otp.bad { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg); }
+.dfa-otp.rec { letter-spacing: .14em; text-indent: .14em; font-size: 20px; text-transform: uppercase; }
+.dfa-otp[disabled] { opacity: .5; }
+.dfa-err { font-size: 12.5px; color: var(--danger); display: flex; gap: 6px; align-items: center; }
+.dfa-err .ic { width: 14px; height: 14px; flex: none; }
+@media (prefers-reduced-motion: no-preference) { .dfa-shake { animation: dfa-shake 360ms var(--ease) 1; } }
+@keyframes dfa-shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 100% { transform: none; } }
+
+.dfa-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); font-family: var(--mono); font-size: 14.5px; letter-spacing: .05em; margin: 0; list-style: none; overflow-wrap: normal; } /* «10» não quebra em duas linhas */
+.dfa-codes li { display: flex; gap: 10px; min-width: 0; } .dfa-codes i { font-style: normal; color: var(--text-3); width: 18px; text-align: right; flex: none; }
+.dfa-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.dfa-ck { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; min-height: 28px; cursor: pointer; }
+.dfa-ck input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; }
+
+.dfa-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; background: var(--surface-2); color: var(--text); }
+.dfa-aviso > .ic { margin-top: 1px; flex: none; width: 16px; height: 16px; }
+.dfa-aviso.warn { background: var(--warning-bg); } .dfa-aviso.warn > .ic { color: var(--warning); }
+.dfa-aviso.info { background: var(--info-bg); } .dfa-aviso.info > .ic { color: var(--info); }
+.dfa-aviso.dan { background: var(--danger-bg); } .dfa-aviso.dan > .ic { color: var(--danger); }
+.dfa-aviso b { font-weight: 600; }
+
+.dfa-status { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; }
+.dfa-status .wi { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--text-2); flex: none; }
+.dfa-status .wi.on { background: var(--success-bg); color: var(--success); }
+.dfa-status b { display: block; font-size: 14px; }
+.dfa-status p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+.dfa-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; font-size: 13px; margin: 0; }
+.dfa-dl dt { color: var(--text-3); } .dfa-dl dd { margin: 0; }
+.dfa-texto { margin: 0; font-size: 13.5px; color: var(--text-2); }
+
+/* entrar */
+.dfa-auth { display: grid; gap: 14px; }
+.dfa-auth h1 { margin: 6px 0 0; }
+.dfa-auth .dfa-sub { margin: -6px 0 0; color: var(--text-2); font-size: 13.5px; }
+.dfa-quem { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface-2); font-size: 13px; }
+.dfa-quem .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-bg); color: var(--accent-text, var(--accent)); font-size: 10.5px; font-weight: 700; flex: none; }
+.dfa-quem > span:not(.av) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dfa-link { background: none; border: 0; padding: 0; color: var(--accent-text, var(--accent)); font: inherit; font-size: 13px; cursor: pointer; justify-self: center; }
+.dfa-link:hover { text-decoration: underline; }
+.dfa-alt { margin: 0; font-size: 12.5px; color: var(--text-3); text-align: center; }
+.dfa-trilha { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-3); }
+.dfa-trilha b { color: var(--text); font-weight: 600; }
+.dfa-trilha .ln { flex: 1; height: 1px; background: var(--border); }
+/* Nas telas de entrada (coluna de 384 px) o QR fica em cima. Em janela larga a coluna abre para o QR e a chave ficarem lado a lado sem
+   passar por cima das barras da marca. */
+.auth .dfa-qr-wrap { grid-template-columns: 1fr; justify-items: center; }
+.auth .dfa-col { width: 100%; }
+.auth .dfa-otp::placeholder { color: var(--text-3); } /* 4,5:1 sobre o campo escuro */
+@media (min-width: 1280px) and (min-aspect-ratio: 4/3) {
+  .auth-card:has(.dfa-qr-wrap) { width: 520px; }
+  .auth .dfa-qr-wrap { grid-template-columns: 176px minmax(0, 1fr); justify-items: stretch; }
+}
+.dfa-auth .dfa-otp { max-width: none; }
+
+/* grupos */
+.dfa-exige { padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface-2); margin-block: 12px; }
+.dfa-exige.off { border-color: var(--border); background: var(--surface); }
+.dfa-sw-row { display: flex; align-items: center; gap: 12px; justify-content: space-between; min-height: 44px; }
+.dfa-sw-row b { display: block; font-size: 13.5px; font-weight: 600; }
+.dfa-sw-row small { display: block; color: var(--text-3); font-size: 12px; }
+.dfa-exige .dfa-hint { margin-top: 6px; font-size: 12.5px; color: var(--text-2); }
+.dfa-ulist { display: grid; }
+.dfa-ulist .u { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13.5px; overflow-wrap: anywhere; }
+.dfa-ulist .u:first-child { border-top: 0; }
+.dfa-ulist .u small { display: block; color: var(--text-3); font-size: 12px; }
+
+@media (max-width: 560px) {
+  .dfa-qr-wrap { grid-template-columns: 1fr; justify-items: center; }
+  .dfa-col { width: 100%; }
+  .dfa-ulist .u { grid-template-columns: minmax(0, 1fr) auto; }
+  .dfa-ulist .u .btn { grid-column: 1 / -1; justify-self: start; }
+}
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .dfa-ck { min-height: 44px; align-items: center; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .dfa-ck input { margin: 0; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) :is(.dfa-link, .dfa-qr-wrap .btn, .dfa-acoes .btn, .dfa-ulist .btn) { min-height: 44px; min-width: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .dfa-link { padding-inline: 8px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .dfa-otp { font-size: 24px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .dfa-otp.rec { font-size: 20px; }
+
+/* WhatsApp (celular, segundo fator por WhatsApp e recuperação de senha) */
+.whatsapp-reenvio { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.whatsapp-card { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; }
+.whatsapp-card h4 { margin: 0; font-size: 13.5px; font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.whatsapp-card p { margin: 0; font-size: 13px; color: var(--text-2); }
+.whatsapp-tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--success-bg); color: var(--success); }
+.whatsapp-tag.neutro { background: var(--surface-2); color: var(--text-2); }
+.whatsapp-abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+.whatsapp-abas button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; }
+.whatsapp-abas button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .08); font-weight: 600; }
+.whatsapp-form { display: grid; gap: 14px; }
+.whatsapp-form input { font-size: 16px; }
