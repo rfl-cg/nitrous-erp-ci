@@ -1,0 +1,1 @@
+tests/mobile-cadastro-plano.spec.ts tests/mobile-cadastro-turnstile.spec.ts tests/cadastro-fechado.spec.ts tests/mobile-primeiro-acesso.spec.ts tests/mobile-entrada-noite.spec.ts tests/mobile-confirmar-email.spec.ts tests/mobile-acessibilidade.spec.ts tests/mobile-celular-moldes.spec.ts tests/mobile-celular-pedido.spec.ts
