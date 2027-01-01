@@ -1,0 +1,1 @@
+tests/mobile-console-desenvolvimento.spec.ts tests/mobile-console-dono.spec.ts tests/mobile-cadastro-turnstile.spec.ts tests/cadastro-fechado.spec.ts tests/mobile-primeiro-acesso.spec.ts
