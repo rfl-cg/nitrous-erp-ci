@@ -1,0 +1,6 @@
+{
+  "query": "1001",
+  "results": [],
+  "sort": { "id": "date_asc", "name": "Date ascending" },
+  "paging": { "total": 0, "offset": 0, "limit": 50 }
+}
