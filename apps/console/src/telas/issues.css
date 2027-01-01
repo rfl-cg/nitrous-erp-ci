@@ -1,0 +1,14 @@
+/* Tela «Issues do GitHub» (CD-47): só o que o console.css não cobre. */
+.iss .iss-seg { flex-wrap: wrap; }
+.iss .iss-titulo { white-space: normal; overflow-wrap: anywhere; min-width: 220px; }
+.iss .iss-nota { padding: 8px 16px; }
+.iss .iss-numeros { margin-top: 10px; }
+.iss .iss-numeros summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13px; color: var(--text-2); }
+/* a chave tem 24 px de altura: no toque, a área que responde chega a 44 px */
+@media (pointer: coarse), (max-width: 899px) {
+  .iss .sw::before { content: ""; position: absolute; inset: -10px -2px; }
+}
+@media (max-width: 639px) {
+  .iss .iss-titulo { min-width: 0; }
+  .iss .iss-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+}
