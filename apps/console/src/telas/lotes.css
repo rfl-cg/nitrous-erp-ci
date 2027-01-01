@@ -1,0 +1,23 @@
+/* CD-23: tela «Lotes e publicações». Etapas da prévia aprovada (console-dono-v2): barra por etapa no computador, lista no celular. */
+.lotes > .card, .lotes > .err-box { margin-bottom: 14px; }
+.lotes > .note { margin: 0 0 10px; }
+.lotes .card-h h2 { overflow-wrap: anywhere; }
+.lotes .card-b > .note { margin-top: 12px; overflow-wrap: anywhere; }
+.lote-etapas { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lote-etapas li { font-size: 12.5px; color: var(--text-3); display: grid; gap: 4px; align-content: start; min-width: 0; overflow-wrap: anywhere; }
+.lote-etapas li::before { content: ""; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--border); }
+.lote-etapas li.ok { color: var(--text-2); }
+.lote-etapas li.ok::before { background: var(--c4); border-color: var(--c4); }
+.lote-etapas li.on { color: var(--text); font-weight: 600; }
+.lote-etapas li.on::before { background: var(--accent); border-color: var(--accent); }
+.lote-etapas small { font-weight: 400; color: var(--text-3); font-size: 12px; }
+.lotes-mais { padding: 8px 16px 16px; }
+.lotes td.versao a, .lotes td.versao b { display: block; overflow-wrap: anywhere; }
+.lotes td.versao a { min-height: 44px; align-content: center; }
+.lotes td.quebra { overflow-wrap: anywhere; }
+
+@media (max-width: 639px) {
+  .lote-etapas { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .lote-etapas li { grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px 0; }
+  .lote-etapas li::before { width: 10px; height: 10px; border-radius: 50%; }
+}
