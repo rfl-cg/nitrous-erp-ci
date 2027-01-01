@@ -1,0 +1,23 @@
+.cobranca-cfg .cobranca-loja-nome { display: grid; gap: 2px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
+.cobranca-cfg .cobranca-corpo { background: var(--surface); }
+.cobranca-cfg .cobranca-campos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cobranca-cfg .cobranca-passo { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.cobranca-cfg .cobranca-passo-topo { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto auto; gap: 12px; align-items: start; }
+.cobranca-cfg .cobranca-passo-topo .switch, .cobranca-cfg .cobranca-passo-topo .btn { margin-top: 22px; }
+.cobranca-cfg .cobranca-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cobranca-cfg textarea { font-size: 16px; }
+.cobranca-cfg input { font-size: 16px; }
+@media (max-width: 900px) {
+  .cobranca-cfg .cobranca-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cobranca-cfg .cobranca-passo-topo { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .cobranca-cfg .cobranca-passo-topo > :first-child, .cobranca-cfg .cobranca-passo-topo > :nth-child(2) { grid-column: 1 / -1; }
+  .cobranca-cfg .cobranca-passo-topo .switch, .cobranca-cfg .cobranca-passo-topo .btn { margin-top: 0; min-height: 44px; }
+  .cobranca-cfg .cobranca-acoes .btn { min-height: 44px; }
+}
+@media (max-width: 520px) {
+  .cobranca-cfg .cobranca-campos { grid-template-columns: minmax(0, 1fr); }
+}
+.cobranca-contato .cobranca-obs { flex: 1; min-width: 220px; height: 34px; padding: 0 10px; font-size: 13.5px; }
+.cobranca-contato .cobranca-obs:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cobranca-contato :is(.cobranca-obs, .btn) { min-height: var(--tap); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .cobranca-contato .cobranca-obs { font-size: var(--campo-fs); }
