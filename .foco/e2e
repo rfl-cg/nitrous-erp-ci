@@ -1,0 +1,1 @@
+tests/mobile-campo-recusado.spec.ts tests/mobile-campo-sessao-encerrada.spec.ts --repeat-each=2
