@@ -1,0 +1,21 @@
+/* Agenda no celular (CEL-18). O resto do desenho vem de agenda.css; aqui, só o que é da tela do celular. */
+.ag-cel-periodo { display: flex; align-items: center; gap: 4px; }
+.ag-cel-periodo h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.ag-cel .ag-strip { margin: 0; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+/* com letra grande o fundo do dia acompanha o número, sem passar das sete colunas */
+.ag-cel .ag-strip button b { width: auto; min-width: 34px; height: auto; min-height: 34px; padding: 0 3px; }
+.ag-cel-visoes { display: flex; align-items: center; gap: 8px; }
+.ag-cel-visoes .cp-chips { flex: 1; min-width: 0; }
+.ag-cel .ag-anotar { margin: 0; grid-template-columns: minmax(0, 1fr); }
+.ag-cel .ag-anotar form { flex-wrap: wrap; }
+.ag-cel .ag-anotar input { flex: 1 1 8em; }
+/* o dia não fica preso: o alto da tela já é o título */
+.ag-cel .ag-lday { position: static; }
+html[data-ui="celular"] .ag-cel .ag-lrow .tm { width: auto; min-width: 3.4em; overflow-wrap: anywhere; }
+.ag-cel .ag-atraso { font-style: normal; font-weight: 600; color: var(--danger); }
+.ag-cel .ag-lrow.atrasado .tm { color: var(--danger); font-weight: 600; }
+.ag-cel .ag-legenda { margin-top: 0; }
+/* o botão flutuante não cobre a última linha */
+.ag-cel.com-fab .cel-corpo { padding-bottom: 88px; }
+.ag-cel-loja { display: grid; gap: 6px; margin-bottom: 16px; font-size: 14px; font-weight: 500; }
+.ag-cel-loja select { min-height: 44px; font-size: 16px; }
