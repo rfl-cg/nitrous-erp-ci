@@ -1,0 +1,28 @@
+/* PRC-01: Reajustar preços. Só tokens do tema; sem gradiente nem movimento. */
+.reaj { display: grid; gap: 16px; }
+.reaj-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: end; }
+.reaj-chip { width: 100%; justify-content: flex-start; min-height: 34px; }
+.reaj-sw { flex-direction: row; align-items: center; gap: 10px; }
+.reaj-campos > div { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 6px; }
+.reaj-campos label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; min-height: 32px; }
+.reaj-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.reaj-aviso { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radius); background: var(--surface-2); color: var(--text-2); font-size: 13px; }
+.reaj-aviso.erro { color: var(--danger); }
+.reaj-neg { color: var(--danger); font-size: 12.5px; }
+.reaj-pulado td { color: var(--text-3); }
+.reaj-tabela td small { font-size: 11.5px; }
+.reaj-fim { display: grid; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.reaj-confirma { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radius); font-size: 13.5px; cursor: pointer; }
+.reaj-confirma input { margin-top: 3px; flex: none; }
+.reaj-pulados { margin: 0 0 12px; padding-left: 18px; font-size: 13px; display: grid; gap: 2px; max-height: 220px; overflow: auto; }
+.reaj-pulados li { overflow-wrap: anywhere; }
+.reaj-h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 600; }
+.reaj-detalhe { min-width: 0; }
+.reaj-detalhe table { width: 100%; }
+@media (max-width: 760px) {
+  .reaj-grid { grid-template-columns: 1fr; }
+  .reaj-acoes { justify-content: stretch; }
+  .reaj-acoes .btn { flex: 1 1 140px; min-height: 44px; }
+  .reaj-campos label, .reaj-confirma, .reaj-sw { min-height: 44px; }
+  .reaj-confirma input, .reaj-campos input[type="checkbox"] { width: 22px; height: 22px; }
+}
