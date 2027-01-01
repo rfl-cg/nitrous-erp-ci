@@ -1,0 +1,11 @@
+/* Lista suspensa sob o campo (BuscaCampo e domínios de e-mail). O pai é `position: relative`.
+   Duas classes: a mesma força que a lista tinha em `busca-campo.css`, para os ajustes de cada tela continuarem valendo. */
+.lista.lista-sugestoes { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; max-height: 260px; overflow: auto; overscroll-behavior: contain; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--float-shadow); padding: 4px; }
+.lista.lista-sugestoes[data-lado="fluxo"] { position: static; margin-top: 4px; }
+.lista.lista-sugestoes button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; background: none; border-radius: var(--radius); font: inherit; font-size: 13px; cursor: pointer; color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .lista.lista-sugestoes button:hover { background: var(--hover); } }
+.lista.lista-sugestoes button.on { background: var(--hover); }
+.lista.lista-sugestoes button small { display: block; color: var(--text-3); font-size: 11.5px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .lista.lista-sugestoes { max-height: 232px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .lista.lista-sugestoes button { min-height: var(--tap, 44px); font-size: 15px; }
+@media (pointer: coarse) { .lista.lista-sugestoes button { min-height: 44px; } }
