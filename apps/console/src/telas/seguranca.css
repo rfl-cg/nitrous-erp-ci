@@ -1,0 +1,10 @@
+/* CD-45 e CD-46: linhas com ações das telas de proteção, prazos e termos; no celular as ações descem para a própria linha. */
+.seg-linha { flex-wrap: wrap; align-items: center; }
+.seg-linha .mid { flex: 1 1 220px; }
+.seg-linha .mid b, .seg-linha .mid span { overflow-wrap: anywhere; }
+.seg-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.seg-aviso { margin: 0 16px 10px; }
+.seg-texto { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; max-height: 240px; overflow-y: auto; margin-top: 8px; }
+@media (pointer: coarse) { .seg-acoes .btn, .scr .card-h .btn { min-height: 44px; } }
+.seg-card .card-h { flex-wrap: wrap; }
+.seg-card .card-h h2 { flex: 1 1 200px; }
