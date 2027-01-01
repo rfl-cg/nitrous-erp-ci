@@ -1,0 +1,329 @@
+/* Estilos das telas de Marketing no celular (CEL-16B). Só classes `mk-cel-*`; a prévia do e-mail usa as de `marketing.css`. */
+
+.mk-cel {
+  display: contents;
+}
+
+.mk-cel-cartao {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mk-cel-cartao h2,
+.mk-cel-cartao h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mk-cel-texto {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.mk-cel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mk-cel-form :is(input, select, textarea) {
+  font-size: 16px;
+}
+
+.mk-cel-form textarea {
+  width: 100%;
+  min-height: 96px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-in, 10px);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+
+.mk-cel-par {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+}
+
+.mk-cel-par > * {
+  min-width: 0;
+}
+
+.mk-cel-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.mk-cel-check input[type="checkbox"],
+.mk-cel-check input[type="radio"] {
+  width: var(--caixa, 20px);
+  height: var(--caixa, 20px);
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Fileira de botões que quebra com folga em 200 % / 360 px (defeito q) */
+.mk-cel-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mk-cel-botoes > .btn,
+.mk-cel-botoes > a.btn {
+  flex: 1 1 8em;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mk-cel-rodape-cheio {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.mk-cel-rodape-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Em folha, o footer global tem `.btn { flex: 1 1 0 }`; empilhado em coluna precisa `flex: 0 0 auto` (defeito p) */
+.mk-cel-rodape-coluna > .btn {
+  flex: 0 0 auto;
+  width: 100%;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.mk-cel-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mk-cel-dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.mk-cel-dl > div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.mk-cel-dl dt {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.mk-cel-dl dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Grade de métricas (cota, relatório, jornadas) */
+.mk-cel-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5em), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.mk-cel-metricas > div {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mk-cel-metricas dt {
+  font-size: 12px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.mk-cel-metricas dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-cel-cota-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mk-cel-cota-topo strong {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-cel-cota progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+
+.mk-cel-aviso {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mk-cel-aviso-perigo {
+  border-color: var(--danger);
+  background: var(--danger-bg, var(--surface-2));
+  color: var(--danger-text, var(--text));
+}
+
+.mk-cel-alerta-texto {
+  margin: 0;
+  color: var(--danger-text, var(--danger));
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Desenho campanha.webp: prévia da mensagem e resumo clicável */
+.mk-cel-resumo-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.mk-cel-lista-simples {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.mk-cel-subcartao {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mk-cel-subcartao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mk-cel-subcartao-topo strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.mk-cel-vinculo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 14px;
+}
+
+.mk-cel-paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mk-cel-paginacao > .btn {
+  flex: 1 1 7em;
+  min-height: 44px;
+}
+
+.mk-cel .fid-loja {
+  margin: 0;
+}
+
+.mk-cel .fid-extrato .btn,
+.mk-cel .busca-pick .btn {
+  min-height: 44px;
+}
+
+.mk-cel .busca-pick input {
+  min-width: 0;
+  flex: 1 1 8em;
+  font-size: 16px;
+}
