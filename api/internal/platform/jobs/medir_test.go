@@ -1,0 +1,66 @@
+package jobs
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"log/slog"
+	"strings"
+	"testing"
+	"time"
+)
+
+// REG-06A: a rodada registra início, fim, duração e falha; a rotina frequente e rápida não vira ruído.
+func TestMedirRegistraInicioFimEFalha(t *testing.T) {
+	var saida bytes.Buffer
+	antes := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&saida, nil)))
+	t.Cleanup(func() { slog.SetDefault(antes) })
+	ctx := context.Background()
+	roda := func(r Rotina, err error) string {
+		saida.Reset()
+		medir(ctx, ctx, r, func(context.Context) error { return err })
+		return saida.String()
+	}
+
+	if s := roda(Rotina{Rotulo: "frequente", Intervalo: time.Second}, nil); s != "" {
+		t.Errorf("rotina frequente e rápida não é registrada: %s", s)
+	}
+	s := roda(Rotina{Rotulo: "diária", Intervalo: 24 * time.Hour}, nil)
+	for _, quer := range []string{"tarefa: fim", "acao=diária", "duracao_ms=", "resultado=ok"} {
+		if !strings.Contains(s, quer) {
+			t.Errorf("falta %q em %s", quer, s)
+		}
+	}
+	s = roda(Rotina{Rotulo: "frequente", Intervalo: time.Second}, errors.New("quebrou"))
+	if !strings.Contains(s, "tarefa: falha") || !strings.Contains(s, "err=quebrou") || !strings.Contains(s, "resultado=erro") || strings.Count(s, "\n") != 1 {
+		t.Errorf("falha: %s", s)
+	}
+	if s = roda(Rotina{Rotulo: "própria", Intervalo: time.Hour, ErroJaRegistrado: true}, errors.New("quebrou")); s != "" {
+		t.Errorf("erro já registrado pela rodada não se repete: %s", s)
+	}
+}
+
+// A quantidade de empresas sai na própria linha do fim, no nível dela: a rotina frequente não ganha linha a mais.
+func TestMedirLevaAContagemDaRodada(t *testing.T) {
+	var saida bytes.Buffer
+	antes := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&saida, nil)))
+	t.Cleanup(func() { slog.SetDefault(antes) })
+	ctx := context.Background()
+	roda := func(intervalo time.Duration) string {
+		saida.Reset()
+		medir(ctx, ctx, Rotina{Rotulo: "empresas", Intervalo: intervalo}, func(c context.Context) error {
+			somado := c.Value(chaveContagem{}).(*contagem)
+			somado.empresas, somado.falhas = somado.empresas+3, somado.falhas+1
+			return nil
+		})
+		return saida.String()
+	}
+	if s := roda(time.Minute); s != "" {
+		t.Errorf("rotina frequente e rápida não é registrada: %s", s)
+	}
+	if s := roda(time.Hour); !strings.Contains(s, "quantidade=3") || !strings.Contains(s, "falhas=1") || strings.Count(s, "\n") != 1 {
+		t.Errorf("contagem: %s", s)
+	}
+}
