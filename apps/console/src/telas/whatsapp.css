@@ -1,0 +1,14 @@
+/* Tela «WhatsApp» do console (CD-36). */
+.wa-qr { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-top: 12px; }
+.wa-qr img { width: 200px; height: 200px; max-width: 100%; border-radius: 10px; background: #fff; padding: 8px; }
+.wa-qr ol { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-2); display: grid; gap: 6px; flex: 1; min-width: 200px; }
+.wa-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.wa-pausa { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.wa-pausa > span { flex: 1; min-width: 0; font-weight: 600; font-size: 13.5px; }
+/* alvo de toque de 44 px sem mudar o desenho do interruptor */
+.wa-pausa .sw::before { content: ""; position: absolute; inset: -10px -4px; }
+.wa-aviso { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); font-size: 13px; }
+.wa-copia { padding: 0 16px 14px; }
+.wa-tabela-dias { margin-top: 10px; font-size: 13px; }
+.wa-tabela-dias summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--text-2); }
+@media (pointer: coarse), (max-width: 899px) { .wa-tabela-dias summary { min-height: 44px; } }
