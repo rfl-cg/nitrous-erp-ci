@@ -1,0 +1,1 @@
+tests/mobile-preco76.spec.ts tests/mobile-contagem.spec.ts tests/mobile-campo-pedido.spec.ts tests/mobile-linha-tempo-cliente.spec.ts tests/mobile-clientes-celular.spec.ts tests/mobile-a11y-radios-teclado.spec.ts tests/mobile-celular-pedido.spec.ts tests/mobile-campo-desempenho.spec.ts
