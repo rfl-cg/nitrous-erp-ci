@@ -1,0 +1,299 @@
+{
+  "api/cmd/nitrous/main.go": {
+    "max": 6
+  },
+  "api/cmd/nitrous/storage_copia.go": {
+    "max": 2
+  },
+  "api/internal/app/app.go": {
+    "max": 24
+  },
+  "api/internal/app/cfaccess.go": {
+    "max": 1
+  },
+  "api/internal/aprovacao/link.go": {
+    "max": 1
+  },
+  "api/internal/aprovacao/lote.go": {
+    "max": 1
+  },
+  "api/internal/aprovacao/rotina.go": {
+    "max": 1
+  },
+  "api/internal/aprovacaomcp/service.go": {
+    "max": 1
+  },
+  "api/internal/atendente/webhook.go": {
+    "max": 1
+  },
+  "api/internal/cadastros/logo_repository.go": {
+    "max": 1
+  },
+  "api/internal/cadastros/privacidade.go": {
+    "max": 2
+  },
+  "api/internal/cobranca/whatsapp.go": {
+    "max": 2
+  },
+  "api/internal/concorrentes/leitura.go": {
+    "max": 1
+  },
+  "api/internal/contabilidade/conta.go": {
+    "max": 2
+  },
+  "api/internal/contabilidade/pendencias.go": {
+    "max": 1
+  },
+  "api/internal/contabilidade/portal.go": {
+    "max": 3
+  },
+  "api/internal/contabilidade/vinculo.go": {
+    "max": 2
+  },
+  "api/internal/entradaxml/http.go": {
+    "max": 1
+  },
+  "api/internal/entradaxml/retencao.go": {
+    "max": 1
+  },
+  "api/internal/entregas/acompanhamento.go": {
+    "max": 4
+  },
+  "api/internal/entregas/rua.go": {
+    "max": 4
+  },
+  "api/internal/estoque/antecipacao.go": {
+    "max": 1
+  },
+  "api/internal/estoque/espera_job.go": {
+    "max": 1
+  },
+  "api/internal/financeiro/bancoapi_aviso.go": {
+    "max": 2
+  },
+  "api/internal/financeiro/bancoapi_boleto.go": {
+    "max": 2
+  },
+  "api/internal/financeiro/boletos_envio.go": {
+    "max": 3
+  },
+  "api/internal/financeiro/cartoes_sync.go": {
+    "max": 1
+  },
+  "api/internal/financeiro/mp.go": {
+    "max": 1
+  },
+  "api/internal/fiscal/danfse/apresentacao.go": {
+    "max": 1
+  },
+  "api/internal/fiscal/notas/config.go": {
+    "max": 1
+  },
+  "api/internal/fiscal/notas/consulta_alerta.go": {
+    "max": 3
+  },
+  "api/internal/fiscal/notas/distribuicao_agendada.go": {
+    "max": 9
+  },
+  "api/internal/fiscal/notas/emissao.go": {
+    "max": 2
+  },
+  "api/internal/fiscal/notas/lote_vendas.go": {
+    "max": 6
+  },
+  "api/internal/fiscal/notas/manifestacao.go": {
+    "max": 1
+  },
+  "api/internal/fiscal/pacote/agendador.go": {
+    "max": 3
+  },
+  "api/internal/fiscal/pacote/enviar.go": {
+    "max": 2
+  },
+  "api/internal/fiscal/pacote/pacotes.go": {
+    "max": 5
+  },
+  "api/internal/iam/codigos_recuperacao_service.go": {
+    "max": 2
+  },
+  "api/internal/iam/codigos.go": {
+    "max": 6
+  },
+  "api/internal/iam/delegacoes_rotina.go": {
+    "max": 1
+  },
+  "api/internal/iam/duas_etapas.go": {
+    "max": 3
+  },
+  "api/internal/iam/email_confirmacao.go": {
+    "max": 1
+  },
+  "api/internal/iam/empresa_convidada.go": {
+    "max": 1
+  },
+  "api/internal/iam/encerrar_horario.go": {
+    "max": 3
+  },
+  "api/internal/iam/grupo_economico.go": {
+    "max": 4
+  },
+  "api/internal/iam/grupo_ia.go": {
+    "max": 1
+  },
+  "api/internal/iam/primeiro_acesso_service.go": {
+    "max": 2
+  },
+  "api/internal/iam/senha_esqueci_service.go": {
+    "max": 5
+  },
+  "api/internal/iam/service.go": {
+    "max": 2
+  },
+  "api/internal/iam/whatsapp_admin_service.go": {
+    "max": 3
+  },
+  "api/internal/mcpserver/server.go": {
+    "max": 2
+  },
+  "api/internal/melhoria/console.go": {
+    "max": 2
+  },
+  "api/internal/melhoria/melhoria.go": {
+    "max": 3
+  },
+  "api/internal/migracao/api.go": {
+    "max": 1
+  },
+  "api/internal/painel/service.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/empresas.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/entrar_suporte.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/ia.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/negocio.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/nova_empresa.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/passkey.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/plataforma.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/resumo.go": {
+    "max": 2
+  },
+  "api/internal/plataforma/seguranca.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/sentry.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/status.go": {
+    "max": 5
+  },
+  "api/internal/plataforma/suporte.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/visao.go": {
+    "max": 4
+  },
+  "api/internal/plataforma/vps.go": {
+    "max": 6
+  },
+  "api/internal/plataforma/whatsapp_operacao.go": {
+    "max": 2
+  },
+  "api/internal/platform/acesso/limites_leitura.go": {
+    "max": 1
+  },
+  "api/internal/platform/acesso/limites_venda.go": {
+    "max": 1
+  },
+  "api/internal/platform/acesso/sombra.go": {
+    "max": 2
+  },
+  "api/internal/platform/acessolog/fila.go": {
+    "max": 2
+  },
+  "api/internal/platform/acessolog/manutencao.go": {
+    "max": 2
+  },
+  "api/internal/platform/eventos/arquivos_pendentes.go": {
+    "max": 2
+  },
+  "api/internal/platform/eventos/tempo.go": {
+    "max": 2
+  },
+  "api/internal/platform/httpapi/confirmacao.go": {
+    "max": 1
+  },
+  "api/internal/platform/httpapi/httpapi.go": {
+    "max": 7
+  },
+  "api/internal/platform/observ/causa.go": {
+    "max": 1
+  },
+  "api/internal/platform/retencao/retencao.go": {
+    "max": 6
+  },
+  "api/internal/platform/sincronia/sincronia.go": {
+    "max": 2
+  },
+  "api/internal/platform/storage/storage.go": {
+    "max": 1
+  },
+  "api/internal/portal/service.go": {
+    "max": 2
+  },
+  "api/internal/prospeccao/fachada.go": {
+    "max": 1
+  },
+  "api/internal/prospeccao/leads.go": {
+    "max": 1
+  },
+  "api/internal/relatorios/agendados/executar.go": {
+    "max": 1
+  },
+  "api/internal/relatorios/agendados/service.go": {
+    "max": 1
+  },
+  "api/internal/rotas/cadencia_rotina.go": {
+    "max": 1
+  },
+  "api/internal/rotas/mapas.go": {
+    "max": 3
+  },
+  "api/internal/rotas/retencao.go": {
+    "max": 3
+  },
+  "api/internal/rotas/service.go": {
+    "max": 1
+  },
+  "api/internal/seguranca/consumidor.go": {
+    "max": 2
+  },
+  "api/internal/seguranca/log.go": {
+    "max": 1
+  },
+  "api/internal/seguranca/sensor.go": {
+    "max": 2
+  },
+  "api/internal/vendas/envio_mensagens.go": {
+    "max": 1
+  },
+  "api/internal/vendas/nota_servico.go": {
+    "max": 1
+  },
+  "api/internal/vendas/proposta_modelo.go": {
+    "max": 1
+  }
+}
