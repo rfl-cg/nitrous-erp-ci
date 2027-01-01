@@ -1,0 +1,33 @@
+/* SAAS-04: etapas do cadastro com plano (dentro de `.auth-card`, sempre no tema «Noite»). Sem movimento. */
+.cad-etapas { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 20px; padding: 0; list-style: none; font-size: 13px; color: var(--text-2); }
+.cad-etapas li { border-bottom: 2px solid var(--border-strong); padding-bottom: 4px; }
+.cad-etapas li[data-feita] { border-color: var(--text-2); color: var(--text); }
+.cad-etapas li[aria-current="step"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.cad-titulo { margin: 0; font-size: 20px; line-height: 1.25; text-wrap: balance; }
+.cad-titulo:focus:not(:focus-visible) { outline: none; }
+.cad-grupo { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cad-grupo > legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+.cad-grupo:focus:not(:focus-visible) { outline: none; }
+.cad-ciclo { flex-direction: row; flex-wrap: wrap; }
+.cad-ciclo > label { flex: 1 1 8em; }
+.cad-opcao { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.cad-opcao:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+.cad-opcao:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cad-opcao:has(input:disabled) { cursor: default; }
+.cad-opcao input { flex: none; margin: 2px 0 0; width: var(--caixa, 18px); height: var(--caixa, 18px); accent-color: var(--accent); }
+.cad-opcao > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.cad-opcao b { font-weight: 600; }
+.cad-opcao small { font-size: 12.5px; color: var(--text-2); }
+.cad-indicado { align-self: flex-start; padding: 1px 8px; border: 1px solid var(--accent); border-radius: 999px; font-size: 12px; font-style: normal; color: var(--accent-text); }
+.cad-resumo { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.cad-resumo h3 { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
+.cad-resumo dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cad-resumo dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.cad-resumo dt { min-width: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.cad-resumo dd { margin: 0 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cad-resumo dl > .cad-total { border-top: 1px solid var(--border); padding-top: 8px; font-weight: 600; }
+.cad-total dt { color: var(--text); }
+.cad-cupom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.cad-cupom > .f { flex: 1 1 12em; min-width: 0; }
+.auth .cad-cupom > .btn, .auth .cad-voltar { min-height: 46px; justify-content: center; }
+.cad-nota { margin: 0; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
