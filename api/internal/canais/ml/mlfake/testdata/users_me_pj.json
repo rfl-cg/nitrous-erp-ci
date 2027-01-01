@@ -1,0 +1,20 @@
+{
+  "id": 1001,
+  "nickname": "LOJA.EXEMPLO",
+  "registration_date": "2019-03-11T14:22:08.000-04:00",
+  "first_name": "Maria",
+  "last_name": "Exemplo",
+  "country_id": "BR",
+  "email": "vendedor@nitrous.test",
+  "identification": { "type": "CNPJ", "number": "11222333000181" },
+  "user_type": "normal",
+  "site_id": "MLB",
+  "permalink": "http://perfil.mercadolivre.com.br/LOJA.EXEMPLO",
+  "company": {
+    "brand_name": "Loja Exemplo",
+    "corporate_name": "Loja Exemplo Comercio LTDA",
+    "identification": "11222333000181"
+  },
+  "tags": ["normal", "mshops", "messages_as_seller"],
+  "status": { "site_status": "active" }
+}
