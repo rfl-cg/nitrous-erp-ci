@@ -1,0 +1,40 @@
+/* Tela «Erros e desempenho» (CD-48): só o que o console.css não cobre. */
+.err .err-caixa { padding: 0 16px 16px; }
+.err .toolbar + .err-caixa { padding-top: 16px; }
+.err .err-nota { padding: 8px 16px; margin: 0; }
+.err .err-quando { font-size: 12px; }
+.err .err-seg { flex-wrap: wrap; }
+.err .err-titulo { white-space: normal; overflow-wrap: anywhere; min-width: 220px; }
+.err .err-quebra { overflow-wrap: anywhere; }
+.err .err-issue, .err-issue { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.err .err-acoes { white-space: nowrap; }
+.err .err-acoes .btn + .btn { margin-left: 8px; }
+.err .err-numeros { margin-top: 10px; }
+.err .err-numeros summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13px; color: var(--text-2); }
+
+/* texto ampliado: o título do cartão quebra em linhas inteiras e os botões crescem com o texto */
+.err .card-h { flex-wrap: wrap; }
+.err .card-h h2 { flex: 1 1 auto; min-width: min(100%, 14em); }
+.err .btn.sm, .err .err-seg button, .err-botoes .btn { height: auto; padding-block: 6px; }
+/* ligação com cara de botão: sem a cor e o sublinhado de ligação */
+.err a.btn, .err-botoes a.btn { color: var(--text); text-decoration: none; }
+
+/* gaveta de detalhe (fica no <body>, fora de .err) */
+.err-dr-titulo { flex: 1; min-width: 0; }
+.err-dr-titulo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.err-chips { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+.err-requisicao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.err-requisicao code { overflow-wrap: anywhere; min-width: 0; user-select: all; }
+.err-empresas { margin: 0; padding-left: 18px; font-size: 13px; overflow-wrap: anywhere; }
+.err-botoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+@media (pointer: coarse), (max-width: 899px) {
+  .err .err-titulo a, .err-issue a, .err .err-nota a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 639px) {
+  .err .err-titulo { min-width: 0; }
+  .err .err-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .err .tbl-cards td.r:not(.err-acoes) { text-align: left; }
+  .err .tbl-cards td.err-acoes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; white-space: normal; }
+  .err .tbl-cards td.err-acoes .btn { flex: 1 1 auto; min-width: max-content; margin-left: 0; }
+}
