@@ -1,0 +1,29 @@
+.consulta-cadastro-sefaz-campo { min-width: 0; }
+.consulta-cadastro-sefaz-campo > .consulta-cadastro-sefaz { margin-top: 6px; }
+
+.consulta-cadastro-sefaz, .consulta-cadastro-sefaz-item {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.consulta-cadastro-sefaz-item + .consulta-cadastro-sefaz-item {
+  margin-top: 10px;
+}
+
+.consulta-cadastro-sefaz .btn {
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}
+
+.consulta-cadastro-sefaz-campo .inchk > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.consulta-cadastro-sefaz-campo .inchk .ck {
+  flex: 0 0 auto;
+}
