@@ -1,0 +1,26 @@
+/* Tela «Ideias e novas funções» (CD-25): só o que o console.css não cobre. */
+.ide .ide-nota { margin-bottom: 12px; }
+.ide .quadro { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: start; margin-bottom: 14px; }
+.ide .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--surface-2); }
+.ide .col h2 { display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px; font-size: 13px; font-weight: 600; }
+.ide .col h2 span { color: var(--text-3); font-weight: 400; }
+.ide .col > .hint { margin: 0; padding: 4px; }
+.ide .ideia { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.ide .ideia-abrir { display: grid; gap: 6px; align-content: start; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left; font-size: 13px; color: var(--text); }
+.ide .ideia-abrir b { font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.ide .ideia-abrir span { color: var(--text-3); font-size: 12px; overflow-wrap: anywhere; }
+.ide .ideia .chip, .ide-gaveta .chip { justify-self: start; height: auto; min-height: 22px; white-space: normal; }
+.ide details summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; color: var(--text-2); }
+.ide-gaveta audio { width: 100%; }
+.ide-gaveta .ide-linhas { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; font-size: 13.5px; }
+.ide-gaveta .ide-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.ide-issue { min-height: 160px; }
+.ide-erro { color: var(--danger); }
+.ide-escolha { display: flex; flex-wrap: wrap; gap: 8px; }
+.ide-escolha .btn { height: auto; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+@media (hover: hover) and (pointer: fine) { .ide .ideia:hover { border-color: var(--border-strong); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ide .ideia-abrir { transition: transform var(--instant) var(--ease); }
+  .ide .ideia-abrir:active { transform: scale(.985); }
+}
+@media (max-width: 639px) { .ide .quadro { grid-template-columns: minmax(0, 1fr); } }
