@@ -1,0 +1,19 @@
+/* Microfone dos campos de busca. Fica dentro do campo, à direita; o aviso de estado sai por baixo dele. */
+.mic { position: relative; display: inline-flex; flex: none; align-items: center; }
+.mic-bt { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--text-2); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .mic-bt:hover { background: var(--hover); color: var(--text); } }
+.mic-bt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mic-bt:active { transform: scale(0.96); }
+.mic-bt.ouvindo, .mic-bt.enviando { background: var(--accent-bg); color: var(--accent); }
+.mic-bt .ic { width: 16px; height: 16px; }
+.mic-aviso { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; width: max-content; max-width: min(260px, 70vw); padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); box-shadow: var(--float-shadow); color: var(--text); font-size: 12.5px; line-height: 1.4; text-align: left; white-space: normal; }
+.mic-aviso:empty { padding: 0; border: 0; box-shadow: none; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .mic-bt { width: 44px; height: 44px; }
+@media (pointer: coarse) { .mic-bt { width: 44px; height: 44px; } }
+/* Campo de busca que já existia na tela: o microfone entra por cima da borda direita, e o texto para antes dele. */
+.mic-campo { position: relative; display: flex; align-items: stretch; flex: 1 1 auto; min-width: 0; }
+.mic-campo.linha { display: inline-flex; flex: 0 1 auto; }
+.mic-campo > input { flex: 1 1 auto; min-width: 0; }
+.mic-campo:has(> .mic) > input:not(#_) { padding-right: 36px; }
+.mic-campo > .mic { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .mic-campo:has(> .mic) > input:not(#_) { padding-right: 48px; }
