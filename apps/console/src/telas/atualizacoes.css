@@ -1,0 +1,15 @@
+/* CD-24: tela «Atualizações». Nomes de módulo e versões são longos e sem espaços. */
+.atu .page-head p { margin-top: 2px; }
+.atu-fontes { list-style: none; display: grid; gap: 6px; margin-bottom: 14px; }
+.atu table td { overflow-wrap: anywhere; vertical-align: top; }
+.atu-nome { font-weight: 600; color: inherit; }
+.atu-falhas { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 12px; }
+.atu-falhas a { color: var(--info); }
+.atu .seg { flex-wrap: wrap; }
+@media (pointer: coarse), (max-width: 899px) {
+  .atu-nome, .atu-falhas a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 639px) {
+  .atu .seg { display: flex; width: 100%; }
+  .atu .seg button { flex: 1 0 auto; }
+}

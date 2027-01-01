@@ -1,0 +1,1 @@
+tests/cf02-lojas.spec.ts tests/mobile-campo-loja-e-lote.spec.ts tests/mobile-cnpj-automatico.spec.ts tests/mobile-cnpj-desfazer.spec.ts tests/mobile-configurar.spec.ts tests/mobile-loja-formulario.spec.ts tests/mobile-primeiro-acesso.spec.ts tests/mobile-seletor-loja.spec.ts tests/mobile-troca-loja.spec.ts tests/mobile-trocar-empresa.spec.ts 
