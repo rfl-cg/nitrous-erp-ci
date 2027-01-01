@@ -1,0 +1,117 @@
+/* Telas do celular do pacote CEL-08 (devoluções, comissões, metas, vales, garantia, saldo flex, canais e conversas).
+   Prefixo `.c8-` para evitar qualquer colisão com `.cel-*` (ui/celular) e `pages/campo/campo.css`.
+   Só tokens do projeto; sem degradê, sem desfoque, sem transição de layout. */
+
+html[data-ui="celular"]:has(.c8-cel) .top.cs-topo { display: none; }
+html[data-ui="celular"]:has(.c8-cel) .page:has(.c8-cel .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .c8-cel > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+html[data-ui="celular"]:has(.c8-cel .cel-rodape) { --cs-barra: 0px; }
+html[data-ui="celular"]:has(.c8-cel .cel-rodape) .cs-barra { display: none; }
+
+/* ---------- Cartões de resumo lado a lado (comissões, flex) ---------- */
+.c8-resumo-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 10px; min-width: 0; }
+.c8-resumo-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.c8-resumo-card > span { font-size: 13px; color: var(--text-2); overflow-wrap: break-word; }
+.c8-resumo-card > strong { font-size: 20px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.c8-resumo-card > small { font-size: 13px; color: var(--text-2); overflow-wrap: break-word; }
+.c8-resumo-card > strong.pos { color: var(--success); }
+.c8-resumo-card > strong.neg { color: var(--danger); }
+.c8-resumo-inteiro { grid-column: 1 / -1; }
+
+/* ---------- Bloco genérico em cartão ---------- */
+.c8-bloco { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.c8-bloco h2, .c8-bloco h3, .c8-bloco p { margin: 0; }
+.c8-bloco h2 { font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+.c8-mudo { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text-2); overflow-wrap: break-word; }
+.c8-aviso { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.4; color: var(--text); overflow-wrap: break-word; }
+.c8-aviso.alerta { border-color: var(--warning); }
+.c8-aviso.erro { border-color: var(--danger); color: var(--danger); }
+
+/* ---------- Controles inline em linha / pares ---------- */
+.c8-linha-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.c8-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 10px 12px; min-width: 0; }
+.c8-par > * { min-width: 0; }
+.c8-pilha { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.c8-pilulas-rolo { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.c8-pilulas-rolo .cp-chips { flex-wrap: nowrap; }
+
+/* ---------- Devolução: «Tudo» abaixo da quantidade e destino ---------- */
+.c8-tudo-bt { min-height: 44px; padding: 4px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--accent-text); font: inherit; font-size: 13px; font-weight: 600; }
+.c8-tudo-bt:active { opacity: .6; }
+.c8-dev-ctrl { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+
+.c8-destinos { display: flex; flex-wrap: wrap; gap: 8px; }
+.c8-destino { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 500; }
+.c8-destino[aria-checked="true"] { background: var(--text); border-color: var(--text); color: var(--surface); font-weight: 600; }
+.c8-destino:disabled { opacity: .45; }
+.c8-destino:active:not(:disabled):not([aria-checked="true"]) { background: var(--hover); }
+
+.c8-cod-vale { padding: 12px 16px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--surface-2); font-family: var(--mono); font-size: 20px; font-weight: 700; text-align: center; letter-spacing: .04em; overflow-wrap: anywhere; }
+
+/* ---------- Ações secundárias dentro de uma linha ---------- */
+.c8-item-cartao { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; }
+.c8-item-cartao + .c8-item-cartao { border-top: 1px solid var(--border); }
+.c8-item-topo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 12px; min-width: 0; }
+.c8-item-info { display: flex; flex-direction: column; gap: 2px; flex: 1 1 8em; min-width: 0; }
+.c8-item-info strong { font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.c8-item-info small { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.c8-item-fim { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; text-align: right; }
+.c8-item-valor { font-size: 16px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c8-item-valor.pos { color: var(--success); }
+.c8-item-valor.neg { color: var(--danger); }
+.c8-item-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.c8-item-rodape .btn { min-height: 44px; font-size: 14px; border-radius: 10px; }
+
+/* ---------- Linhas com checkbox (Canais: pedidos e etiquetas) ---------- */
+.c8-check-wrap { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin: -6px 0 -6px -10px; cursor: pointer; }
+.c8-check-wrap input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.c8-lp-clicavel { cursor: pointer; }
+.c8-lp-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; }
+.c8-lp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Switch em linha (Flex config) ---------- */
+.c8-sw-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.c8-sw-linha > div { flex: 1; min-width: 0; }
+.c8-sw-linha b { display: block; font-size: 15px; font-weight: 600; }
+.c8-sw-linha small { display: block; font-size: 13px; color: var(--text-2); line-height: 1.35; }
+
+/* ---------- Perguntas e Conversas ---------- */
+.c8-chat-corpo { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0; }
+/* o corpo é uma coluna flex: aqui o lado da bolha vem de `align-self` (no computador, `justify-self` da grade) */
+.c8-chat-corpo .cv-bolha { align-self: flex-start; }
+.c8-chat-corpo .cv-bolha.saida { align-self: flex-end; }
+.c8-bolha { max-width: 86%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.c8-bolha.entrada { align-self: flex-start; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-bottom-left-radius: 4px; }
+.c8-bolha.saida { align-self: flex-end; background: var(--accent-bg); color: var(--text); border: 1px solid var(--border); border-bottom-right-radius: 4px; }
+.c8-bolha p { margin: 0; white-space: pre-wrap; }
+.c8-bolha small { display: block; margin-top: 4px; font-size: 12px; color: var(--text-2); }
+.c8-compor { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.c8-compor-linha { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
+.c8-compor-linha textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 132px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px; line-height: 1.35; resize: none; }
+.c8-enviar-redondo { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.c8-enviar-redondo:disabled { opacity: .45; }
+.c8-enviar-redondo:active:not(:disabled) { opacity: .75; }
+.c8-enviar-redondo svg { width: 22px; height: 22px; }
+
+.c8-pergunta-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.c8-pergunta-card small { font-size: 13px; color: var(--text-2); }
+.c8-pergunta-card p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.c8-resposta-area { width: 100%; min-height: 112px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; }
+.c8-sla { font-size: 13px; color: var(--text-2); }
+.c8-sla.atrasada { color: var(--danger); font-weight: 600; }
+
+/* ---------- Link topo no formato do .cel-topo-bt ---------- */
+a.cel-topo-bt { text-decoration: none; }
+
+/* ---------- Link dentro de linha ---------- */
+.c8-link-inline { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; }
+.c8-link-topo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border-radius: 10px; color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.c8-link-topo:active { background: var(--hover); }
+.c8-link-topo svg { width: 18px; height: 18px; flex: none; }
+
+/* ---------- Celular estreito (360 px) e texto a 200% ---------- */
+@media (max-width: 375px) {
+  .c8-resumo-2 { gap: 8px; }
+  .c8-resumo-card { padding: 12px; }
+  .c8-resumo-card > strong { font-size: 18px; }
+}
