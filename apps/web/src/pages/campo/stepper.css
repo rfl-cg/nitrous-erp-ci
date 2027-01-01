@@ -1,0 +1,10 @@
+/* Quantidade − n + (Stepper.tsx): usado no Modo vendedor e na devolução do celular. `.cp-add` é o «+» do catálogo, com o mesmo desenho. */
+.cp-add, .cp-stp button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: var(--radius-lg); background: var(--surface); color: var(--accent-text); }
+.cp-stp { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.cp-stp b { min-width: 30px; text-align: center; font-size: 15px; font-weight: 600; }
+/* VU-17: o número é um campo: toque e digite */
+.cp-stp .cp-stp-n { width: auto; min-width: 46px; height: 44px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
+.cp-stp input.cp-stp-n { width: calc(var(--n, 2) * 1ch + 26px); text-align: center; font: 600 16px/1 var(--font); font-variant-numeric: tabular-nums; }
+.cp-stp input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); outline: 0; }
+.cp-stp button:disabled { opacity: .4; }
+@media (max-width: 380px) { .cp-stp { gap: 0; } .cp-stp .cp-stp-n { min-width: 44px; padding: 0 2px; } }
