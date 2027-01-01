@@ -1,0 +1,10 @@
+.cnpj-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 20px; margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--text-3); }
+.cnpj-status svg { flex: none; width: 15px; height: 15px; }
+/* a base 12em deixa o texto quebrar ao lado do ícone, em vez de o ícone ficar sozinho numa linha no celular */
+.cnpj-status .nome { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.cnpj-status.so-leitor { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cnpj-status.ok { color: var(--success); }
+.cnpj-status.alerta { color: var(--warning); }
+@media (pointer: coarse) { .cnpj-status .btn, .nota-duplicado .btn { min-height: var(--tap, 44px); } }
+.nota-duplicado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12.5px; color: var(--warning); }
+.nota-duplicado a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
