@@ -1,0 +1,63 @@
+/* Central de registros (REG-04): só o que o console.css não cobre. */
+.logs .page-head > div:first-child { min-width: 0; }
+.logs .logs-lista { margin-bottom: 14px; }
+.logs .logs-seg { flex-wrap: wrap; }
+.logs .logs-nota { padding: 8px 16px; overflow-wrap: anywhere; }
+.logs .logs-kpi-erro { margin-bottom: 14px; }
+.logs .logs-erro { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.logs .logs-erro .err-box { align-self: stretch; }
+.logs .logs-velho { opacity: .55; }
+.logs .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.logs .logs-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.logs .brow > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+.logs .logs-vivo { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; font-size: 13px; }
+.logs .logs-vivo .muted { font-size: 12px; }
+.logs .logs-hora { white-space: nowrap; }
+.logs-quebra { overflow-wrap: anywhere; min-width: 0; }
+.logs td.logs-quebra:first-child { min-width: 240px; }
+.logs .logs-numeros { margin-top: 10px; }
+.logs .logs-numeros summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13px; color: var(--text-2); }
+
+/* listas de termo e valor: um embaixo do outro, para texto longo e identificadores */
+.logs-dl { margin: 0; display: grid; gap: 10px; font-size: 13px; }
+.logs-dl dt { color: var(--text-3); font-size: 12px; }
+.logs-dl dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.logs .logs-guarda { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+
+/* gaveta do registro (fica fora do .logs: é montada no body) */
+#logs-det-t { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.logs-codigo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.logs-codigo code { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.logs-caminho { list-style: none; margin: 0; padding: 0; }
+.logs-caminho li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 8px 10px; border-radius: var(--radius); overflow-wrap: anywhere; font-size: 13px; }
+.logs-caminho li + li { margin-top: 2px; }
+.logs-caminho li b { font-weight: 500; }
+.logs-caminho li span { grid-column: 1; color: var(--text-3); font-size: 12px; }
+.logs-caminho li time { grid-column: 2; grid-row: 1; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.logs-caminho li.erro { background: var(--danger-bg); }
+.logs-caminho li.erro span, .logs-caminho li.erro time { color: var(--text-2); }
+.logs-caminho li.aviso { background: var(--warning-bg); }
+.logs-caminho li.aviso span, .logs-caminho li.aviso time { color: var(--text-2); }
+.logs-caminho li[aria-current="step"] { outline: 1px solid var(--border-strong); }
+
+/* a chave tem 24 px de altura: no toque, a área que responde chega a 44 px */
+@media (pointer: coarse), (max-width: 899px) {
+  .logs .sw::before { content: ""; position: absolute; inset: -10px -2px; }
+}
+@media (max-width: 639px) {
+  .logs td.logs-quebra:first-child { min-width: 0; }
+  /* as colunas saem de em: com o texto ampliado, viram uma só em vez de alargar a página */
+  .logs .logs-seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8em, 45%)), 1fr)); width: 100%; }
+  .logs .logs-seg.tres { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6em), 1fr)); }
+  .logs .logs-seg button, .logs .btn, .logs .chip { height: auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .logs .chip { min-height: 22px; }
+  .logs .tbl-cards tr { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9em, 45%)), 1fr)); }
+  .logs .tbl-cards td { min-width: 0; overflow-wrap: anywhere; }
+  .logs .logs-hora { white-space: normal; }
+  .logs .toolbar .sel { flex: 1 1 100%; }
+  .logs .tbl-cards td:last-child { grid-column: 1 / -1; }
+  .logs .logs-vivo { width: 100%; justify-content: space-between; }
+  .logs .logs-vivo .muted { flex-basis: 100%; }
+  .logs .logs-pager { flex-wrap: wrap; }
+  .logs .logs-pager .grow { flex-basis: 100%; }
+}

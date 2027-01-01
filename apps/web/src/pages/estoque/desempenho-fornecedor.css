@@ -1,0 +1,14 @@
+/* Ficha do fornecedor › Desempenho (FOR-02). Só cores dos tokens; nada anima. */
+.dsf { display: grid; gap: 16px; padding-top: 12px; }
+.dsf-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dsf-topo .toolbar { margin: 0; }
+.dsf .stats { margin-bottom: 0; }
+.dsf .stat .v small { font-size: 13px; font-weight: 400; }
+.dsf-bloco h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+.dsf-bloco p { margin: 0 0 8px; }
+.dsf-barra { display: block; height: 6px; min-width: 80px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.dsf-barra i { display: block; height: 100%; background: var(--accent); }
+.dsf-avaria { display: block; }
+.dsf-sobe { color: var(--warning); }
+.dsf-desce { color: var(--success); }
+@media (max-width: 760px) { .dsf-topo .chip { min-height: 44px; } }
