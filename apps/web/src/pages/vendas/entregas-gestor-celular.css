@@ -1,0 +1,122 @@
+/* CEL-07: estilos exclusivos das visões de celular do gestor (Entregas, Acompanhamento, Rotas de visita e CRM de campo).
+   Carrega só nos chunks lazy do celular; computador e tablet não baixam este arquivo. Escopo em `.cel-mg`. */
+
+.cel-mg { display: flex; flex-direction: column; gap: 14px; }
+.cel-mg-topo { display: flex; flex-direction: column; gap: 10px; }
+.cel-mg-topo-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cel-mg-topo-linha h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.cel-mg-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+/* em `em`: 2 por linha no tamanho normal e 1 por linha quando não couber (ex.: texto a 200 %) */
+.cel-mg-acoes > .btn,
+.cel-mg-acoes > a.btn { flex: 1 1 9.5em; min-width: 0; max-width: 100%; min-height: 44px; justify-content: center; text-decoration: none; overflow-wrap: anywhere; }
+.cel-mg-acoes > .btn.primary { flex: 1 1 100%; min-height: 48px; }
+.cel-mg-data { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); }
+.cel-mg-data input[type="date"] { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+
+/* Grade de indicadores em cartão (2 colunas, tabular-nums) */
+.cel-mg-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cel-mg-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-bottom: 1px solid var(--border); min-width: 0; }
+.cel-mg-stat:nth-child(odd) { border-right: 1px solid var(--border); }
+.cel-mg-stat:last-child,
+.cel-mg-stat:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.cel-mg-stat-l { font-size: 13px; color: var(--text-2); line-height: 1.3; }
+.cel-mg-stat-v { font-size: 18px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cel-mg-stat-m { font-size: 12.5px; color: var(--text-2); line-height: 1.3; }
+
+/* Cartão interno com espaçamento de celular */
+.cel-mg-bloco { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.cel-mg-bloco-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.cel-mg-bloco-cab h2,
+.cel-mg-bloco-cab h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.cel-mg-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cel-mg-parada { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
+.cel-mg-parada + .cel-mg-parada { border-top: 1px solid var(--border); }
+.cel-mg-parada-t { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.cel-mg-parada-t b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.cel-mg-parada small { font-size: 13.5px; color: var(--text-2); line-height: 1.35; overflow-wrap: anywhere; }
+.cel-mg-parada-ac { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cel-mg-parada-ac > .btn,
+.cel-mg-parada-ac > a.btn { min-height: 44px; min-width: 44px; text-decoration: none; }
+.cel-mg-rodape { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.cel-mg-rodape > .btn { flex: 1 1 8em; min-width: 0; max-width: 100%; min-height: 48px; overflow-wrap: anywhere; }
+
+/* Campos e filtros no celular (sempre 16px, com recuo interno mesmo fora de .f e sem rolagem lateral) */
+.cel-mg-filtros { display: flex; flex-direction: column; gap: 10px; }
+.cel-mg-filtros .f { width: 100%; }
+.cel-mg-filtros input:not([type="checkbox"], [type="radio"]),
+.cel-mg-filtros select,
+.cel-mg-filtros textarea { width: 100%; font-size: 16px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); }
+.cel-mg-filtros textarea { padding: 10px 14px; }
+.cel-mg-filtros .mic-campo > input { padding-right: 48px; }
+.cel-mg-abas .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; scrollbar-width: none; }
+.cel-mg-abas .tabs::-webkit-scrollbar { display: none; }
+.cel-mg-abas .tab { flex: none; min-height: 44px; }
+
+/* Vendedor em lista e cobertura */
+.cel-mg-vendedor { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.cel-mg-vendedor.on { background: var(--accent-bg); }
+.cel-mg-vendedor:active { background: var(--hover); }
+.cel-mg-vendedor-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cel-mg-vendedor-tx b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.cel-mg-vendedor-tx small { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.cel-mg-grupo-cab { padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
+.cel-mg-grupo-cab label { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.cel-mg-grupo-cab input { width: 20px; height: 20px; }
+
+/* Contêiner seguro para abas secundárias do CRM de campo (sem rolagem lateral em 360/390 px) */
+.cel-mg-subaba { min-width: 0; max-width: 100%; overflow-x: clip; }
+.cel-mg-subaba .toolbar { flex-wrap: wrap; gap: 8px; }
+.cel-mg-subaba .btn,
+.cel-mg-subaba .seg button { min-height: 44px; }
+.cel-mg-subaba input:not([type="checkbox"], [type="radio"]),
+.cel-mg-subaba select,
+.cel-mg-subaba textarea { font-size: 16px; min-height: 44px; }
+.cel-mg-subaba .stats .stat { min-width: 0; }
+.cel-mg-subaba .stats .stat .v { font-size: clamp(15px, 4.4vw, 20px); white-space: normal; overflow-wrap: anywhere; }
+
+/* Seletores segmentados no celular quebram quando o texto cresce (200 %) sem sobrepor rótulos */
+.cel-mg .seg:not(.visao) { display: flex; flex-wrap: wrap; max-width: 100%; }
+.cel-mg .seg:not(.visao) button { flex: 1 1 auto; min-width: 0; min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+
+/* Títulos em caixa de frase no celular (sem capitalize por palavra) */
+.cel-mg .crm-g-cab h3,
+.cel-mg .crm-h3 { text-transform: none; }
+
+/* Caixas de marcar no celular: 20 px, folga de 8 px e alvo de 44 px (Mapa da carteira, Execução e Rotas) */
+.cel-mg .rt-op,
+.cel-mg .ex-chk-f,
+.cel-mg .op-check,
+.cel-mg .rv-rep { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.cel-mg .rt-op.mc-amanha { padding: 0; }
+.cel-mg .rt-op.mc-todos { min-height: 44px; }
+.cel-mg .rt-op > span,
+.cel-mg .ex-chk-f > span,
+.cel-mg .op-check > span { min-width: 0; overflow-wrap: anywhere; }
+.cel-mg .rt-op input[type="checkbox"],
+.cel-mg .ex-chk-f input[type="checkbox"],
+.cel-mg .op-check input[type="checkbox"],
+.cel-mg .rv-rep input[type="checkbox"] { --caixa: 20px; flex: none; margin: 0; }
+.cel-mg .mc-filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* O rótulo quebra e o botão cresce com ele (texto a 200 % saía do botão): a largura parte do conteúdo. */
+.cel-mg .btn { height: auto; min-height: 44px; max-width: 100%; padding-block: 8px; justify-content: center; white-space: normal; text-align: center; line-height: 1.3; }
+.cel-mg-topo-linha > .btn { min-width: min-content; }
+
+/* Subtítulo e caixa de marcar próprios: as folhas de estilo do campo não são carregadas nestas telas. */
+.cel-mg .ent-sub { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.cel-mg-marca { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; }
+.cel-mg-marca input { flex: none; width: 20px; height: 20px; }
+
+/* Lista de cargas: os dois valores em linha própria, sem o corte de duas linhas da lista comum (número nunca é cortado). */
+.cel-mg-cargas .cel-linha-sec { display: block; overflow: visible; -webkit-line-clamp: none; }
+.cel-mg-valores { display: block; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Roteiro: as ações descem para a própria linha; na 4ª coluna deixavam 16 px para o nome em 360 px. */
+.cel-mg .rv > .cel-mg-parada-ac { grid-column: 2 / -1; }
+/* A semana em cinco colunas (dias úteis); «Hoje» desce de linha quando não couber. */
+.cel-mg .crm-semana { display: flex; flex-wrap: wrap; justify-content: space-between; align-self: stretch; }
+.cel-mg .crm-dias { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+
+/* Cobertura: a cor do percentual positivado e visitado, como no computador. */
+.cel-mg b.ok { color: var(--success); }
+.cel-mg b.w { color: var(--warning); }
