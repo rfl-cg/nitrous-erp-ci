@@ -1,0 +1,26 @@
+/* Tela «GitHub»: só o que o console ainda não tinha. Textos que vêm do GitHub (mensagens, ramos, repositórios) quebram em qualquer ponto. */
+.gh h1 + p { font-size: 13px; }
+.gh td, .gh .gh-titulo, .gh .gh-lista small, .gh .gh-velha { white-space: normal; overflow-wrap: anywhere; }
+.gh .gh-folga { padding: 0 16px 12px; }
+.gh .gh-velha { margin-bottom: 8px; }
+.gh .gh-vaga { margin-bottom: 4px; }
+.gh .gh-vaga .brow { grid-template-columns: minmax(0, 1fr) auto; }
+.gh .gh-vaga .brow span:first-child { white-space: normal; overflow-wrap: anywhere; grid-column: 1 / -1; }
+.gh .gh-falhas { color: var(--danger); }
+.gh .gh-acoes { text-align: right; }
+.gh .gh-acoes .btn + .btn { margin-left: 8px; }
+.gh .gh-lista { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.gh .gh-lista li + li { border-top: 1px solid var(--border); }
+.gh .gh-lista li > * { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; padding: 8px 0; color: inherit; text-decoration: none; }
+.gh .gh-lista a:focus-visible { outline-offset: -2px; }
+.gh .gh-lista small { color: var(--text-3); font-size: 12px; }
+.gh .gh-titulo { font-size: 13.5px; }
+@media (hover: hover) and (pointer: fine) { .gh .gh-lista a:hover .gh-titulo { text-decoration: underline; } }
+@media (max-width: 639px) {
+  .gh .gh-acoes { grid-column: 1 / -1; text-align: left; display: flex; flex-wrap: wrap; gap: 8px; }
+  .gh .gh-acoes .btn + .btn { margin-left: 0; }
+  .gh .gh-acoes:empty { display: none; }
+  .gh .tbl-cards td.r { text-align: left; }
+}
+.gh .kpi-s, .gh .empty p { overflow-wrap: anywhere; }
+@media (pointer: coarse) { .gh .kpi-s a { display: inline-flex; align-items: center; min-height: 44px; } }
