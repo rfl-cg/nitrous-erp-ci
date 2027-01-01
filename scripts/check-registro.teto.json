@@ -1,0 +1,341 @@
+{
+  "api/cmd/nitrous/main.go": {
+    "max": 6
+  },
+  "api/cmd/nitrous/storage_copia.go": {
+    "max": 2
+  },
+  "api/internal/agenda/consulta.go": {
+    "max": 1
+  },
+  "api/internal/agenda/lembretes_whatsapp.go": {
+    "max": 2
+  },
+  "api/internal/agenda/lembretes.go": {
+    "max": 2
+  },
+  "api/internal/agenda/resumo.go": {
+    "max": 4
+  },
+  "api/internal/agenda/serie.go": {
+    "max": 1
+  },
+  "api/internal/agenda/service.go": {
+    "max": 1
+  },
+  "api/internal/app/app.go": {
+    "max": 24
+  },
+  "api/internal/app/cfaccess.go": {
+    "max": 1
+  },
+  "api/internal/assistente/assistente.go": {
+    "max": 1
+  },
+  "api/internal/atendente/atendente.go": {
+    "max": 12
+  },
+  "api/internal/atendente/webhook.go": {
+    "max": 1
+  },
+  "api/internal/atendimentoia/atendimento.go": {
+    "max": 9
+  },
+  "api/internal/avisos/agendador.go": {
+    "max": 2
+  },
+  "api/internal/canais/avisos.go": {
+    "max": 3
+  },
+  "api/internal/canais/jobs.go": {
+    "max": 1
+  },
+  "api/internal/canais/pedidos_import.go": {
+    "max": 1
+  },
+  "api/internal/canais/repasses.go": {
+    "max": 2
+  },
+  "api/internal/canais/service.go": {
+    "max": 2
+  },
+  "api/internal/canais/token.go": {
+    "max": 1
+  },
+  "api/internal/canais/trabalhador.go": {
+    "max": 4
+  },
+  "api/internal/conversa/lerpedido.go": {
+    "max": 1
+  },
+  "api/internal/conversa/modulos.go": {
+    "max": 1
+  },
+  "api/internal/conversa/passos.go": {
+    "max": 1
+  },
+  "api/internal/exportacao/aviso.go": {
+    "max": 3
+  },
+  "api/internal/exportacao/limpeza.go": {
+    "max": 3
+  },
+  "api/internal/exportacao/montagem.go": {
+    "max": 4
+  },
+  "api/internal/exportacao/pedido.go": {
+    "max": 2
+  },
+  "api/internal/fiscal/danfse/apresentacao.go": {
+    "max": 1
+  },
+  "api/internal/google/planilhas.go": {
+    "max": 1
+  },
+  "api/internal/google/service.go": {
+    "max": 1
+  },
+  "api/internal/google/sincronizar.go": {
+    "max": 1
+  },
+  "api/internal/iam/codigos_recuperacao_service.go": {
+    "max": 2
+  },
+  "api/internal/iam/codigos.go": {
+    "max": 6
+  },
+  "api/internal/iam/delegacoes_rotina.go": {
+    "max": 1
+  },
+  "api/internal/iam/duas_etapas.go": {
+    "max": 3
+  },
+  "api/internal/iam/email_confirmacao.go": {
+    "max": 1
+  },
+  "api/internal/iam/empresa_convidada.go": {
+    "max": 1
+  },
+  "api/internal/iam/encerrar_horario.go": {
+    "max": 3
+  },
+  "api/internal/iam/grupo_economico.go": {
+    "max": 4
+  },
+  "api/internal/iam/grupo_ia.go": {
+    "max": 1
+  },
+  "api/internal/iam/primeiro_acesso_service.go": {
+    "max": 2
+  },
+  "api/internal/iam/senha_esqueci_service.go": {
+    "max": 5
+  },
+  "api/internal/iam/service.go": {
+    "max": 2
+  },
+  "api/internal/iam/whatsapp_admin_service.go": {
+    "max": 3
+  },
+  "api/internal/iaresumo/iaresumo.go": {
+    "max": 3
+  },
+  "api/internal/integracoes/emailoauth/envio.go": {
+    "max": 2
+  },
+  "api/internal/integracoes/oauth.go": {
+    "max": 2
+  },
+  "api/internal/integracoes/service.go": {
+    "max": 1
+  },
+  "api/internal/marketing/fila.go": {
+    "max": 5
+  },
+  "api/internal/marketing/jornadas_rotina.go": {
+    "max": 2
+  },
+  "api/internal/mcpserver/server.go": {
+    "max": 2
+  },
+  "api/internal/melhoria/console.go": {
+    "max": 2
+  },
+  "api/internal/melhoria/melhoria.go": {
+    "max": 3
+  },
+  "api/internal/migracao/api_job.go": {
+    "max": 7
+  },
+  "api/internal/migracao/api_previa_job.go": {
+    "max": 1
+  },
+  "api/internal/migracao/api.go": {
+    "max": 2
+  },
+  "api/internal/migracao/conferencia_dados.go": {
+    "max": 1
+  },
+  "api/internal/migracao/linhas.go": {
+    "max": 1
+  },
+  "api/internal/notificacoes/consumidor.go": {
+    "max": 1
+  },
+  "api/internal/notificacoes/email.go": {
+    "max": 3
+  },
+  "api/internal/notificacoes/push.go": {
+    "max": 3
+  },
+  "api/internal/notificacoes/whatsapp.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/empresas.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/entrar_suporte.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/ia.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/negocio.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/nova_empresa.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/passkey.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/plataforma.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/resumo.go": {
+    "max": 2
+  },
+  "api/internal/plataforma/seguranca.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/sentry.go": {
+    "max": 3
+  },
+  "api/internal/plataforma/status.go": {
+    "max": 5
+  },
+  "api/internal/plataforma/suporte.go": {
+    "max": 1
+  },
+  "api/internal/plataforma/visao.go": {
+    "max": 4
+  },
+  "api/internal/plataforma/vps.go": {
+    "max": 6
+  },
+  "api/internal/plataforma/whatsapp_operacao.go": {
+    "max": 2
+  },
+  "api/internal/platform/acesso/limites_leitura.go": {
+    "max": 1
+  },
+  "api/internal/platform/acesso/limites_venda.go": {
+    "max": 1
+  },
+  "api/internal/platform/acesso/sombra.go": {
+    "max": 2
+  },
+  "api/internal/platform/acessolog/fila.go": {
+    "max": 2
+  },
+  "api/internal/platform/acessolog/manutencao.go": {
+    "max": 2
+  },
+  "api/internal/platform/eventos/arquivos_pendentes.go": {
+    "max": 2
+  },
+  "api/internal/platform/eventos/tempo.go": {
+    "max": 2
+  },
+  "api/internal/platform/httpapi/confirmacao.go": {
+    "max": 1
+  },
+  "api/internal/platform/httpapi/httpapi.go": {
+    "max": 7
+  },
+  "api/internal/platform/mail/brevo_api.go": {
+    "max": 1
+  },
+  "api/internal/platform/mail/mail.go": {
+    "max": 1
+  },
+  "api/internal/platform/mail/proprio.go": {
+    "max": 1
+  },
+  "api/internal/platform/mensageria/ciclo.go": {
+    "max": 3
+  },
+  "api/internal/platform/mensageria/conversas.go": {
+    "max": 6
+  },
+  "api/internal/platform/mensageria/envio.go": {
+    "max": 5
+  },
+  "api/internal/platform/mensageria/meta_webhook.go": {
+    "max": 3
+  },
+  "api/internal/platform/mensageria/midia.go": {
+    "max": 2
+  },
+  "api/internal/platform/observ/causa.go": {
+    "max": 1
+  },
+  "api/internal/platform/retencao/retencao.go": {
+    "max": 6
+  },
+  "api/internal/platform/sincronia/sincronia.go": {
+    "max": 2
+  },
+  "api/internal/platform/storage/storage.go": {
+    "max": 1
+  },
+  "api/internal/platform/whatsapp/evolution_webhook.go": {
+    "max": 1
+  },
+  "api/internal/platform/whatsapp/receptor/receptor.go": {
+    "max": 2
+  },
+  "api/internal/rotas/mapas.go": {
+    "max": 2
+  },
+  "api/internal/seguranca/consumidor.go": {
+    "max": 2
+  },
+  "api/internal/seguranca/log.go": {
+    "max": 1
+  },
+  "api/internal/seguranca/sensor.go": {
+    "max": 2
+  },
+  "api/internal/telegram/cliente.go": {
+    "max": 1
+  },
+  "api/internal/telegram/equipe.go": {
+    "max": 3
+  },
+  "api/internal/telegram/recebimento.go": {
+    "max": 2
+  },
+  "api/internal/telegram/service.go": {
+    "max": 1
+  },
+  "api/internal/telegram/tratar.go": {
+    "max": 4
+  },
+  "api/internal/telegram/webhook.go": {
+    "max": 1
+  },
+  "api/internal/webhooks/entrega.go": {
+    "max": 2
+  }
+}
