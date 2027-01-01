@@ -1,0 +1,14 @@
+{
+  "e2e/tests/mobile-campo-desempenho.spec.ts": {
+    "max": 6,
+    "motivo": "Um teste × 6 perfis, pulado sem E2E_PERF=1 (medição pesada, só a pedido: exporte E2E_PERF=1 ao rodar a CI)."
+  },
+  "e2e/tests/mobile-desempenho.spec.ts": {
+    "max": 6,
+    "motivo": "Um teste × 6 perfis, pulado sem E2E_PERF=1 (medição pesada, só a pedido)."
+  },
+  "e2e/tests/mobile-fiscal-alerta-sefaz.spec.ts": {
+    "max": 6,
+    "motivo": "Teste de prints × 6 perfis, pulado sem E2E_PRINTS=<pasta> (conferência visual manual da regra 11/12)."
+  }
+}
