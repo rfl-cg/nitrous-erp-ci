@@ -1,0 +1,1 @@
+tests/mobile-console-saude.spec.ts tests/mobile-console-menu.spec.ts tests/mobile-console-alertas.spec.ts tests/mobile-console-servidor.spec.ts tests/mobile-console-planos.spec.ts tests/mobile-console-cupons.spec.ts
