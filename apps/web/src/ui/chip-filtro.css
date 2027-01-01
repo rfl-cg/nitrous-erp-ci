@@ -1,0 +1,6 @@
+/* Busca dentro do menu de um chip com muitas opções: fica presa no alto enquanto a lista rola. */
+.chip-busca { position: sticky; top: 0; z-index: 1; display: flex; padding: 2px 2px 6px; background: var(--surface); }
+.chip-busca input { width: 100%; min-width: 0; height: var(--btn-h); padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; }
+.chip-busca input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .chip-busca input { min-height: 44px; font-size: 16px; }
+.chip-vazio { margin: 0; padding: 8px 10px; font-size: 13px; color: var(--text-3); }
