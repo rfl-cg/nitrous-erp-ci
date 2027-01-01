@@ -1,0 +1,17 @@
+/* REG-07/CD-43: os quadros de alertas. Usa .row-sw e .sw do console.css; aqui só o alvo de toque e as quebras. */
+.alertas { margin-bottom: 12px; }
+.alertas .row-sw { align-items: flex-start; }
+.alertas .row-sw .mid b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.alertas .sw { margin-top: 2px; cursor: pointer; }
+/* a chave tem 24 px de altura: a área de toque chega a 44 sem mudar o desenho */
+.alertas .sw::before { content: ""; position: absolute; inset: -10px -4px; }
+.alertas .grave { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-size: 12.5px; cursor: pointer; }
+.alertas .aparelhos .li { padding-inline: 0; flex-wrap: wrap; }
+.alertas .acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.alertas .recentes .li { flex-wrap: wrap; }
+.alertas .recentes .mid { flex: 1 1 220px; }
+.alertas .recentes .det { display: block; overflow-wrap: anywhere; }
+.alertas .recentes .links { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (pointer: coarse), (max-width: 899px) {
+  .alertas .grave { min-height: 44px; }
+}
