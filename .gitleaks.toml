@@ -1,0 +1,39 @@
+# Gitleaks (SEG-02): regras padrão + exceções justificadas. Cada exceção diz o que é e por que não é segredo.
+title = "Nitrous ERP"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Testes, fixtures e dados de teste: senhas de exemplo ('senha-colega-123'), tokens de mentira ('tok-acesso-123456', APP_USR-12345...), chave fiscal de teste em base64 e a chave EC privada do ensaio do Banco Inter (e2e/fixtures/inter-teste.key, gerada só para o simulador; não abre nada real)"
+paths = [
+  '''_test\.go$''',
+  '''(^|/)testdata/''',
+  '''(^|/)fixtures?/''',
+  '''(^|/)fixture\.go$''',
+  '''(^|/)e2e/''',
+]
+
+[[allowlists]]
+description = "Parser PKCS#12 (api/internal/fiscal/pfx): 'keyBag.Id' é o OID do tipo de bolsa, não uma chave"
+paths = ['''(^|/)api/internal/fiscal/pfx/''']
+
+[[allowlists]]
+description = "Modelos (.env.example) só trazem nomes de variáveis e valores de exemplo; o lockfile traz hashes de integridade"
+paths = [
+  '''pnpm-lock\.yaml$''',
+  '''(^|/)\.env\.example$''',
+  '''(^|/)\.env\..*\.example$''',
+]
+
+[[allowlists]]
+description = "Prosa de documentação (PENDENCIAS.md e docs/): o texto cita nomes de variáveis e chaves («chave de API, `...`»), nunca valores; valores reais não entram nesses arquivos (AGENTS.md §4). Achado de 30/11/2026 no histórico: commits 14d521a0, d50170ec e d2adcfd3, falso positivo."
+targetRules = ["generic-api-key"]
+paths = [
+  '''(^|/)PENDENCIAS\.md$''',
+  '''(^|/)docs/''',
+]
+
+[[allowlists]]
+description = "Token público do sandbox do Sicoob (api/internal/bancos/api/sicoob.go, sicoobTokenSandbox): é o Bearer de exemplo que o portal do desenvolvedor do Sicoob publica para o ambiente de testes; não dá acesso a conta real. Produção usa o client_secret da empresa, guardado no cofre. Achado na CI do lote 34 (08/12/2026)."
+regexes = ['''1301865f-c6bc-38f3-9f49-666dbcfc59c3''']
