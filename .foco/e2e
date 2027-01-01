@@ -1,0 +1,1 @@
+tests/mobile-servicos-bloqueados.spec.ts tests/mobile-console-bloqueio.spec.ts tests/mobile-console-dono.spec.ts tests/mobile-console-planos.spec.ts tests/mobile-menu.spec.ts tests/mobile-paleta.spec.ts tests/dock.spec.ts tests/a11y-menu-teclado.spec.ts tests/mobile-funcionario-etapas.spec.ts tests/mobile-cadastro-plano.spec.ts tests/cf02-lojas.spec.ts
