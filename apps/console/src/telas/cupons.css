@@ -1,0 +1,45 @@
+/* SAAS-05: tela «Cupons». Usa os componentes do console; aqui só o que eles não cobrem. */
+.cupons .card { margin-bottom: 14px; }
+.cupons > .grid .card { margin-bottom: 0; }
+.cupons td { overflow-wrap: anywhere; }
+.cupons .cupom-codigo { font-family: var(--mono); font-weight: 600; }
+.cupons .cupom-acoes { display: flex; gap: 6px; justify-content: flex-end; }
+.cupons .note { padding: 10px 16px 14px; }
+/* Com letra ampliada o filtro quebra linha: sem isto ele alargava a página no celular e cortava as gavetas. */
+.cupons .toolbar .seg { flex-wrap: wrap; max-width: 100%; }
+
+.cupom-form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.cupom-form .frm2 { margin: 0; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); }
+.cupom-form .in, .cupom-form .sel { width: 100%; }
+.cupom-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.cupom-form legend { font-size: 12.5px; font-weight: 500; color: var(--text-2); padding: 0; margin-bottom: 5px; }
+.cupom-form .seg { flex-wrap: wrap; align-self: flex-start; }
+.cupom-marcas { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.cupom-marca { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13.5px; cursor: pointer; overflow-wrap: anywhere; }
+.cupom-marca input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); margin: 0; }
+.cupom-erro { color: var(--danger); font-size: 12px; font-weight: 500; }
+.cupom-aviso { font-size: 13px; padding: 10px 12px; border-radius: 10px; background: var(--warning-bg); color: var(--warning); }
+
+.cupom-usos { list-style: none; margin: 0; padding: 0; }
+.cupom-usos li { padding: 10px 0; border-top: 1px solid var(--border); display: grid; gap: 4px; font-size: 13px; overflow-wrap: anywhere; }
+.cupom-usos li:first-child { border-top: 0; padding-top: 0; }
+.cupom-usos small { color: var(--text-3); font-size: 12px; }
+.cupom-usos .btn { justify-self: start; }
+.cupom-empresas { display: flex; flex-direction: column; max-height: 180px; overflow-y: auto; }
+
+/* o rótulo quebra linha antes de espremer o valor (letra ampliada) */
+@media (min-width: 640px) { .kv.cupom-cond { grid-template-columns: fit-content(45%) minmax(0, 1fr); } }
+
+/* com letra ampliada o rótulo do botão quebra linha dentro da coluna */
+.dr-act.cupom-atos .btn { height: auto; min-height: 36px; white-space: normal; padding-block: 6px; }
+
+@media (pointer: coarse), (max-width: 899px) {
+  .dr-act.cupom-atos .btn { min-height: 44px; }
+  .cupom-marca { min-height: 44px; }
+  .cupom-form .in, .cupom-form .sel { font-size: 16px; }
+}
+@media (max-width: 639px) {
+  .cupons .cupom-acoes { justify-content: flex-start; flex-wrap: wrap; }
+  .cupons .tbl-cards td.r { text-align: left; }
+  .cupons .tbl-cards td.largo { grid-column: 1 / -1; }
+}
