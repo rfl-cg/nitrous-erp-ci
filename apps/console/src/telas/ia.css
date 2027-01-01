@@ -1,0 +1,29 @@
+/* Tela «IA e mensagens» (CD-41): só o que o console.css não cobre. */
+.ia .ia-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ia .ia-quebra { overflow-wrap: anywhere; }
+/* o nome da empresa quebra entre palavras; só uma palavra maior que a coluna parte no meio */
+.ia .ia-empresa { overflow-wrap: break-word; min-width: 14em; }
+.ia .ia-dias { margin-top: 8px; }
+.ia .ia-dias summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 13px; color: var(--text-2); }
+.ia .ia-dias .li { padding-inline: 0; }
+.ia .ia-kpi .btn { margin-top: 10px; }
+
+/* texto ampliado: o título do cartão quebra em linhas inteiras e os botões crescem com o texto */
+.ia .card-h { flex-wrap: wrap; }
+.ia .card-h h2 { flex: 1 1 auto; min-width: min(100%, 12em); }
+.ia .btn { height: auto; min-height: var(--btn-h); max-width: 100%; white-space: normal; text-align: center; padding-block: 6px; }
+.ia .tbl-cards td { overflow-wrap: anywhere; }
+/* na tabela, o botão não quebra (senão a coluna encolhe até sumir); quem quebra é o título da coluna */
+.ia .tbl-cards th { white-space: normal; }
+.ia .tbl-cards td .btn { white-space: nowrap; max-width: none; }
+.ia .tbl-cards td.ia-empresa { overflow-wrap: break-word; }
+@media (max-width: 639px) {
+  .ia .tbl-cards tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ia .tbl-cards td.ia-empresa { min-width: 0; overflow-wrap: anywhere; }
+}
+.ia .row-sw { flex-wrap: wrap; }
+.ia .row-sw .mid { min-width: min(100%, 12em); }
+.ia .kpi-v { overflow-wrap: anywhere; }
+@media (pointer: coarse), (max-width: 639px) { .ia .btn { min-height: 44px; } }
+/* nomes sem espaço nos avisos do servidor (ex.: nome de variável do Telegram) quebram em vez de empurrar a página */
+.ia .hint { overflow-wrap: anywhere; }
