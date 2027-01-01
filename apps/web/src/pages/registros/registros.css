@@ -1,0 +1,32 @@
+/* REG-05: central de registros. Alvos de 44 px e campos de 16 px no toque. */
+.registros { min-width: 0; }
+.registros .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.reg-alvo { min-height: 44px; }
+.reg-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+.reg-filtros .f { flex: 0 1 180px; min-width: 0; margin: 0; }
+.reg-filtros .reg-busca { flex: 1 1 260px; }
+.reg-filtros input, .reg-filtros select { width: 100%; min-height: 44px; font-size: 16px; }
+.reg-total { margin: 0 0 8px; color: var(--text-2); font-size: 13.5px; }
+.reg-alerta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; }
+.reg-linha { cursor: pointer; }
+.reg-quando { font-variant-numeric: tabular-nums; }
+.reg-linha td { white-space: normal; overflow-wrap: anywhere; }
+.reg-linha td.reg-quando { white-space: nowrap; }
+.reg-gravidade[data-gravidade="erro"] { color: var(--danger); font-weight: 600; }
+.reg-gravidade[data-gravidade="aviso"] { font-weight: 600; }
+.reg-paginas { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
+.reg-logs { justify-content: center; margin-top: 12px; }
+.reg-folha { display: grid; gap: 14px; }
+.reg-folha input, .reg-folha select { width: 100%; min-height: 44px; font-size: 16px; }
+.reg-rotulo { display: block; margin-bottom: 6px; color: var(--text-2); font-size: 12.5px; font-weight: 600; }
+.reg-detalhe { display: grid; gap: 16px; min-width: 0; overflow-wrap: anywhere; }
+.reg-detalhe h3 { margin: 0 0 8px; font-size: 14px; }
+.reg-dados, .reg-campos dl { display: grid; gap: 8px; margin: 0; }
+.reg-detalhe dt { color: var(--text-2); font-size: 12.5px; }
+.reg-detalhe dd { margin: 0; }
+.reg-operacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.reg-operacao code { font-size: 13px; }
+.reg-campos { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.reg-campos li { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.reg-campos dl { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 6px; }
+.reg-nota { margin: 0; color: var(--text-2); font-size: 13.5px; }
