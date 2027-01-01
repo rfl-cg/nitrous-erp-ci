@@ -1,0 +1,59 @@
+/*
+ * Sem sinal e sincronização do Modo vendedor (VC-08): faixa de aviso, folha da fila e cliente duplicado. Tudo sob `cp-*`, sem animação própria.
+ */
+.cp-strip { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13.5px; text-align: left; }
+button.cp-strip { cursor: pointer; min-height: 44px; }
+.cp-strip .ic { flex: none; width: 20px; height: 20px; }
+.cp-strip > span { flex: 1; min-width: 0; }
+.cp-strip.w { background: var(--warning-bg); border-bottom-color: var(--warning); }
+.cp-strip.w .ic { color: var(--warning); }
+.cp-strip.i { background: var(--info-bg); border-bottom-color: var(--info); }
+.cp-strip.i .ic { color: var(--info); }
+.cp-strip .btn { flex: none; min-height: 44px; }
+
+.cp-sync-fl { display: flex; flex-direction: column; gap: 10px; }
+.cp-prog { display: flex; gap: 4px; }
+.cp-prog i { flex: 1; height: 5px; border-radius: 3px; background: var(--surface-2); }
+.cp-prog i.on { background: var(--accent); }
+.cp-sync-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-sync { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.cp-sync-ic { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--text-2); }
+.cp-sync-ic .ic { width: 18px; height: 18px; }
+.cp-sync-ic.ok { background: var(--success-bg); color: var(--success); }
+.cp-sync-ic.inf { background: var(--info-bg); color: var(--info); }
+.cp-sync-ic.bad { background: var(--danger-bg); color: var(--danger); }
+.cp-sync-ic.wait { background: var(--warning-bg); color: var(--warning); }
+.cp-sync-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-sync-tx b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cp-sync-tx small { color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.cp-sync-bt { flex: none; min-height: 44px; }
+.cp-sync-ac { display: flex; flex-direction: column; gap: 8px; }
+.cp-sync-ac .btn { min-height: 48px; justify-content: center; font-weight: 600; }
+
+.cp-dup { display: flex; flex-direction: column; gap: 12px; }
+.cp-dup-av { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radius-lg); background: var(--warning-bg); font-size: 13.5px; }
+.cp-dup-av .ic { flex: none; width: 18px; height: 18px; color: var(--warning); margin-top: 1px; }
+.cp-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cp-cmp > div { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); font-size: 12.5px; color: var(--text-2); line-height: 1.5; overflow-wrap: anywhere; }
+.cp-cmp > div.on { border-color: var(--accent); background: var(--accent-bg); }
+.cp-cmp small { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); }
+.cp-cmp b { display: block; margin: 2px 0 4px; font-size: 14px; color: var(--text); }
+.cp-dup-ac { display: flex; flex-direction: column; gap: 8px; }
+.cp-dup-ac .btn { min-height: 52px; justify-content: center; font-weight: 600; }
+
+/* contador da aba «Pedidos» (barra do campo) e da aba «Rascunhos»: âmbar enquanto há o que sincronizar */
+.cp-tab-n { position: absolute; top: 2px; right: calc(50% - 22px); min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 600; }
+.cp-tab-n.w { background: var(--warning); color: var(--on-accent); }
+.cp-rasc.sem-sinal .tab .count { background: var(--warning-bg); color: var(--warning); font-weight: 600; }
+
+@media (max-width: 420px) { .cp-cmp { grid-template-columns: 1fr; } }
+
+/* a faixa acompanha o topo: no tablet recua para além do trilho lateral, no computador alinha com a coluna central */
+@media (min-width: 481px) { .cp-strip { padding-left: max(14px, calc(50% - var(--col) / 2 + 12px)); } }
+html[data-ui="tablet"] .cp-strip { padding-left: 92px; }
+.cp-dup .cp-nota, .cp-sync-fl .cp-nota { display: flex; gap: 6px; align-items: flex-start; text-align: left; }
+.cp-dup .cp-nota .ic, .cp-sync-fl .cp-nota .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.cp-dup-av > span { min-width: 0; }
+
+.cp-sync-recusado { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.cp-sync-recusado .btn { min-height: 44px; justify-content: center; }
