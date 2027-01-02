@@ -1,0 +1,1 @@
+tests/mobile-console-banco.spec.ts tests/mobile-console-dominio.spec.ts tests/mobile-console-manutencao.spec.ts tests/mobile-console-menu.spec.ts tests/mobile-console-dono.spec.ts tests/mobile-console-servidor.spec.ts
