@@ -1,0 +1,93 @@
+/* CEL-09A: peças compartilhadas de Produtos por grupo (usadas por Produtos no celular e pelo Catálogo do vendedor).
+   Desenhos aprovados: ype-b.webp e ype-c.webp. Só tokens do projeto; animação só com transform e opacity (≤ 200 ms). */
+
+.cel-pg-colunas { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: start; gap: 0 8px; flex: 1; min-width: 0; }
+.cel-pg-colunas.com-divisoria { gap: 0; border-top: 1px solid var(--border); }
+
+/* coluna fixa de grupos à esquerda, com rolagem própria e alvo ≥ 44 px */
+.cel-pg-grupos { position: sticky; top: var(--pg-topo, 60px); display: flex; flex-direction: column; gap: 4px; max-height: calc(100dvh - var(--pg-topo, 60px) - var(--pg-base, var(--cs-barra, 68px))); overflow-y: auto; overscroll-behavior: contain; align-self: stretch; padding: 4px 0 12px; }
+.cel-pg-colunas.com-divisoria .cel-pg-grupos { gap: 0; padding: 0 0 12px; background: var(--surface-2); border-right: 1px solid var(--border); }
+.cel-pg-grupo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; flex: none; width: 100%; min-height: 80px; padding: 8px 3px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 12px; font-weight: 500; line-height: 1.25; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.cel-pg-grupo[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+.cel-pg-grupo:active { opacity: .75; }
+.cel-pg-colunas.com-divisoria .cel-pg-grupo { border-radius: 0; border-left: 3px solid transparent; color: var(--text-2); }
+.cel-pg-colunas.com-divisoria .cel-pg-grupo[aria-pressed="true"] { border-left-color: var(--accent); background: var(--bg); color: var(--text); }
+.cel-pg-grupo .cp-foto { width: 44px; height: 44px; border-radius: 10px; }
+.cel-pg-grupo-nome { max-width: 100%; overflow-wrap: break-word; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cel-pg-grupo-selo { position: absolute; top: 4px; right: 4px; min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 600; line-height: 20px; font-variant-numeric: tabular-nums; }
+
+/* área dos produtos à direita */
+.cel-pg-painel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cel-pg-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin: 0; padding: 4px 2px 0; font-size: 14px; color: var(--text-2); }
+.cel-pg-cab h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text); overflow-wrap: break-word; }
+.cel-pg-cab span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cel-pg-subgrupo { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--text-2); overflow-wrap: break-word; }
+.cel-pg-lista { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.cel-pg-colunas.com-divisoria .cel-pg-lista { border: 0; border-radius: 0; }
+
+/* linha do produto */
+.cel-pg-item { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 10px; align-items: start; list-style: none; padding: 10px 12px; background: var(--surface); }
+.cel-pg-item + .cel-pg-item { border-top: 1px solid var(--border); }
+.cel-pg-foto-bt { display: block; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 10px; background: transparent; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cel-pg-foto-bt:disabled { cursor: default; }
+.cel-pg-foto-bt:not(:disabled):active { opacity: .75; }
+.cel-pg-foto-bt .cp-foto { width: 48px; height: 48px; border-radius: 10px; }
+.cel-pg-corpo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cel-pg-topo-linha { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cel-pg-nome-bt { display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-width: 0; min-height: 44px; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cel-pg-nome-bt:active { opacity: .7; }
+.cel-pg-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.cel-pg-item.expandida .cel-pg-nome { font-weight: 600; }
+.cel-pg-sec { font-size: 12.5px; color: var(--text-2); overflow-wrap: break-word; }
+
+/* colunas numéricas com título próprio */
+.cel-pg-pe { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 8px; }
+/* CEL-05 (B3): no catálogo do vendedor, o menos/campo/mais fica sempre em linha própria para o «+» não mudar de lugar quando entra o «Total» */
+.cel-pg-pe.controle-linha .cel-pg-cols { flex-basis: 100%; }
+.cel-pg-cols { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; min-width: 0; flex: 1 1 auto; }
+.cel-pg-cols > div { display: flex; flex-direction: column; min-width: 0; }
+.cel-pg-cols > div.fim { margin-left: auto; text-align: right; }
+.cel-pg-cols dt { font-size: 12px; color: var(--text-2); line-height: 1.25; }
+.cel-pg-cols dd { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cel-pg-cols dd[data-tom="aviso"] { color: var(--warning); }
+.cel-pg-cols dd[data-tom="perigo"] { color: var(--danger); }
+.cel-pg-cols dd[data-tom="ok"] { color: var(--success); }
+.cel-pg-cols dd[data-tom="mudo"] { color: var(--text-2); font-weight: 500; }
+
+/* seta de expandir variações */
+.cel-pg-abre { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: 44px; height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cel-pg-abre.com-borda { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+.cel-pg-abre[aria-expanded="true"] { color: var(--accent-text); }
+.cel-pg-abre .ic { width: 16px; height: 16px; transition: transform 180ms var(--ease); }
+.cel-pg-abre[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.cel-pg-controle { margin-left: auto; flex: none; }
+
+/* variações abertas no lugar, com recuo e linha-guia (ype-b.webp / ype-c.webp) */
+.cel-pg-vars { grid-column: 1 / -1; margin: 8px 0 0 14px; padding: 0 0 0 10px; list-style: none; border-left: 1px solid var(--border-strong); animation: cel-pg-abrir 180ms var(--ease); }
+@keyframes cel-pg-abrir { from { opacity: 0; transform: translateY(-4px); } }
+.cel-pg-var { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.cel-pg-var.sem-foto { grid-template-columns: minmax(0, 1fr); }
+.cel-pg-var .cel-pg-foto-bt { width: 44px; height: 44px; }
+.cel-pg-var .cel-pg-foto-bt .cp-foto { width: 44px; height: 44px; }
+.cel-pg-var-corpo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cel-pg-var-nome { font-size: 14.5px; font-weight: 500; line-height: 1.3; overflow-wrap: break-word; }
+.cel-pg-var-bt { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; min-height: 44px; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cel-pg-var-bt:active { opacity: .7; }
+.cel-pg-extra { grid-column: 1 / -1; }
+
+@media (hover: hover) and (pointer: fine) {
+  .cel-pg-grupo:hover { background: var(--hover); }
+  .cel-pg-grupo[aria-pressed="true"]:hover { background: var(--accent-bg); }
+}
+
+@media (max-width: 379px) {
+  .cel-pg-colunas { grid-template-columns: 74px minmax(0, 1fr); gap: 0 6px; }
+  .cel-pg-item { grid-template-columns: 44px minmax(0, 1fr); padding: 10px 8px; gap: 0 8px; }
+  .cel-pg-foto-bt, .cel-pg-foto-bt .cp-foto { width: 44px; height: 44px; }
+  .cel-pg-vars { margin-left: 10px; padding-left: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cel-pg-vars { animation: none; }
+  .cel-pg-abre .ic { transition: none; }
+}
