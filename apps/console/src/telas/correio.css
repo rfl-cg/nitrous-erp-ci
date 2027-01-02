@@ -1,0 +1,84 @@
+/* «E-mail da empresa» (CD-35). Sem movimento próprio: a lista é usada o dia inteiro. */
+.cm-quadro { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 8px; overflow: clip; }
+.cm-caixas { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; border-bottom: 1px solid var(--border); }
+.cm-caixas a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--radius); color: var(--text-2); text-decoration: none; font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
+.cm-caixas a[aria-current="page"] { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+.cm-conta { font-size: 11.5px; font-weight: 600; background: var(--info-bg); color: var(--info); border-radius: 999px; padding: 1px 7px; }
+.cm-lista, .cm-leitura { min-width: 0; }
+.cm-busca { padding: 12px; border-bottom: 1px solid var(--border); }
+.cm-busca .in { width: 100%; }
+.cm-vazio { padding: 16px; display: grid; gap: 10px; justify-items: stretch; }
+.cm-linha { display: grid; gap: 2px; padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); text-decoration: none; min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 78px; }
+.cm-linha[aria-current="true"] { background: var(--selected); }
+.cm-linha.nova { color: var(--text); }
+.cm-linha.nova .cm-quem > span, .cm-linha.nova .cm-assunto { font-weight: 600; }
+.cm-quem { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
+.cm-quem > span, .cm-assunto, .cm-meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-quem time { flex: none; font-size: 12px; color: var(--text-3); }
+.cm-meta { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12px; color: var(--text-3); min-width: 0; }
+.cm-meta > span:first-child { max-width: 100%; }
+.cm-paginas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px; }
+.cm-voltar { display: none; justify-self: start; }
+.cm-topo { display: grid; gap: 10px; padding: 16px; border-bottom: 1px solid var(--border); min-width: 0; }
+.cm-topo h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; max-height: 8.4em; overflow-y: auto; }
+.cm-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-mensagens, .cm-bloco ul, .cm-itens { list-style: none; margin: 0; padding: 0; }
+.cm-msg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; border-bottom: 1px solid var(--border); }
+.cm-msg:last-child { border-bottom: 0; }
+.cm-msg.saida { background: var(--surface-2); }
+.cm-msg header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: flex-start; }
+.cm-de { display: grid; flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.cm-end { font-size: 12.5px; color: var(--text-3); overflow-wrap: anywhere; }
+.cm-msg dl { flex-basis: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; margin: 0; font-size: 12.5px; }
+.cm-msg dt { color: var(--text-3); }
+.cm-msg dd { margin: 0; overflow-wrap: anywhere; }
+.cm-texto { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; max-width: 75ch; }
+.cm-nota { font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
+.cm-alerta, .cm-aviso { background: var(--warning-bg); border-radius: var(--radius); padding: 10px 12px; font-size: 13px; overflow-wrap: anywhere; }
+.cm-alerta { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.cm-alerta > span { flex: 1 1 200px; min-width: 0; }
+.cm-alerta > .ic { color: var(--warning); }
+.cm-aviso { margin-bottom: 12px; }
+.cm-aviso p { color: var(--text-2); margin-top: 2px; }
+.cm-bloco { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cm-bloco h3 { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.cm-bloco > button { justify-self: start; }
+.cm-bloco li, .cm-itens li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); }
+.cm-mid { display: grid; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.cm-mid b { font-weight: 500; }
+.cm-mid span { font-size: 12.5px; color: var(--text-3); }
+.cm-mid .cm-perigo { color: var(--warning); }
+.cm-corpo { min-height: 180px; }
+.cm-arquivo { min-width: 0; max-width: 100%; min-height: 36px; }
+.cm-previa { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); max-height: 200px; overflow-y: auto; overflow-wrap: anywhere; }
+.cm-dr-titulo { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; }
+.cm-gerenciar section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.cm-gerenciar .cm-bloco { padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+@media (hover: hover) and (pointer: fine) {
+  .cm-caixas a:hover, .cm-linha:hover { background: var(--hover); color: var(--text); }
+}
+
+/* tablet deitado: caixas em cima, lista e leitura lado a lado */
+@media (min-width: 900px) {
+  .cm-quadro { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); align-items: start; }
+  .cm-caixas { grid-column: 1 / -1; }
+  .cm-lista { border-right: 1px solid var(--border); align-self: stretch; }
+}
+/* computador: três colunas */
+@media (min-width: 1280px) {
+  .cm-quadro { grid-template-columns: 200px minmax(0, 340px) minmax(0, 1fr); }
+  .cm-caixas { grid-column: auto; flex-direction: column; flex-wrap: nowrap; border-bottom: 0; border-right: 1px solid var(--border); align-self: stretch; }
+}
+/* celular e tablet em pé: uma coluna; com a conversa aberta, ela toma o lugar da lista */
+@media (max-width: 899px) {
+  .cm-voltar { display: inline-flex; }
+  .correio:not(.lendo) .cm-leitura { display: none; }
+  .correio.lendo .cm-lista, .correio.lendo .cm-caixas { display: none; }
+}
+/* toque: alvos de 44 px e campos de 16 px (as janelas ficam fora da seção, no corpo da página) */
+@media (pointer: coarse) {
+  .correio .btn, .correio .in, .cm-caixas a, .cm-conversa .btn, .cm-gerenciar .btn, #cm-gerenciar ~ .icon-btn { min-height: 44px; }
+  .correio .in, .cm-gerenciar .in, .cm-gerenciar .ta, .cm-corpo, .cm-arquivo { font-size: 16px; }
+  .cm-arquivo { min-height: 44px; }
+}
