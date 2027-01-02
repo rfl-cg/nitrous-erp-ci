@@ -1,0 +1,1 @@
+tests/mobile-campo-pedidos-celular.spec.ts tests/mobile-campo-leitor.spec.ts tests/mobile-campo-loja-e-lote.spec.ts tests/mobile-campo-erro-consulta.spec.ts tests/mobile-campo-assinatura.spec.ts tests/mobile-lx02-sobra.spec.ts tests/mobile-relatorios-rfm.spec.ts tests/mobile-lx14g-lojas.spec.ts tests/mobile-projecoes.spec.ts
