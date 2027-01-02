@@ -1,0 +1,96 @@
+/* CEL-09A: Produtos por grupo, lista e ficha no celular. Baixado apenas no celular.
+   Segue o mesmo encaixe da casca de CEL-04 e CEL-06: topo próprio, borda a borda e rodapé de tarefa no lugar da barra. */
+
+html[data-ui="celular"]:has(.it-cel) .top.cs-topo { display: none; }
+html[data-ui="celular"]:has(.it-cel) .page:has(.it-cel .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .it-cel > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+html[data-ui="celular"]:has(.it-cel .cel-rodape) { --cs-barra: 0px; }
+html[data-ui="celular"]:has(.it-cel .cel-rodape) .cs-barra { display: none; }
+
+/* ---------- Lista e grupos ---------- */
+.it-cel-busca-area { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* faixa de pílulas em linha única com rolagem própria, como em produtos.webp */
+.it-cel-pilulas { min-width: 0; }
+.it-cel-pilulas .cp-chips { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px; }
+.it-cel-pilulas .cp-chips::-webkit-scrollbar { display: none; }
+.it-cel-pilulas .cp-chip { flex: none; white-space: nowrap; }
+.it-cel-chips-ativos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.it-cel-limpar { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px; }
+.it-cel-semelhantes { margin: 0; font-size: 13.5px; color: var(--text-2); overflow-wrap: break-word; }
+
+/* modo lista: a linha é a ui/LinhaProduto, com a margem lateral do cartão e a caixa de seleção antes da foto */
+.it-cel-lp-caixa.lp { padding: 12px 16px; list-style: none; }
+.it-cel-lp-caixa + .it-cel-lp-caixa { border-top: 1px solid var(--border); }
+.it-cel-lp-caixa .cel-caixa { margin-top: 10px; }
+/* de qual loja é o número de estoque das linhas */
+.it-cel-escopo { margin: 0; font-size: 13.5px; color: var(--text-2); overflow-wrap: break-word; }
+
+/* leitor de código */
+.it-cel-leitor-lista { margin: 8px 0 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.it-cel-leitor-lista li + li { border-top: 1px solid var(--border); }
+.it-cel-leitor-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; }
+.it-cel-leitor-item span { display: flex; flex-direction: column; min-width: 0; }
+.it-cel-leitor-item b { font-weight: 600; overflow-wrap: break-word; }
+.it-cel-leitor-item small { font-size: 13px; color: var(--text-2); }
+
+/* folha de filtros */
+.it-filtros { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.it-filtro-bloco { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.it-filtro-bloco > :is(span, label) { font-size: 13.5px; font-weight: 500; color: var(--text-2); }
+.it-filtro-bloco :is(select, input) { min-height: 48px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+
+/* ---------- Ficha do produto (desenho produto.webp) ---------- */
+.it-ficha-hero { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.it-ficha-foto { flex: none; width: 96px; height: 96px; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); overflow: hidden; display: grid; place-items: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.it-ficha-foto:disabled { cursor: default; }
+.it-ficha-foto:not(:disabled):active { opacity: .8; }
+.it-ficha-foto .cp-foto { width: 100%; height: 100%; border: 0; background: transparent; }
+.it-ficha-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.it-ficha-bloco { display: flex; flex-direction: column; gap: 1px; }
+.it-ficha-rotulo { font-size: 13px; color: var(--text-2); }
+.it-ficha-preco { font-size: 24px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.it-ficha-sub { font-size: 13.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.it-ficha-estq { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.it-ficha-estq[data-tom="aviso"] { color: var(--warning); }
+.it-ficha-estq[data-tom="perigo"] { color: var(--danger); }
+.it-ficha-selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.it-ficha-selos span { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 12.5px; }
+
+/* estoque por loja */
+.it-loja-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 10px 16px; }
+.it-loja-linha + .it-loja-linha { border-top: 1px solid var(--border); }
+.it-loja-nome { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.it-loja-nome b { font-weight: 500; font-size: 15px; overflow-wrap: break-word; }
+.it-loja-nome small { font-size: 13px; color: var(--text-2); }
+.it-loja-dir { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 2px; text-align: right; }
+.it-loja-dir strong { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.it-loja-dir strong[data-tom="aviso"] { color: var(--warning); }
+.it-loja-dir strong[data-tom="perigo"] { color: var(--danger); }
+.it-loja-transf { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--accent-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+/* seções recolhíveis da ficha (Preços e tabelas, Impostos, Fornecedores, Movimentações, Custo, Detalhes, Histórico) */
+.it-recolhivel + .it-recolhivel { border-top: 1px solid var(--border); }
+.it-recolhivel summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 16px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.it-recolhivel summary::-webkit-details-marker { display: none; }
+.it-recolhivel summary:active { background: var(--hover); }
+.it-recolhivel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.it-recolhivel-fim { display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.it-recolhivel-fim svg { width: 18px; height: 18px; color: var(--text-3); transition: transform 180ms var(--ease); }
+.it-recolhivel[open] .it-recolhivel-fim svg { transform: rotate(90deg); }
+.it-recolhivel-corpo { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 4px 16px 16px; overflow-wrap: break-word; }
+
+.it-ficha-kv { margin: 0; display: flex; flex-direction: column; }
+.it-ficha-kv > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+.it-ficha-kv > div:first-child { border-top: 0; padding-top: 0; }
+.it-ficha-kv dt { font-size: 14px; color: var(--text-2); }
+.it-ficha-kv dd { margin: 0 0 0 auto; font-size: 15px; font-weight: 500; text-align: right; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+.it-ficha-rodape { margin: 0; font-size: 13px; color: var(--text-2); }
+
+@media (max-width: 379px) {
+  .it-ficha-foto { width: 76px; height: 76px; }
+  .it-ficha-preco { font-size: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .it-recolhivel-fim svg { transition: none; }
+}
