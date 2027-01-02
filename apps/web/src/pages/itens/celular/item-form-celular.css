@@ -1,0 +1,19 @@
+/* CEL-09B: cadastro do produto no celular (desenho produto-editar.webp). Os campos são os do computador; aqui só o arranjo. */
+.itf-foto { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.itf-foto-quadro { display: grid; place-items: center; flex: none; width: 72px; height: 72px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); color: var(--text-2); overflow: hidden; }
+.itf-foto-quadro img { width: 100%; height: 100%; object-fit: cover; }
+.itf-foto-quadro svg { width: 28px; height: 28px; }
+/* duas colunas só quando cabem 160 px em cada uma (360 px e texto a 200% caem para uma) */
+.itf-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; min-width: 0; }
+.itf-grade > * { min-width: 0; }
+.itf-grade > .larga { grid-column: 1 / -1; }
+.itf-aviso-preco { grid-column: 1 / -1; margin: 0; font-size: 13.5px; color: var(--danger); }
+.itf-cel .toggles { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.itf-cel .toggles > label { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; gap: 12px; min-height: 52px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.itf-margem { margin: 0; font-size: 14px; color: var(--text-2); }
+.itf-cel .fsec { min-width: 0; }
+/* 360 px e texto a 200 %: os botões das seções quebram a linha e crescem, em vez de cortar o rótulo ou rolar de lado */
+.itf-cel .fsec .btn { max-width: 100%; height: auto; min-height: var(--btn-h); padding-block: 6px; white-space: normal; }
+.itf-cel .fsec header .hbtn { margin-inline: 0; }
+/* variação: os dois códigos em linha inteira, para aparecerem por completo */
+.itf-cel .cartoes-cel td:is([data-label="Código"], [data-label="Código de barras"]) { grid-column: 1 / -1; }
