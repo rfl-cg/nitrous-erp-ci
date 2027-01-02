@@ -1,0 +1,16 @@
+/* Olho da senha: dentro do campo, à direita. O texto nunca passa por baixo dele. */
+.senha-campo { position: relative; display: flex; flex-direction: column; min-width: 0; }
+/* `!important`: as telas definem o `padding` do campo cada uma com a sua especificidade, e o recuo do olho vale para todas */
+.senha-campo > input { padding-right: 44px !important; }
+/* o olho próprio do Edge ficaria ao lado do nosso */
+.senha-campo > input::-ms-reveal, .senha-campo > input::-ms-clear { display: none; }
+.senha-olho { position: absolute; top: 0; bottom: 0; right: 0; width: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--text-2); font-size: 20px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) and (pointer: fine) { .senha-olho:hover { color: var(--text); } }
+.senha-olho:active > svg { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) { .senha-olho:active > svg { transform: none; opacity: .6; } }
+.senha-olho:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.senha-nome { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .senha-campo { min-height: var(--tap, 44px); }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .senha-olho { width: 44px; }
+:is(html[data-ui="celular"], html[data-ui="tablet"]) .senha-campo > input { min-height: var(--tap, 44px); }
+@media (pointer: coarse) { .senha-olho { width: 44px; } .senha-campo { min-height: 44px; } }
