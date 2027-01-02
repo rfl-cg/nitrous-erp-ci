@@ -1,0 +1,18 @@
+/* CD-19: página pública de status; reaproveita o cartão das páginas públicas (pesquisa-publica.css). Sem animação. */
+.st-card { min-width: 0; overflow-wrap: anywhere; }
+.st-geral { padding: 14px 16px; border-radius: var(--radius); font-weight: 600; }
+.st-geral.suc { background: var(--success-bg); color: var(--success); }
+.st-geral.war { background: var(--warning-bg); color: var(--warning); }
+.st-geral.dan { background: var(--danger-bg); color: var(--danger); }
+.st-card .btn { min-height: 44px; }
+.st-componentes { list-style: none; margin: 0; padding: 0; }
+.st-componentes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border-top: 1px solid var(--border); }
+.st-componentes li:first-child { border-top: 0; }
+.st-meta { font-size: 12.5px; color: var(--text-2); }
+.st-bloco { display: grid; gap: 10px; margin-top: 8px; }
+.st-bloco h2 { margin: 0; font-size: 15px; }
+.st-incidente { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.st-incidente h3 { margin: 0; font-size: 14.5px; }
+.st-incidente ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.st-incidente time { font-size: 12.5px; color: var(--text-2); }
+.st-incidente li p { white-space: pre-line; }
