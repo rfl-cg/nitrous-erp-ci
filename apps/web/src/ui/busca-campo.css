@@ -1,0 +1,12 @@
+/* BuscaCampo (BuscaSelect): o estilo anda com o componente, não com a tela que o abre. O campo ganha a borda da base de styles.css. */
+.sel-busca { position: relative; }
+:where(.sel-busca > input) { width: 100%; height: var(--btn-h); padding: 0 10px; font-size: 13.5px; }
+:where(.sel-busca > input):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+/* microfone por cima da borda direita do campo; o texto para antes dele */
+.sel-busca > .mic { position: absolute; top: 0; right: 2px; height: var(--btn-h); }
+.sel-busca.sel-busca:has(> .mic) > input { padding-right: 36px; }
+.busca-linha { position: relative; }
+.busca-linha > input { padding-inline: 10px; }
+.busca-linha > .mic { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); }
+.busca-linha.busca-linha:has(> .mic) > input { padding-right: 48px; }
+.busca-titulo { margin: 8px 0 4px; font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }

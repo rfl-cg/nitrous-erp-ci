@@ -1,0 +1,9 @@
+/* TROCA-LOJA-62: entre o servidor aceitar e a loja nova responder, o conteúdo na tela ainda é o da anterior: não se lê nem se
+   toca, mas continua montado (o que a pessoa digitou fica). Fora da cortina.css: vale mesmo se o pedaço da cortina não vier. */
+html[data-carregando] :is(main.page, main.cp-col, .cp-painel) * { visibility: hidden !important; }
+/* O aviso no lugar do conteúdo (TrocaEspera). Sempre no DOM, vazio, para o leitor de tela anunciar o que entrar nele. */
+.troca-espera { position: fixed; top: 38dvh; left: 0; right: 0; z-index: 25; width: fit-content; max-width: min(440px, calc(100vw - 32px)); margin-inline: auto; text-align: center; color: var(--text-2); }
+.troca-espera p { margin: 0; }
+.troca-espera.demorou { top: 24dvh; padding: 20px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-card); }
+.troca-espera b { display: block; margin-bottom: 6px; color: var(--text); }
+.troca-espera-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
