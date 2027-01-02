@@ -1,0 +1,29 @@
+/* CD-38: saúde dos clientes. Só o que o console ainda não tem: quebra de nome longo, as regras da nota e o histórico. */
+.saude-nome { overflow-wrap: anywhere; }
+.saude .page-head p { margin: 4px 0 0; }
+.saude .card + .card { margin-top: 14px; }
+.saude .toolbar .seg { flex-wrap: wrap; max-width: 100%; }
+.saude-regras { list-style: none; margin: 8px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); column-gap: 24px; }
+.saude-regras li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.saude-historico h3 { margin: 4px 0 8px; font-size: 13px; }
+.saude-historico ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.saude-historico li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.saude-historico li .sub { display: block; font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.saude-historico li p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.saude-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.saude-acoes a { text-decoration: none; }
+@media (max-width: 639px) { .saude .tbl-cards td.largo { grid-column: 1 / -1; } }
+/* o texto oculto do cabeçalho não pode escapar da rolagem da tabela e alargar a página; e-mail longo quebra */
+.saude .tw { position: relative; }
+.saude td .sub { overflow-wrap: anywhere; }
+/* listas de muitas colunas viram cartões no tablet, sem rolagem lateral */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .saude .cartoes-largos thead { display: none; }
+  .saude .cartoes-largos table, .saude .cartoes-largos tbody { display: block; }
+  .saude .cartoes-largos tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .saude .cartoes-largos td { display: block; padding: 0; border: 0; text-align: left; }
+  .saude .cartoes-largos td:first-child, .saude .cartoes-largos td.largo { grid-column: 1 / -1; }
+  .saude .cartoes-largos td[data-l]::before { content: attr(data-l); display: block; font-size: 11px; color: var(--text-3); }
+}
+@media (min-width: 1280px) { .saude .cartoes-largos td:first-child { min-width: 200px; } }
+.saude > .nota-rodape { margin: 12px 0 0; }
