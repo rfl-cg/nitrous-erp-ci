@@ -1,0 +1,181 @@
+/* Relatórios no celular — CEL-16A.
+   Escopo exclusivo sob `.rel16-cel` em `html[data-ui="celular"]`; computador e tablet permanecem idênticos.
+   Reaproveita cartões, KPIs e barras proporcionais de `pages/financeiro/celular/fin-cel-14b.css` (CEL-14B). */
+
+html[data-ui="celular"]:has(.rel16-cel) .top.cs-topo { display: none; }
+html[data-ui="celular"]:has(.rel16-cel) .page:has(.rel16-cel .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .rel16-cel > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+html[data-ui="celular"]:has(.rel16-cel .cel-rodape) { --cs-barra: 0px; }
+html[data-ui="celular"]:has(.rel16-cel .cel-rodape) .cs-barra { display: none; }
+
+/* ---------- Hub e lista de relatórios (relatorios.webp) ---------- */
+.rel16-area-ic { flex: none; width: 20px; height: 20px; color: var(--text-2); }
+.rel16-fav-row { display: flex; align-items: stretch; min-width: 0; }
+.rel16-fav-row + .rel16-fav-row { border-top: 1px solid var(--border); }
+.rel16-fav-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 12px 8px 12px 16px; color: var(--text); text-decoration: none; touch-action: manipulation; }
+.rel16-fav-link:active { background: var(--hover); }
+.rel16-fav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rel16-fav-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rel16-fav-txt strong { font-size: 16px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.rel16-fav-txt small { font-size: 13px; color: var(--text-2); line-height: 1.35; overflow-wrap: anywhere; }
+.rel16-fav-bt { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--text-3); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.rel16-fav-bt[aria-pressed="true"] { color: var(--accent); }
+.rel16-fav-bt:active { background: var(--hover); }
+.rel16-fav-bt:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rel16-fav-seta { flex: none; width: 16px; height: 16px; color: var(--text-3); margin-right: 14px; align-self: center; }
+
+/* ---------- Cabeçalho da lista e controles compactos ---------- */
+.rel16-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; font-size: 13px; color: var(--text-2); min-width: 0; }
+.rel16-meta > span { overflow-wrap: anywhere; }
+.rel16-barra-acoes { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.rel16-barra-acoes .btn { min-height: 44px; flex: 1 1 auto; justify-content: center; white-space: normal; text-align: center; }
+.rel16-ordenar-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.rel16-ordenar-linha select { flex: 1 1 9em; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+.rel16-ordenar-linha .btn { min-height: 44px; min-width: 44px; flex: none; }
+
+/* ---------- Cartão de métrica principal com anel (Curva ABC) ---------- */
+.rel16-hero-anel { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.rel16-hero-anel > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.rel16-kpi-anel { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.rel16-kpi-anel > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+
+/* ---------- Tabela semântica estilizada em cartões nativos (sem rolagem lateral da página) ---------- */
+.rel16-tabela-cards { width: 100%; border-collapse: collapse; display: block; }
+.rel16-tabela-cards thead { display: none; }
+.rel16-tabela-cards tbody { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.rel16-tabela-cards tr { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); min-width: 0; }
+.rel16-tabela-cards tr.tot { background: var(--surface-2); border-color: var(--border-strong); }
+.rel16-tabela-cards tr.tot td { font-weight: 600; }
+.rel16-tabela-cards tr.sub { background: var(--surface-2); }
+.rel16-tabela-cards tr.sub td { font-weight: 600; }
+.rel16-tabela-cards th,
+/* altura livre: o `td` geral tem a altura da linha da tabela e o texto em duas linhas passaria por cima da célula seguinte */
+.rel16-tabela-cards td { display: flex; height: auto; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; white-space: normal; overflow-wrap: anywhere; text-align: right; font-size: 14px; line-height: 1.4; }
+.rel16-tabela-cards td::before { content: attr(data-label); flex: 0 1 auto; text-align: left; color: var(--text-2); font-size: 13px; font-weight: 400; }
+.rel16-tabela-cards td.rel16-cel-principal,
+.rel16-tabela-cards th.rel16-cel-principal { order: -1; flex-direction: column; align-items: flex-start; text-align: left; font-size: 16px; font-weight: 600; color: var(--text); padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.rel16-tabela-cards td.rel16-cel-principal::before,
+.rel16-tabela-cards th.rel16-cel-principal::before { content: none; }
+.rel16-tabela-cards td.rel16-cel-acoes { padding-top: 8px; border-top: 1px solid var(--border); flex-direction: column; align-items: stretch; text-align: left; }
+.rel16-tabela-cards td.rel16-cel-acoes::before { content: none; }
+.rel16-tabela-cards td:has(> .lp-cel) { flex-direction: column; align-items: flex-start; text-align: left; gap: 4px; }
+.rel16-tabela-cards td small { display: block; color: var(--text-2); font-size: 13px; font-weight: 400; }
+.rel16-tabela-cards .rel16-val { margin-left: auto; font-variant-numeric: tabular-nums; }
+.rel16-tabela-cards .vazio { color: var(--text-3); }
+
+/* Tabela com rolagem lateral contida dentro da própria caixa (para matriz/pivot ou escolha do usuário) */
+.rel16-tabela-box { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.rel16-tabela-box table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 14px; }
+.rel16-tabela-box th,
+.rel16-tabela-box td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rel16-tabela-box th { background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 600; }
+.rel16-tabela-box th.r,
+.rel16-tabela-box td.r { text-align: right; }
+.rel16-tabela-box tr:last-child td { border-bottom: 0; }
+.rel16-tabela-box tr.tot td { font-weight: 700; background: var(--surface-2); border-top: 2px solid var(--border-strong); }
+.rel16-tabela-box tr.sub td { font-weight: 600; background: var(--surface-2); }
+
+/* ---------- Grupos expansíveis (itens vendidos) ---------- */
+.rel16-grupos { display: flex; flex-direction: column; gap: 10px; }
+.rel16-grupo { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+.rel16-grupo > summary { display: flex; flex-direction: column; gap: 3px; min-height: 56px; padding: 12px 16px; cursor: pointer; list-style: none; touch-action: manipulation; }
+.rel16-grupo > summary::-webkit-details-marker { display: none; }
+.rel16-grupo > summary b { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.rel16-grupo > summary small { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rel16-grupo[open] > summary { border-bottom: 1px solid var(--border); }
+.rel16-grupo-corpo { padding: 10px; }
+
+/* ---------- Gráficos 360 px com alternativa textual ---------- */
+.rel16-graf-svg { width: 100%; overflow: hidden; }
+.rel16-graf-svg svg { display: block; width: 100%; height: auto; }
+.rel16-graf-svg .grid { stroke: var(--border); stroke-width: 1; }
+.rel16-graf-svg text { fill: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.rel16-graf-svg .barra.c-A { fill: var(--info); }
+.rel16-graf-svg .barra.c-B { fill: var(--info); opacity: 0.65; }
+.rel16-graf-svg .barra.c-C { fill: var(--info); opacity: 0.38; }
+.rel16-graf-svg .acum { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.rel16-graf-svg .ponto { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.rel16-contas-leg { display: flex; flex-wrap: wrap; gap: 8px; }
+.rel16-contas-leg .btn { min-height: 44px; flex: 1 1 8em; white-space: normal; text-align: left; justify-content: flex-start; }
+.rel16-contas-leg .btn[aria-pressed="false"] { opacity: 0.55; }
+.rel16-texto-alt { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text-2); line-height: 1.4; }
+.rel16-texto-alt b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Abas roláveis (rel-abas / rel-vistas) ---------- */
+.rel16-abas-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.rel16-abas-wrap::-webkit-scrollbar { display: none; }
+.rel16-abas-wrap .tabs { display: inline-flex; flex-wrap: nowrap; min-width: 100%; }
+.rel16-abas-wrap .tabs button { min-height: 44px; white-space: nowrap; }
+
+/* ---------- Ações dentro de cartões e folhas ---------- */
+.rel16-acoes-wrap { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.rel16-acoes-wrap :is(.btn, a.btn) { min-height: 44px; flex: 1 1 8em; justify-content: center; white-space: normal; text-align: center; }
+
+/* ---------- Folhas: campos, colunas, fórmulas e rodapé empilhável ---------- */
+.rel16-folha-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.rel16-col-lista { display: flex; flex-direction: column; gap: 4px; }
+.rel16-col-item { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 4px; font-size: 15px; cursor: pointer; touch-action: manipulation; }
+.rel16-col-item input[type="checkbox"] { width: var(--caixa, 20px); height: var(--caixa, 20px); accent-color: var(--accent); margin: 0; flex: none; }
+.rel16-col-item .rel16-col-nome { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.rel16-col-item select { min-height: 44px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
+
+.rel16-custo-cab { display: flex; align-items: flex-start; gap: 8px; width: 100%; }
+.rel16-custo-check-alvo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; margin: -6px 0 -6px -10px; cursor: pointer; touch-action: manipulation; }
+.rel16-custo-check-alvo input { width: var(--caixa, 20px); height: var(--caixa, 20px); accent-color: var(--accent); margin: 0; }
+.rel16-custo-prod { flex: 1; min-width: 0; }
+
+.rel16-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 4px; font-size: 14px; color: var(--text-2); }
+.rel16-pager .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.rel16-pager .btn { min-height: 44px; }
+
+/* Impressão a partir do celular preserva o bloqueio e a marca d'água (PRINT-02) */
+@media print {
+  .rel16-cel .cel-topo,
+  .rel16-cel .cel-rodape,
+  .rel16-cel .rel-noprint { display: none !important; }
+  .rel16-cel .cel-corpo { padding: 0 !important; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rel16-fav-link:hover,
+  .rel16-fav-bt:hover { background: var(--hover); }
+}
+
+/* ---------- Conteúdo compartilhado com o computador, ajustado ao celular (agendados e personalizados) ---------- */
+html[data-ui="celular"] .rel16-cel .rel-agendados { margin-top: 0; grid-template-columns: minmax(0, 1fr); }
+html[data-ui="celular"] .rel16-cel .rel-agendado-acoes .btn { min-height: 44px; flex: 1 1 8em; justify-content: center; white-space: normal; }
+html[data-ui="celular"] .rel16-cel .rel-cards { grid-template-columns: minmax(0, 1fr); }
+html[data-ui="celular"] .rel16-cel .rel-pers-fonte { padding: 0; border: 0; background: transparent; }
+html[data-ui="celular"] .rel16-cel .rel-fontes { grid-template-columns: minmax(0, 1fr); }
+html[data-ui="celular"] .rel16-cel .rel-pers-fonte .acts .btn { min-height: 48px; flex: 1 1 8em; justify-content: center; }
+html[data-ui="celular"] .cel-folha .rel-painel { position: static; max-height: none; padding: 0; border: 0; }
+html[data-ui="celular"] .cel-folha .rel-ctrl { padding: 0; border: 0; background: transparent; }
+html[data-ui="celular"] .cel-folha .rel-painel .campo-it { min-height: 44px; }
+
+/* rótulo comprido do estado vazio quebra em linhas: com a letra a 200 % ele não alarga a página */
+.rel16-cel .empty-state .btn { height: auto; max-width: 100%; white-space: normal; text-align: center; }
+
+/* Indicadores: o valor não se parte no meio do número. O cartão cabe ao lado do outro só quando o valor cabe inteiro; o texto de apoio
+   quebra dentro da largura dele e não empurra ninguém. Com a letra muito ampliada, o anel desce para baixo do valor. */
+.rel16-cel .fin14-kpis { display: flex; flex-wrap: wrap; }
+.rel16-cel .fin14-kpi { flex: 1 1 auto; min-width: 40%; max-width: 100%; }
+.rel16-cel .fin14-kpi small, .rel16-cel .rel16-hero-anel .fin14-hero-sub { width: 0; min-width: 100%; }
+.rel16-cel .rel16-hero-anel, .rel16-cel .rel16-kpi-anel { flex-wrap: wrap; }
+.rel16-cel .rel16-hero-anel > div, .rel16-cel .rel16-kpi-anel > div { flex: 1 1 auto; }
+
+/* Personalizado: os cartões dispensam a moldura da tabela */
+.rel16-cel .table-wrap:has(> .rel16-tabela-cards) { border: 0; background: transparent; overflow: visible; }
+/* a regra estreita da tabela do computador zera a margem do cartão: aqui ela volta */
+.rel16-cel .rel-pers-tabela.rel16-tabela-cards tbody tr { margin: 0; padding: 14px 16px; }
+.rel16-cel .rel-pers-tabela.rel16-tabela-cards td { min-height: 0; }
+
+/* Aging: o nome aparece inteiro e o valor desce quando os dois não cabem na linha */
+.rel16-cel .ag-linha { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.rel16-cel .ag-nome { flex: 1 1 auto; white-space: normal; overflow-wrap: anywhere; }
+.rel16-cel .ag-trilho { flex: 1 0 100%; order: 1; }
+
+/* Contas bancárias: o saldo da legenda não se parte depois do sinal */
+.rel16-inteiro { white-space: nowrap; }
+
+/* Pé do personalizado: «Exportar», o principal e «Mais ações» numa linha só quando cabem */
+.rel16-cel .cel-rodape .btn.cel-bt.primary { flex-basis: 96px; }
