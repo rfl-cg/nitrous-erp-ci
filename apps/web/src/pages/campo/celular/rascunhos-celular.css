@@ -1,0 +1,6 @@
+/* «Pedidos» do vendedor no celular (CEL-06b). Os moldes dão a lista; aqui só o que é desta tela. */
+.cp-rasc-cel { gap: 12px; }
+.cp-rasc-cel .cel-linha-sec { display: flex; flex-direction: column; overflow: visible; }
+.cp-rasc-cel .cel-linha-sec .ok { color: var(--success); }
+.cp-rasc-cel .cel-linha-sec .aviso { color: var(--warning); }
+.cp-rasc-cel .cel-linha-sec .erro { color: var(--danger); }
