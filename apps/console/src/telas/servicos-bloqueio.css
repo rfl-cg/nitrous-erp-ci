@@ -1,0 +1,10 @@
+/* SAAS-03: cartão do bloqueio de serviços. Reaproveita os formulários de planos.css; sem animação própria. */
+.sb-bloco { min-width: 0; padding: 0 16px 16px; }
+.sb-bloco h3 { margin: 12px 0 4px; font-size: 13.5px; font-weight: 600; }
+.sb-lista { margin: 0; padding: 0; list-style: none; }
+.sb-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; }
+.sb-lista li > div { display: flex; flex-direction: column; flex: 1 1 220px; min-width: 0; }
+.sb-lista small { color: var(--text-3); font-size: 12.5px; }
+.sb-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 16px 0; }
+.sb-topo p { flex: 1 1 260px; margin: 0; font-size: 13px; color: var(--text-2); }
+.sb-paginas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
