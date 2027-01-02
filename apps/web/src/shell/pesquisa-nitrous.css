@@ -1,0 +1,22 @@
+/* CD-37: cartão da pesquisa de satisfação na página inicial. Em fluxo (não cobre a tela). */
+.pesq { display: grid; gap: 12px; margin-bottom: 14px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-card, 16px); background: var(--surface); }
+.pesq header { display: grid; gap: 2px; min-width: 0; }
+.pesq header small { font-size: 12px; color: var(--text-3); }
+.pesq h2 { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.pesq fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 6px; }
+.pesq legend { padding: 0; margin-bottom: 6px; font-size: 12.5px; color: var(--text-2); }
+.pesq-notas { display: grid; grid-template-columns: repeat(11, minmax(0, 44px)); gap: 6px; }
+.pesq-notas label { position: relative; display: grid; place-items: center; height: var(--btn-h); border: 1px solid var(--border-strong); border-radius: var(--radius); font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; transition: transform 120ms var(--ease); }
+.pesq-notas label:active { transform: scale(0.97); }
+.pesq-notas input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pesq-notas label:has(:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.pesq-notas label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pesq-com { display: grid; gap: 6px; font-size: 12.5px; color: var(--text-2); max-width: 640px; }
+.pesq-pe { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pesq-pe .pesq-nota { flex: 1 1 240px; font-size: 12px; color: var(--text-3); }
+@media (prefers-reduced-motion: reduce) { .pesq-notas label { transition: none; } .pesq-notas label:active { transform: none; } }
+.pesq-erro { color: var(--danger); font-size: 13px; }
+@media (max-width: 639px) { .pesq-notas { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 639px) { .pesq { padding: 12px; } }
+@media (pointer: coarse) { .pesq-notas label { height: 44px; } .pesq .btn { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 639px) { .pesq-com textarea { font-size: 16px; } }
