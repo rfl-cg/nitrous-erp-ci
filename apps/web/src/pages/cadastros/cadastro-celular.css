@@ -1,0 +1,68 @@
+/* Telas de cadastro no celular (CEL-04): lista, ficha e formulário. Só o que os moldes de `ui/celular` não trazem. */
+
+/* a tela tem o próprio topo: o do sistema (e o da venda externa) sai */
+html[data-ui="celular"]:has(.cad-cel) :is(.top.cs-topo, .campo .cp-top) { display: none; }
+/* e vai de borda a borda; embaixo sobra só a altura da barra do sistema */
+html[data-ui="celular"]:has(.cad-cel) :is(.page, .cp-col):has(.cad-cel .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .cad-cel > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+/* com rodapé de tarefa, ele toma o lugar da barra */
+html[data-ui="celular"]:has(.cad-cel .cel-rodape) { --cs-barra: 0px; }
+html[data-ui="celular"]:has(.cad-cel .cel-rodape) .cs-barra { display: none; }
+/* o índice de letras para acima da barra do sistema, que fica fora da moldura */
+html[data-ui="celular"] .cad-cel .cel-az-indice { bottom: var(--cs-barra, 0px) !important; }
+
+/* ---------- Lista ---------- */
+.cl-tela { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cl-pilulas { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; min-width: 0; }
+/* em `em`: com a letra ampliada, «Visões» desce e as pílulas ficam com a linha toda */
+.cl-pilulas > :first-child:not(:only-child) { flex: 1 1 14em; min-width: 0; }
+.cl-ini { display: grid; place-items: center; flex: none; width: max(40px, 2.2em); height: max(40px, 2.2em); border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 13px; font-weight: 600; }
+.cl-alerta { color: var(--warning); font-weight: 500; }
+.cl-semelhantes { margin: 0; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.cl-filtros { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 379px) { .cl-ini { width: max(32px, 2.2em); height: max(32px, 2.2em); font-size: 12px; } }
+
+/* ---------- Ficha ---------- */
+.cf-selos { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-selos:empty { display: none; }
+.cf-avisos { display: flex; flex-direction: column; gap: 8px; }
+.cf-avisos:empty { display: none; }
+.cf-avisos > * { margin: 0; }
+.cf-linhas { margin: 0; padding: 0; list-style: none; }
+.cf-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 60px; padding: 12px 16px; }
+.cf-linha + .cf-linha { border-top: 1px solid var(--border); }
+.cf-linha > span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.cf-linha b { display: block; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cf-linha small { display: block; font-size: 14px; color: var(--text-2); }
+.cf-linha small.venc { color: var(--danger); }
+.cf-linha .cel-link { margin-left: auto; }
+.cf-extra { padding: 0 16px 12px; }
+.cf-extra > :first-child { margin-top: 0; }
+.cf-dados .detalhes { padding: 4px 16px 12px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.cf-foto { display: block; width: 72px; height: 72px; border-radius: 16px; object-fit: cover; }
+.cf-rodape-cadastro { margin: 0; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.cf-registro { min-width: 0; }
+
+/* ---------- Formulário e blocos reaproveitados ---------- */
+/* o botão desce para o número do CNPJ caber inteiro dentro do cartão (a regra geral só vale até 380 px) */
+.cad-cel .inbtn-quebra { flex-wrap: wrap; gap: 8px; }
+.cad-cel .inbtn-quebra input { flex: 1 1 100%; border-radius: var(--radius); }
+.cad-cel .inbtn-quebra .btn { flex: 1; margin-left: 0; border-radius: var(--radius); justify-content: center; }
+/* com a letra ampliada, «Principal» e o botão de remover o endereço não se sobrepõem */
+.cad-cel .rep-head { flex-wrap: wrap; }
+/* títulos da visita e das oportunidades: ícone junto do texto; a data segue à direita */
+.cad-cel .crm-bloco h3 { justify-content: flex-start; }
+.cad-cel .crm-bloco h3 small { margin-left: auto; }
+
+/* etapa do documento: o campo tem título e explicação à vista, como no passo a passo do computador */
+.cad-cel .cf-orientacao h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.cad-cel .cf-orientacao p { margin: 0 0 8px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
+
+/* blocos reaproveitados do computador com letra a 200 %: botões (ex.: WhatsApp do consentimento) quebram linha sem estourar */
+html[data-ui="celular"] .cad-cel .cf-bloco { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+html[data-ui="celular"] .cad-cel .btn:not(.cel-bt) { max-width: 100%; height: auto; min-height: var(--tap, 44px); padding-block: 8px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+html[data-ui="celular"] .cad-cel .type-pick { grid-template-columns: minmax(0, 1fr); }
+html[data-ui="celular"] .cad-cel .type-pick button { min-width: 0; overflow-wrap: anywhere; }
+html[data-ui="celular"] .cad-cel .inchk, html[data-ui="celular"] .cad-cel .toggle-row { flex-wrap: wrap; }
+html[data-ui="celular"] .cad-cel .toggle-row > div { flex: 1 1 12em; min-width: 0; }
+html[data-ui="celular"] .cad-cel .drops { grid-template-columns: minmax(0, 1fr); }

@@ -1,0 +1,29 @@
+{
+  "api/cmd/nitrous/main.go": {
+    "max": 1
+  },
+  "api/internal/app/app.go": {
+    "max": 24
+  },
+  "api/internal/atendente/webhook.go": {
+    "max": 1
+  },
+  "api/internal/fiscal/danfse/apresentacao.go": {
+    "max": 1
+  },
+  "api/internal/iam/duas_etapas.go": {
+    "max": 1
+  },
+  "api/internal/migracao/api.go": {
+    "max": 1
+  },
+  "api/internal/platform/acesso/sombra.go": {
+    "max": 1
+  },
+  "api/internal/platform/retencao/retencao.go": {
+    "max": 1
+  },
+  "api/internal/rotas/mapas.go": {
+    "max": 2
+  }
+}
