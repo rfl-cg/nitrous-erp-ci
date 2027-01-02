@@ -1,0 +1,6 @@
+/* CEL-18: tela do celular com o próprio topo. O alto da casca sai e a página perde a margem, como nas telas dos lotes anteriores. */
+html[data-ui="celular"]:has(.cel-pag) .top.cs-topo { display: none; }
+html[data-ui="celular"]:has(.cel-pag) .page:has(.cel-pag .cel-tela) { max-width: none; padding: 0 0 var(--cs-barra, 0px); }
+html[data-ui="celular"] .cel-pag > .cel-tela { min-height: calc(100dvh - var(--cs-barra, 0px)); }
+/* o corpo que vem do computador traz margens próprias: aqui o espaçamento é o da tela */
+.cel-pag .cel-corpo > * { min-width: 0; max-width: 100%; }
