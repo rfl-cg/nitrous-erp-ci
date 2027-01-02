@@ -1,0 +1,91 @@
+/* Moldes das telas do celular (CEL-02): moldura, topo, barra de baixo, botões e campos. Medidas do desenho aprovado
+   (docs/modulos/celular-erp): letra 12/13/14/16/18/20/24, toque ≥ 44 px, botão 48 e 52, raios 12 e 14. Só tokens do projeto.
+   `.cel` marca a moldura e a Folha (que sai por portal): é o que separa estes tamanhos dos das telas de hoje.
+   Nada aqui se move ao trocar de aba ou de lista; o toque responde na hora (cor ou opacidade no :active). */
+
+.cel { font-size: 16px; color: var(--text); }
+.cel :is(button, a) { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.cel :is(.cel-barra, .cel-topo, .cel-rodape) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* ---------- Tela ---------- */
+.cel-tela { display: flex; flex-direction: column; min-height: 100dvh; min-width: 0; background: var(--bg); }
+.cel-corpo { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; padding: 16px max(16px, var(--safe-r, 0px)) 16px max(16px, var(--safe-l, 0px)); }
+/* a rolagem até um campo (foco, «falta isto») para abaixo do topo e acima da barra */
+/* só o conteúdo: nas peças presas (topo, abas, rodapé) a margem faria a página rolar ao dar o foco nelas */
+.cel-corpo :is(input, select, textarea, button, a, [tabindex]) { scroll-margin-block: 72px 96px; }
+.cel-tela:has(> .cel-cabeca) .cel-corpo :is(input, select, textarea, button, a, [tabindex]) { scroll-margin-block-start: 128px; }
+
+/* ---------- Topo ---------- */
+.cel-topo { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: calc(60px + var(--safe-t, 0px)); padding: var(--safe-t, 0px) max(8px, var(--safe-r, 0px)) 0 max(16px, var(--safe-l, 0px)); background: var(--surface); border-bottom: 1px solid var(--border); }
+.cel-topo.com-voltar, .cel-topo:has(> .cel-topo-bt:first-child) { padding-left: max(4px, var(--safe-l, 0px)); }
+.cel-topo-titulo { flex: 1; min-width: 0; padding: 6px 0; }
+.cel-topo h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; }
+.cel-topo-nome { position: relative; }
+.cel-topo h1.inteiro { display: block; overflow: visible; }
+/* título cortado: tocar nele mostra o nome inteiro (o leitor de tela já o lê todo) */
+.cel-topo-mais { position: absolute; inset: 0; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; }
+.cel-topo-mais:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cel-topo-sub { display: flex; align-items: center; gap: 4px; max-width: 100%; margin: 0; font-size: 13px; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; text-align: left; }
+/* o alvo cresce para 44 px sem empurrar o título: o respiro que o completa sai de volta pela margem, com uma ou mais linhas */
+button.cel-topo-sub { position: relative; z-index: 1; min-height: 44px; margin: 0; margin-block: min(0px, calc((1lh - 44px) / 2)); padding: max(0px, calc((44px - 1lh) / 2)) 0; border: 0; background: transparent; } /* com a letra ampliada (1lh > 44 px) não há sobra a compensar */
+button.cel-topo-sub:active { opacity: .6; }
+.cel-topo-sub svg { flex: none; width: 14px; height: 14px; }
+.cel-topo-bt { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--text); }
+.cel-topo-bt svg { width: 24px; height: 24px; }
+.cel-topo-bt:active { background: var(--hover); }
+.cel-topo-busca input { flex: 1; min-width: 0; height: 44px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+.cel-topo-busca input::-webkit-search-cancel-button { display: none; }
+
+.cel-selo { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.cel-link { flex: none; min-height: 44px; min-width: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--accent-text); font: inherit; font-size: 14px; font-weight: 500; }
+.cel-link:active { opacity: .6; }
+
+/* ---------- Barra de baixo ---------- */
+.cel-barra { position: sticky; bottom: 0; z-index: 20; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; flex-shrink: 0; margin-top: auto; padding: 2px max(4px, var(--safe-r, 0px)) var(--safe-b, 0px) max(4px, var(--safe-l, 0px)); background: var(--surface); border-top: 1px solid var(--border); }
+.cel-lugar { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 58px; padding: 0; border: 0; background: transparent; color: var(--text-2); font: inherit; text-decoration: none; }
+.cel-lugar-in { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; max-width: 100%; padding: 4px 2px; border-radius: 14px; }
+.cel-lugar-in > svg { width: 24px; height: 24px; }
+.cel-lugar-nome { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 100%; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; text-overflow: ellipsis; text-align: center; font-size: 12px; font-weight: 500; line-height: 1.3; }
+.cel-lugar[aria-current="page"] { color: var(--accent-text); }
+.cel-lugar[aria-current="page"] .cel-lugar-nome { font-weight: 600; }
+.cel-lugar.destaque .cel-lugar-in { width: 74px; min-height: 50px; background: var(--accent); color: var(--on-accent); }
+.cel-lugar.destaque .cel-lugar-in > svg { width: 22px; height: 22px; }
+.cel-lugar.destaque .cel-lugar-nome { font-weight: 600; }
+.cel-lugar:active .cel-lugar-in { opacity: .6; }
+.cel-lugar .cel-selo { top: -2px; right: calc(50% - 22px); }
+
+/* ---------- Rodapé da tarefa ---------- */
+.cel-rodape { position: sticky; bottom: var(--teclado, 0px); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex-shrink: 0; margin-top: auto; padding: 10px max(16px, var(--safe-r, 0px)) max(10px, var(--safe-b, 0px)) max(16px, var(--safe-l, 0px)); background: var(--surface); border-top: 1px solid var(--border); }
+.cel-rodape-resumo { display: flex; flex-direction: column; flex: 1 0 auto; margin: 0; }
+.cel-rodape-resumo span { font-size: 13px; color: var(--text-2); }
+.cel-rodape-resumo strong { font-size: 20px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cel .cel-rodape .btn.cel-bt.primary { flex: 1 1 148px; min-width: min-content; } /* com letra ampliada desce para a linha de baixo em vez de cortar a palavra */
+.cel-rodape > .btn:not(.primary) { flex: 0 1 auto; }
+
+/* ---------- Botões ---------- */
+.cel .btn.cel-bt { justify-content: center; height: auto; min-height: 48px; padding: 8px 16px; border-radius: 12px; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: center; white-space: normal; }
+.cel .btn.cel-bt.alto { min-height: 52px; }
+.cel .btn.cel-bt.largo { width: 100%; }
+.cel .btn.cel-bt .btn-rotulo { justify-content: center; }
+/* gravando: o giro ao lado do texto («Salvando…»), e não no lugar dele */
+.cel .btn.cel-bt[aria-busy="true"] { gap: 8px; }
+.cel .btn.cel-bt[aria-busy="true"] > .btn-rotulo { opacity: 1; }
+.cel .btn.cel-bt[aria-busy="true"] > .btn-spin { position: static; order: -1; flex: none; margin: 0; }
+.cel .btn.cel-bt svg { flex: none; width: 20px; height: 20px; }
+/* pendência: apagado, mas vivo (toque leva ao campo) */
+.cel .btn.cel-bt[data-falta] { background: var(--surface-2); border-color: var(--border); box-shadow: none; color: var(--text-2); }
+.cel .btn.cel-bt[data-falta]::after { content: none; }
+
+/* ---------- Campos ---------- */
+.cel .f { gap: 6px; }
+.cel .f > span { font-size: 14px; font-weight: 500; color: var(--text); }
+.cel .f :is(input:not([type="checkbox"], [type="radio"]), select) { height: auto; min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 16px; }
+.cel .f textarea { height: auto; min-height: 96px; padding: 12px 14px; border-radius: 12px; font-size: 16px; }
+.cel .f small:is(.err, .hint) { font-size: 13px; }
+.cel .f.has-error :is(input, select, textarea) { border-width: 2px; }
+
+/* ---------- Estados ---------- */
+.cel .empty-state { gap: 8px; padding: 40px 16px; }
+.cel .empty-state :is(b, h1) { font-size: 18px; }
+.cel .empty-state p { font-size: 14px; }
+.cel .empty-state .btn { min-height: 48px; padding: 0 16px; border-radius: 12px; font-size: 16px; }
