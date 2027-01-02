@@ -1,0 +1,2 @@
+/* SAAS-03: o cadeado fica no fim da linha do menu, sem alterar a altura dela */
+.flyout-it .trava, .gv-sub .trava, .cmdk .it .trava, .cmdk-mobile .it .trava, .cs-linha .trava, .cs-pilula .trava { flex: none; width: 14px; height: 14px; margin-left: auto; color: var(--text-3); }
