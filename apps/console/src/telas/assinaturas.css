@@ -1,0 +1,30 @@
+/* CD-32: «Assinaturas e pagamentos». Só o que a casca do console não traz. */
+.ass-faixa { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; margin-bottom: 14px; }
+.ass-faixa p { font-size: 13px; color: var(--text-2); min-width: 0; flex: 1 1 240px; overflow-wrap: anywhere; }
+.ass-alerta { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--warning); overflow-wrap: anywhere; }
+.ass-faixa .ass-alerta { flex-basis: 100%; color: var(--warning); }
+.ass-alerta .ic { flex: none; }
+.ass-vazio { padding: 16px; }
+.ass-tabela td { vertical-align: middle; overflow-wrap: anywhere; }
+.ass-tabela .muted { font-size: 12px; }
+.ass-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; }
+.ass-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ass-nome { font-size: 18px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; margin-bottom: 6px; }
+.ass-faturas { list-style: none; margin: 0; padding: 0; }
+.ass-faturas li { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.ass-faturas .ass-botoes { justify-content: flex-start; }
+.ass-fatura-topo { display: flex; justify-content: space-between; gap: 12px; }
+.ass-fatura-topo b { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.ass-fatura-topo span { font-weight: 600; white-space: nowrap; }
+.ass-dados summary { display: flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+
+/* coluna estreita: gráfico e régua um abaixo do outro */
+@media (max-width: 1279px) {
+  .ass-duas > .s8, .ass-duas > .s4 { grid-column: span 12; }
+}
+.ass-previsao { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.ass-previsao h3 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+@media (max-width: 639px) {
+  .ass-botoes { justify-content: flex-start; }
+  .ass-tabela td:last-child { grid-column: 1 / -1; }
+}
